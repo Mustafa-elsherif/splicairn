@@ -49,6 +49,9 @@ def parser():
         "--mode", choices=["lexical", "dense", "hybrid", "full"], default="full"
     )
     s.add_argument("--kind")
+    w = command("resume", "refresh, consolidate, retrieve and verify live evidence")
+    w.add_argument("query")
+    w.add_argument("--budget", type=int, default=512)
     c = command("context", "build a bounded evidence packet")
     c.add_argument("query")
     c.add_argument("--budget", type=int, default=512)
@@ -57,7 +60,9 @@ def parser():
     h = command("checkpoint", "record a handoff")
     h.add_argument("completed")
     h.add_argument("pending")
-    command("export", "save portable current, unbound memories").add_argument("path")
+    command("export", "save current portable memories and anchor hashes").add_argument(
+        "path"
+    )
     x = command("import", "load reviewed memories")
     x.add_argument("path")
     x.add_argument("--trust", action="store_true", required=True)
@@ -76,7 +81,7 @@ def execute(a):
         if set(a.names) - SPEC.keys():
             raise ValueError("Choose models from " + ", ".join(SPEC))
         install(a.names)
-        return dict(verified=a.names)
+        return {"verified": a.names}
     if cmd == "sample":
         from .sample import seed
 
@@ -99,6 +104,10 @@ def execute(a):
         )
     if cmd == "search":
         return e.search(a.query, a.k, mode=a.mode, kind=a.kind)
+    if cmd == "resume":
+        from .workflow import resume
+
+        return resume(e, a.query, a.budget)
     if cmd == "context":
         return e.context(a.query, a.budget)
     if cmd == "checkpoint":

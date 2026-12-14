@@ -1,6 +1,7 @@
 """Parse tracked code without importing it or launching repository tools."""
 
 import importlib
+import itertools
 import os
 import re
 from functools import lru_cache
@@ -111,7 +112,7 @@ def chunks(name: str, data: bytes):
             }
         )
     positions = sorted(marks) + [len(lines)]
-    for a, b in zip(positions, positions[1:]):
+    for a, b in itertools.pairwise(positions):
         start = a
         while start < b:
             end = min(start + 45, b)
@@ -172,7 +173,7 @@ def scan(root: Path, known: dict):
             ]
         rules[here] = local
 
-        def allowed(f):
+        def allowed(f, here=here, local=local):
             p = here / f
             return (
                 not f.startswith(".")
@@ -197,7 +198,9 @@ def scan(root: Path, known: dict):
             rel = (here / f).relative_to(root).as_posix()
             try:
                 clean(rel, 500)
-                if re.search("secret|credential|private.key|password", f, re.I):
+                if re.search(
+                    "secret|credential|private.key|password", f, re.IGNORECASE
+                ):
                     raise ValueError()
                 data = safe_path(root, rel).read_bytes()
                 total += len(data)

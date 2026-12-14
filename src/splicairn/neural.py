@@ -119,15 +119,24 @@ class Models:
                 attr + "_tok",
                 AutoTokenizer.from_pretrained(folder, local_files_only=True),
             )
-            model = (
-                loader.from_pretrained(
-                    folder, local_files_only=True, use_safetensors=True
-                )
-                .eval()
-                .to(self.device)
-            )
+            model = loader.from_pretrained(
+                folder, local_files_only=True, use_safetensors=True
+            ).eval()
             setattr(self, attr, model)
+        try:
+            self.embed.to(self.device)
+            self.cross.to(self.device)
+        except torch.cuda.OutOfMemoryError:
+            self._fallback()
         self.cache_key = encoder + SPEC[encoder]["revision"] + ":256:v1"
+
+    def _fallback(self):
+        if self.device != "cuda":
+            raise RuntimeError("Insufficient memory for neural inference")
+        self.embed.cpu()
+        self.cross.cpu()
+        self.device = "cpu"
+        self.batch = 8
 
     def _batch(self, items, query=None):
         t = self.t
@@ -159,12 +168,7 @@ class Models:
                 ).to(self.device)
                 return self.cross(**pairs).logits.flatten().float().cpu().numpy()
             except t.cuda.OutOfMemoryError:
-                if self.device != "cuda":
-                    raise
-                self.embed.cpu()
-                self.cross.cpu()
-                self.device = "cpu"
-                self.batch = 8
+                self._fallback()
         return self._batch(items, query)
 
     def run(self, items, query=None):

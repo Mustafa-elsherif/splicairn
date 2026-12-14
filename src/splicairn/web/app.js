@@ -88,6 +88,7 @@ async function page(i){
  if(i===3){
   try{
    const stats=await (await fetch('results.json')).json();
+   if(tab!==3)return;
    o.append(el('h2',stats.label),el('p',stats.note));
    const table=el('table'),tr=el('tr');
    for(const label of ['Method','Recall@5','MRR','nDCG@5','Task','Mean tokens'])tr.append(el('th',label));
@@ -97,7 +98,7 @@ async function page(i){
     for(const k of ['recall','mrr','ndcg','task','tokens'])row.append(el('td',m[k].toFixed(k==='tokens'?0:3)));
     row.children[1].prepend(bar,' ');table.append(row);
    }o.append(table);
-  }catch{o.append(el('p','No evaluation file installed.'))}
+  }catch{if(tab===3)o.append(el('p','No evaluation file installed.'))}
  }
  if(i===4){
   o.append(el('h2',demo?'Static sample only':'Read-only loopback session'),el('p','No telemetry. Visibility controls apply only to this tab. The database remains on disk. Delete memories with splicairn forget ID. Remove indexed files at source and reindex. Exports and backups require separate removal.'));
@@ -121,7 +122,7 @@ async function search(){
   $('measure').textContent=c.tokens+' / '+budget+' · '+c.unit;
   $('text').textContent=c.text||'No context.';
   $('citations').replaceChildren(...c.ids.map(id=>button('#'+id,()=>openRecord(id))));
- }catch(e){$('message').textContent=e.message}
+ }catch(e){if(seq===ticket){hits=[];list();$('message').textContent=e.message}}
 }
 function sample(q,budget){
  const terms=q.toLowerCase().match(/\w{3,}/g)||[];

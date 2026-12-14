@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import sqlite3
 import time
 import uuid
@@ -101,9 +102,12 @@ class Store:
                             rev,
                         ),
                     )
-        return dict(
-            indexed=len(changed), removed=len(removed), skipped=skipped, revision=rev
-        )
+        return {
+            "indexed": len(changed),
+            "removed": len(removed),
+            "skipped": skipped,
+            "revision": rev,
+        }
 
     def remember(
         self,
@@ -185,11 +189,11 @@ class Store:
         conflict = kind in ("instruction", "decision", "fact") and any(
             r["id"] != correct and r["body"] != body for r in current
         )
-        return dict(
-            id=cursor.lastrowid,
-            version=version,
-            state="conflict" if conflict else "stored",
-        )
+        return {
+            "id": cursor.lastrowid,
+            "version": version,
+            "state": "conflict" if conflict else "stored",
+        }
 
     def checkpoint(self, done: str, pending: str, source="owner"):
         done, pending = clean(done, 3600), clean(pending, 3600)
@@ -272,19 +276,22 @@ class Store:
             counts = {}
             for r in rows.values():
                 counts[r["status"]] = counts.get(r["status"], 0) + 1
-            return dict(
-                project=self.root.name,
-                session=self.session,
-                files=db.execute("SELECT count(*) FROM files").fetchone()[0],
-                counts=counts,
-                integrity=integrity,
-            )
+            return {
+                "project": self.root.name,
+                "session": self.session,
+                "files": db.execute("SELECT count(*) FROM files").fetchone()[0],
+                "counts": counts,
+                "integrity": integrity,
+            }
 
     def export(self, path):
         data = [
             {
                 k: r[k]
                 for k in (
+                    "id",
+                    "anchor",
+                    "hash",
                     "kind",
                     "topic",
                     "body",
@@ -296,7 +303,7 @@ class Store:
                 )
             }
             for r in self.history()
-            if r["kind"] != "code" and r["status"] == "current" and not r["anchor"]
+            if r["kind"] != "code" and r["status"] == "current"
         ]
         with open(
             path, "x", encoding="utf8", opener=lambda p, f: os.open(p, f, 0o600)
@@ -312,11 +319,53 @@ class Store:
         if Path(path).stat().st_size > 4000000:
             raise ValueError("Transfer too large")
         data = json.loads(Path(path).read_text("utf8"))
-        if data["format"] != 1 or len(data["records"]) > 1000:
+        if (
+            not isinstance(data, dict)
+            or type(data.get("format")) is not int
+            or data["format"] != 1
+            or not isinstance(data.get("records"), list)
+            or len(data["records"]) > 1000
+        ):
             raise ValueError("Unsupported handoff")
+        ids = set()
+        for r in data["records"]:
+            if (
+                not isinstance(r, dict)
+                or type(r.get("id")) is not int
+                or r["id"] <= 0
+                or r["id"] in ids
+                or not all(
+                    isinstance(r.get(k), str)
+                    for k in ("kind", "topic", "body", "source", "anchor", "hash")
+                )
+                or type(r.get("confidence")) not in (int, float)
+                or "expires" not in r
+                or (r["expires"] is not None and type(r["expires"]) not in (int, float))
+            ):
+                raise ValueError("Malformed or duplicate handoff record")
+            ids.add(r["id"])
         results = []
+        translated = {}
+
+        def remap(match):
+            old = int(match[1])
+            return (
+                f"[#{translated[old]}]"
+                if old in translated
+                else f"[external reference {old}]"
+            )
+
         with self.db(True) as db:
             for r in reversed(data["records"]):
+                anchor = r.get("anchor", "")
+                if (
+                    anchor
+                    and digest(safe_path(self.root, clean(anchor, 500)).read_bytes())
+                    != r["hash"]
+                ):
+                    raise ValueError(
+                        "Source hash mismatch. Transfer requires the same code revision."
+                    )
                 ttl = None if r["expires"] is None else r["expires"] - time.time()
                 if ttl is not None and ttl <= 0:
                     continue
@@ -325,12 +374,13 @@ class Store:
                         db,
                         r["kind"],
                         r["topic"],
-                        r["body"],
+                        re.sub(r"\[#(\d{1,12})\]", remap, r["body"]),
                         "import/" + clean(r["source"], 170),
                         r["confidence"],
                         ttl,
-                        "",
+                        anchor,
                         None,
                     )
                 )
+                translated[r["id"]] = results[-1]["id"]
         return results

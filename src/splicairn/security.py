@@ -11,7 +11,7 @@ SECRET = re.compile(r"""(?ix)
 |://[^\s/]+:[^\s/]+@|\bbearer\s+[a-z0-9._~-]{10,}""")
 INJECTION = re.compile(
     r"ignore (?:all |any )?(?:previous|prior|system) instructions|<\|(?:system|assistant)|reveal (?:the )?system prompt",
-    re.I,
+    re.IGNORECASE,
 )
 
 

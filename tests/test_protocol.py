@@ -28,29 +28,37 @@ async def test_protocol(engine, writable):
     args = ["-m", "splicairn", "--lexical", "--root", str(engine.root), "mcp"] + (
         ["--allow-checkpoint"] if writable else []
     )
-    async with stdio_client(
-        StdioServerParameters(command=sys.executable, args=args, env=env)
-    ) as streams:
-        async with ClientSession(*streams) as client:
-            await client.initialize()
-            tools = await client.list_tools()
-            assert ("checkpoint" in {t.name for t in tools.tools}) == writable
-            assert (await client.list_resources()).resources
-            assert (await client.read_resource("splicairn://workspace/status")).contents
-            assert not (await client.call_tool("evidence", {"id": id})).isError
-            assert (
+    async with (
+        stdio_client(
+            StdioServerParameters(command=sys.executable, args=args, env=env)
+        ) as streams,
+        ClientSession(*streams) as client,
+    ):
+        await client.initialize()
+        tools = await client.list_tools()
+        assert ("checkpoint" in {t.name for t in tools.tools}) == writable
+        assert (await client.list_resources()).resources
+        assert (await client.read_resource("splicairn://workspace/status")).contents
+        assert not (await client.call_tool("evidence", {"id": id})).isError
+        assert (
+            await client.call_tool("memory_search", {"query": "retries", "limit": 999})
+        ).isError
+        assert (
+            await client.call_tool(
+                "memory_search", {"query": "retries", "root": "/other"}
+            )
+        ).isError
+        assert all(
+            t.inputSchema.get("additionalProperties") is False for t in tools.tools
+        )
+        result = await client.call_tool("project_context", {"query": "retries"})
+        assert "HTTP" in str(result.content) and "payloads" in str(result.content)
+        if writable:
+            assert not (
                 await client.call_tool(
-                    "memory_search", {"query": "retries", "limit": 999}
+                    "checkpoint",
+                    {"completed": "fix timeout", "pending": "audit queue"},
                 )
             ).isError
-            result = await client.call_tool("project_context", {"query": "retries"})
-            assert "HTTP" in str(result.content) and "payloads" in str(result.content)
-            if writable:
-                assert not (
-                    await client.call_tool(
-                        "checkpoint",
-                        {"completed": "fix timeout", "pending": "audit queue"},
-                    )
-                ).isError
     if writable:
         assert Engine(engine.root, "new", None).search("audit")[0]["source"] == "mcp"

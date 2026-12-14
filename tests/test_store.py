@@ -68,16 +68,21 @@ def test_handoff(isolate, tmp_path):
         e.export(path)
     with pytest.raises(ValueError):
         t.transfer(path)
+    with pytest.raises(FileNotFoundError):
+        t.transfer(path, trusted=True)
+    assert t.history() == []
+    for name in ("delivery.py", "backoff.py"):
+        (target / name).write_bytes((isolate / name).read_bytes())
     t.transfer(path, trusted=True)
+    assert t.search("exponential", kind="decision")[0]["anchor"] == "backoff.py"
     assert t.search("regression")[0]["source"] == "import/owner"
     assert not any(r["kind"] == "code" for r in t.history())
 
 
 def test_interruption(engine):
-    with pytest.raises(KeyboardInterrupt):
-        with engine.db(True) as db:
-            db.execute("INSERT INTO files VALUES('x','y','z')")
-            raise KeyboardInterrupt()
+    with pytest.raises(KeyboardInterrupt), engine.db(True) as db:
+        db.execute("INSERT INTO files VALUES('x','y','z')")
+        raise KeyboardInterrupt()
     assert engine.status()["files"] == 0
 
 

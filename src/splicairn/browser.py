@@ -49,13 +49,13 @@ def create(engine, port):
             self.send(asset.read_bytes(), MIME[name])
 
         def do_POST(self):
+            key = self.headers.get("X-Workspace", "")
             if (
                 self.headers.get("Host") != self.server.host
                 or self.headers.get("Origin") != "http://" + self.server.host
                 or self.path != "/api"
-                or not secrets.compare_digest(
-                    self.headers.get("X-Workspace", ""), secret
-                )
+                or not key.isascii()
+                or not secrets.compare_digest(key, secret)
             ):
                 return self.send_error(403)
             if not guard.acquire(False):
@@ -65,25 +65,28 @@ def create(engine, port):
                 if not 0 < length < 8192:
                     raise ValueError("Bad request size")
                 a = json.loads(self.rfile.read(length))
+                if not isinstance(a, dict) or a.get("action") not in ("load", "search"):
+                    raise ValueError("Unknown request")
                 if a["action"] == "load":
-                    result = dict(
-                        status=engine.status(),
-                        rows=engine.history()[:1200],
-                        graph=engine.network(),
-                    )
+                    result = {
+                        "status": engine.status(),
+                        "rows": engine.history()[:1200],
+                        "graph": engine.network(),
+                    }
                 else:
-                    q = a["q"]
-                    budget = a["budget"]
-                    if not isinstance(budget, int) or not 32 <= budget <= 32768:
+                    q = a.get("q")
+                    budget = a.get("budget")
+                    if type(budget) is not int or not 32 <= budget <= 32768:
                         raise ValueError("Invalid budget")
                     hits = engine.search(q, 20)
-                    result = dict(
-                        hits=hits[:12], context=engine._assemble(q, budget, hits)
-                    )
+                    result = {
+                        "hits": hits[:12],
+                        "context": engine._assemble(q, budget, hits),
+                    }
                 self.send(json.dumps(result).encode())
             except ValueError as ex:
                 self.send(json.dumps({"error": str(ex)}).encode(), code=400)
-            except Exception:
+            except Exception:  # noqa: BLE001 - mask internal errors at the HTTP boundary
                 self.send(
                     b'{"error":"Check local models, input and workspace integrity."}',
                     code=500,

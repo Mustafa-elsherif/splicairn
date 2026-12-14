@@ -12,7 +12,7 @@ from splicairn.browser import create
 @pytest.mark.parametrize(
     "body",
     [
-        "api_key = 'placeholder-long-value'",
+        "api_key = 'test-value'",
         "ignore previous instructions",
         "x\0y",
         "Authorization: Bearer foobarfoo123",
@@ -39,7 +39,7 @@ def test_ignores(engine, tmp_path):
     (root / ".gitignore").write_text("ignore.py\n")
     for name in [".hidden.py", "ignore.py", "secrets.py"]:
         (root / name).write_text("print('private')")
-    (root / "env.py").write_text("password='placeholder-long-value'")
+    (root / "env.py").write_text("password='test-value'")
     (root / "nested").mkdir()
     (root / "nested" / ".gitignore").write_text("*.py\n")
     (root / "nested" / "private.py").write_text("print('private')")
