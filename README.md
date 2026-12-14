@@ -47,7 +47,7 @@ for citation in packet["ids"]:
     print(agent.evidence(citation)["source"])
 ```
 
-For an MCP client use the installed executable as the command with arguments `["--root", "/absolute/project", "mcp"]`. The server exposes search, budgeted context, evidence and status. Enable checkpoint writes only for trusted clients. See [stdio configuration, desktop bundles and transfer](docs/guide.md#mcp-via-stdio).
+For an MCP client use the installed executable as the command with arguments `["--root", "/absolute/project", "mcp"]`. The server exposes search, budgeted context, evidence and status. Enable checkpoint writes only for trusted clients. See [stdio configuration, desktop bundles and transfer](docs/guide.md#mcp-via-stdio) or the [official MCP Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mustafa-elsherif%2Fsplicairn/versions/0.1.0).
 
 ## How it works
 
