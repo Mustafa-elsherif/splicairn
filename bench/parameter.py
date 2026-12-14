@@ -17,7 +17,7 @@ from splicairn.neural import SPEC, Models, directory, verified
 from splicairn.portable import Encoder
 
 
-def run(out):
+def run(out, scoped=False):
     out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(171)
     folder = directory() / "qwen"
@@ -34,10 +34,11 @@ def run(out):
     first = [tok.encode(str(v), add_special_tokens=False)[0] for v in VALUES]
     assert len(set(first)) == len(VALUES)
     model = Models(device="cuda")
-    code = Encoder("code")
+    code = None if scoped else Encoder("code")
+    prefix = "scoped" if scoped else "parameter"
     customers = ["Orchid", "Cedar", "Elm", "Willow", "Rose"]
     for i, (name, template, oracle) in enumerate(FAMILIES):
-        dest = out / f"parameter-{i}.json"
+        dest = out / f"{prefix}-{i}.json"
         if dest.exists():
             continue
         rng = random.Random(171 + i)
@@ -76,13 +77,17 @@ def run(out):
                 query = f"Which parameter should {task} use?"
                 arms = list(ARMS)
                 rng.shuffle(arms)
-                for arm in arms:
+                for arm in ["scoped"] if scoped else arms:
                     execute(path, name, template.format(k=4), inputs)
                     session = Engine(root, "editor", model)
                     model.profile = code if arm == "code" else None
                     start = time.perf_counter()
                     notes = ""
-                    if arm != "none":
+                    if arm == "scoped":
+                        packet = session.context(query, 160, mode="lexical", scope=task)
+                        notes = packet["text"]
+                        assert "Keep the signature unchanged." in notes
+                    elif arm != "none":
                         notes = session.context(
                             query, 160, mode="dense" if arm == "code" else arm
                         )["text"]
@@ -99,31 +104,31 @@ def run(out):
                     actual = execute(path, name, template.format(k=chosen), inputs)
                     elapsed = time.perf_counter() - start
                     rows.append(
-                        dict(
-                            family=name,
-                            task=task,
-                            arm=arm,
-                            expected=v,
-                            chosen=chosen,
-                            delivered=policies[client] in notes,
-                            correct=actual == target,
-                            contract=chosen == v,
-                            regression=any(
+                        {
+                            "family": name,
+                            "task": task,
+                            "arm": arm,
+                            "expected": v,
+                            "chosen": chosen,
+                            "delivered": policies[client] in notes,
+                            "correct": actual == target,
+                            "contract": chosen == v,
+                            "regression": any(
                                 a == c and b != c
                                 for a, b, c in zip(initial, actual, target, strict=True)
                             ),
-                            passed=sum(
+                            "passed": sum(
                                 a == b for a, b in zip(actual, target, strict=True)
                             ),
-                            tests=len(inputs),
-                            context=model.tokens(notes),
-                            prompt_tokens=batch.input_ids.shape[1],
-                            tools=2 + int(arm != "none"),
-                            seconds=elapsed,
-                            retrieve_s=retrieve,
-                            peak_mib=torch.cuda.max_memory_allocated() / 2**20,
-                            rss_mib=psutil.Process().memory_info().rss / 2**20,
-                        )
+                            "tests": len(inputs),
+                            "context": model.tokens(notes),
+                            "prompt_tokens": batch.input_ids.shape[1],
+                            "tools": 2 + int(arm != "none"),
+                            "seconds": elapsed,
+                            "retrieve_s": retrieve,
+                            "peak_mib": torch.cuda.max_memory_allocated() / 2**20,
+                            "rss_mib": psutil.Process().memory_info().rss / 2**20,
+                        }
                     )
         dest.with_suffix(".part").write_text(json.dumps(rows))
         dest.with_suffix(".part").replace(dest)
@@ -131,10 +136,10 @@ def run(out):
     rows = [
         r
         for i in range(len(FAMILIES))
-        for r in json.loads((out / f"parameter-{i}.json").read_text())
+        for r in json.loads((out / f"{prefix}-{i}.json").read_text())
     ]
-    (out / "parameter.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (out / f"{prefix}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
 if __name__ == "__main__":
-    run(Path(sys.argv[1]))
+    run(Path(sys.argv[1]), scoped="--scoped" in sys.argv[2:])

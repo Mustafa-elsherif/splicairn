@@ -1,0 +1,137 @@
+{
+  "none": {
+    "correct": 18,
+    "contract": 18,
+    "delivered": 0,
+    "regression": 38,
+    "passed": 1005,
+    "tests": 2040,
+    "tools": 200,
+    "context": 0,
+    "prompt_tokens": 84.6,
+    "seconds": 0.04944355700048618,
+    "retrieve_s": 9.230012074112893e-07,
+    "vs_none": {
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    },
+    "vs_lexical": {
+      "delta": -0.46,
+      "interval": [
+        -0.6,
+        -0.31
+      ]
+    }
+  },
+  "lexical": {
+    "correct": 64,
+    "contract": 64,
+    "delivered": 100,
+    "regression": 17,
+    "passed": 1703,
+    "tests": 2040,
+    "tools": 300,
+    "context": 123.95,
+    "prompt_tokens": 200.8,
+    "seconds": 0.06628193399810697,
+    "retrieve_s": 0.007650831998325884,
+    "vs_none": {
+      "delta": 0.46,
+      "interval": [
+        0.31,
+        0.6
+      ]
+    },
+    "vs_lexical": {
+      "delta": 0.0,
+      "interval": [
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "dense": {
+    "correct": 44,
+    "contract": 44,
+    "delivered": 100,
+    "regression": 21,
+    "passed": 1453,
+    "tests": 2040,
+    "tools": 300,
+    "context": 111.41,
+    "prompt_tokens": 188.26,
+    "seconds": 0.06858034799573944,
+    "retrieve_s": 0.019154740998637863,
+    "vs_none": {
+      "delta": 0.26,
+      "interval": [
+        0.17,
+        0.36
+      ]
+    },
+    "vs_lexical": {
+      "delta": -0.2,
+      "interval": [
+        -0.33,
+        -0.07
+      ]
+    }
+  },
+  "code": {
+    "correct": 56,
+    "contract": 56,
+    "delivered": 100,
+    "regression": 20,
+    "passed": 1559,
+    "tests": 2040,
+    "tools": 300,
+    "context": 114.64,
+    "prompt_tokens": 191.49,
+    "seconds": 0.10618654299876652,
+    "retrieve_s": 0.050469421997549946,
+    "vs_none": {
+      "delta": 0.38,
+      "interval": [
+        0.25,
+        0.51
+      ]
+    },
+    "vs_lexical": {
+      "delta": -0.08,
+      "interval": [
+        -0.18,
+        0.01
+      ]
+    }
+  },
+  "adaptive": {
+    "correct": 30,
+    "contract": 30,
+    "delivered": 100,
+    "regression": 28,
+    "passed": 1227,
+    "tests": 2040,
+    "tools": 300,
+    "context": 123.95,
+    "prompt_tokens": 200.8,
+    "seconds": 0.06830077000253368,
+    "retrieve_s": 0.01858635799901094,
+    "vs_none": {
+      "delta": 0.12,
+      "interval": [
+        0.04,
+        0.21
+      ]
+    },
+    "vs_lexical": {
+      "delta": -0.34,
+      "interval": [
+        -0.45,
+        -0.23
+      ]
+    }
+  }
+}

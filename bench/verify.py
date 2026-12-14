@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from evaluate import METHODS, summary
+from parameter_report import report as parameter_report
 from phase3_report import ROOT as V3
 from phase3_report import report
 from report import ROOT, main
@@ -84,6 +85,7 @@ def verify():
             == accuracy
         )
     print("Phase 2 legacy, expanded, adaptation and reader results verified")
+    assert parameter_report(V3) == json.loads((V3 / "parameter.json").read_text())
     assert report() == json.loads((V3 / "summary.json").read_text())
     for name in ("replay", "gpu3", "cpu3"):
         raw = [json.loads(x) for x in (V3 / f"{name}.jsonl").read_text().splitlines()]
