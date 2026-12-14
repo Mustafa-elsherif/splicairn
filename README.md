@@ -22,6 +22,8 @@ splicairn --root Dispatch ui
 
 Choose a new or empty Dispatch folder. The sample creates two Python files and a fictional incident history. In the inspector search **retry policy**, open ADR-07 and follow **corrects #5**. The old immediate retry policy stays in history. The new packet reserves the privacy rule and cites the 30 second limit. Edit `backoff.py` in the sample and repeat `resume`. The anchored decision moves to review until you verify the change.
 
+For Linux AMD64, pull the [verified CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) with `docker pull ghcr.io/mustafa-elsherif/splicairn:0.1.0`. Use a [separate state volume per project](docs/guide.md#container).
+
 The model installer fetches about 110 MB of weights separately from PyTorch. For an initial text-only trial skip the models command and put `--lexical` before `resume` or `ui`. The [browser demo](https://mustafa-elsherif.github.io/splicairn/demo/) uses a static keyword search with a character budget.
 
 ## Bring your own workspace
@@ -63,6 +65,8 @@ For an MCP client use the installed executable as the command with arguments `["
 On 42 questions from three held-out project slices with synthetic histories, the full pipeline found the labeled record in the top five **35 times**, versus 16 for lexical and 33 for dense retrieval. The correct cited excerpt contained the answer on 34 questions. Packets averaged 227 encoder tokens, down from 702 for uncapped hybrid top five. In a separate small reader experiment Qwen returned the target phrase on 14 of 24 memory questions. Reranker adaptation produced no held-out gain.
 
 These are narrow results with repeated question templates. They measure retrieval and answer strings. Coding success and generalization to other projects remain open. Read the [frozen targets](bench/PREREGISTRATION.md), [method and ablations](docs/evaluation.md) and [raw results](bench/evidence/).
+
+In an [eight-case follow-up](docs/continuity.md), changing a file made direct retrieval suppress its obsolete value. Refreshing the index recovered all eight new assignments. The reader still returned one wrong number.
 
 ## Trust and support
 

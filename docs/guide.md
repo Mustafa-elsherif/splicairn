@@ -95,6 +95,13 @@ The release includes `splicairn.mcpb` for MCPB 0.3 clients. It runs Python throu
 
 ### Container
 
+The [public CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) targets Linux AMD64. Fetch by digest and give it the local name used in the examples.
+
+```sh
+docker pull ghcr.io/mustafa-elsherif/splicairn@sha256:0c9e65d2c71e1b8d52e674e07bc5653312ebc048200217d5c0b848450553d1c1
+docker tag ghcr.io/mustafa-elsherif/splicairn@sha256:0c9e65d2c71e1b8d52e674e07bc5653312ebc048200217d5c0b848450553d1c1 splicairn:0.1.0
+```
+
 For a Linux CPU build, copy the verified release wheel into the repository root and run `docker build -t splicairn:0.1.0 .`. The process runs as UID 10001. Use a **different named volume per project**, because the container sees every checkout at /project. Give the container read access only to the intended worktree. These examples use a POSIX shell.
 
 ```sh
