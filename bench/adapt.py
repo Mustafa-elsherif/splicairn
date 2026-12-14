@@ -56,12 +56,12 @@ def adapt(data, out):
     def measure(xs):
         with torch.no_grad():
             scores = [head(x).flatten() for x in xs]
-            return dict(
-                mrr=float(
+            return {
+                "mrr": float(
                     np.mean([1 / (1 + int((s[1:] >= s[0]).sum())) for s in scores])
                 ),
-                top1=float(np.mean([int(s[0] > s[1:].max()) for s in scores])),
-            )
+                "top1": float(np.mean([int(s[0] > s[1:].max()) for s in scores])),
+            }
 
     def loss(x):
         scores = head(x).flatten()
@@ -83,28 +83,28 @@ def adapt(data, out):
         if not path.exists():
             save_file(head.state_dict(), path)
         log.append(
-            dict(
-                epoch=epoch,
-                loss=float(torch.stack([loss(x) for x in train]).mean().detach()),
-                valid=measure(valid),
-            )
+            {
+                "epoch": epoch,
+                "loss": float(torch.stack([loss(x) for x in train]).mean().detach()),
+                "valid": measure(valid),
+            }
         )
     selected = max(log[1:], key=lambda r: r["valid"]["mrr"])["epoch"]
     head.load_state_dict(
         load_file(out / f"epoch-{selected}.safetensors", device="cuda:0")
     )
-    result = dict(
-        gpu=torch.cuda.get_device_name(),
-        train=len(train),
-        validation=len(valid),
-        test=len(test),
-        epochs=log,
-        selected=selected,
-        pretrained=base,
-        adapted=measure(test),
-        seconds=time.perf_counter() - start,
-        peak_mib=torch.cuda.max_memory_allocated() / 2**20,
-    )
+    result = {
+        "gpu": torch.cuda.get_device_name(),
+        "train": len(train),
+        "validation": len(valid),
+        "test": len(test),
+        "epochs": log,
+        "selected": selected,
+        "pretrained": base,
+        "adapted": measure(test),
+        "seconds": time.perf_counter() - start,
+        "peak_mib": torch.cuda.max_memory_allocated() / 2**20,
+    }
     (out / "adaptation.json").write_text(json.dumps(result, indent=2) + "\n")
     print(result)
 

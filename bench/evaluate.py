@@ -56,11 +56,11 @@ def naive(engine, rows, method):
                 s = tok.decode(pieces[:remaining])
         parts[r["id"]] = s
         text += prefix + s + "\n"
-    return dict(tokens=engine.model().tokens(text), excerpts=parts)
+    return {"tokens": engine.model().tokens(text), "excerpts": parts}
 
 
 def run(e, cases, method, config):
-    model = e.model()
+    e.model()
     history = e.history()
     stale = {r["id"] for r in history if r["status"] != "current"}
     pin = next(r for r in history if r["kind"] == "instruction")
@@ -81,24 +81,24 @@ def run(e, cases, method, config):
         ids = [r["id"] for r in hits[:10]]
         rank = ids.index(gold) + 1 if gold in ids else 0
         ex = packet["excerpts"]
-        yield dict(
-            method=method,
-            project=e.root.name,
-            kind=category,
-            query=q,
-            gold=gold,
-            top=ids,
-            rank=rank,
-            recall=int(0 < rank <= 5),
-            precision=int(0 < rank <= 5) / 5,
-            mrr=1 / rank if rank else 0,
-            ndcg=1 / math.log2(rank + 1) if 0 < rank <= 5 else 0,
-            task=int(answer.casefold() in ex.get(gold, "").casefold()),
-            pin=int(pin["body"] == ex.get(pin["id"])),
-            stale=int(bool(stale & ex.keys())),
-            tokens=packet["tokens"],
-            ms=elapsed,
-        )
+        yield {
+            "method": method,
+            "project": e.root.name,
+            "kind": category,
+            "query": q,
+            "gold": gold,
+            "top": ids,
+            "rank": rank,
+            "recall": int(0 < rank <= 5),
+            "precision": int(0 < rank <= 5) / 5,
+            "mrr": 1 / rank if rank else 0,
+            "ndcg": 1 / math.log2(rank + 1) if 0 < rank <= 5 else 0,
+            "task": int(answer.casefold() in ex.get(gold, "").casefold()),
+            "pin": int(pin["body"] == ex.get(pin["id"])),
+            "stale": int(bool(stale & ex.keys())),
+            "tokens": packet["tokens"],
+            "ms": elapsed,
+        }
 
 
 def summary(rows):
@@ -160,29 +160,29 @@ def evaluate(data, out, split, device, methods):
                     path.with_suffix(".part").replace(path)
                 rows += json.loads(path.read_text())
                 print(p, method, len(rows), flush=True)
-    info = dict(
-        platform=platform.system(),
-        python=platform.python_version(),
-        device=model.device,
-        encoder=model.encoder,
-        ranker=model.ranker,
-        torch=str(torch.__version__),
-        transformers=transformers.__version__,
-        split=split,
-        detected_conflicting_records=checks,
-        peak_vram_mib=torch.cuda.max_memory_allocated() / 2**20
+    info = {
+        "platform": platform.system(),
+        "python": platform.python_version(),
+        "device": model.device,
+        "encoder": model.encoder,
+        "ranker": model.ranker,
+        "torch": str(torch.__version__),
+        "transformers": transformers.__version__,
+        "split": split,
+        "detected_conflicting_records": checks,
+        "peak_vram_mib": torch.cuda.max_memory_allocated() / 2**20
         if model.device == "cuda"
         else None,
-        rss_mib=psutil.Process().memory_info().rss / 2**20,
-    )
+        "rss_mib": psutil.Process().memory_info().rss / 2**20,
+    }
     if model.device == "cuda":
         info["gpu"] = torch.cuda.get_device_name()
-    result = dict(
-        label=f"{split} · {len(rows) // len(methods)} queries",
-        note="Task = exact evidence span delivered. Retrieval metrics use one labeled record per query.",
-        metadata=info,
-        metrics=summary(rows),
-    )
+    result = {
+        "label": f"{split} · {len(rows) // len(methods)} queries",
+        "note": "Task = exact evidence span delivered. Retrieval metrics use one labeled record per query.",
+        "metadata": info,
+        "metrics": summary(rows),
+    }
     (out / "results.json").write_text(json.dumps(result, indent=2) + "\n")
     (out / "raw.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     print(info)

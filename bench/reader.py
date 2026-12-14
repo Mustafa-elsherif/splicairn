@@ -81,15 +81,15 @@ def evaluate(data, out, split):
                     prediction = tokenizer.decode(
                         output[0, inputs.input_ids.shape[1] :], skip_special_tokens=True
                     )
-                    row = dict(
-                        project=p,
-                        method=method,
-                        q=q,
-                        target=answer,
-                        prediction=prediction,
-                        match=int(answer.casefold() in prediction.casefold()),
-                        seconds=time.perf_counter() - start,
-                    )
+                    row = {
+                        "project": p,
+                        "method": method,
+                        "q": q,
+                        "target": answer,
+                        "prediction": prediction,
+                        "match": int(answer.casefold() in prediction.casefold()),
+                        "seconds": time.perf_counter() - start,
+                    }
                     path.write_text(json.dumps(row))
                     rows.append(row)
         print(p, len(rows), flush=True)
@@ -101,12 +101,12 @@ def evaluate(data, out, split):
     print(result)
     (out / "reader.json").write_text(
         json.dumps(
-            dict(
-                gpu=torch.cuda.get_device_name(),
-                peak_mib=torch.cuda.max_memory_allocated() / 2**20,
-                accuracy=result,
-                rows=rows,
-            ),
+            {
+                "gpu": torch.cuda.get_device_name(),
+                "peak_mib": torch.cuda.max_memory_allocated() / 2**20,
+                "accuracy": result,
+                "rows": rows,
+            },
             indent=2,
         )
         + "\n"

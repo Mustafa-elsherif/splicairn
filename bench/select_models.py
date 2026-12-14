@@ -34,17 +34,17 @@ def run(data, device):
                             ranks.append(1 + hits.index(gold) if gold in hits else 0)
                     print(
                         json.dumps(
-                            dict(
-                                encoder=encoder,
-                                ranker=ranker,
-                                mode=mode,
-                                device=model.device,
-                                n=len(ranks),
-                                mrr=np.mean([1 / r if r else 0 for r in ranks]),
-                                recall=np.mean([0 < r <= 5 for r in ranks]),
-                                median_ms=np.median(latency),
-                                ranks=ranks,
-                            )
+                            {
+                                "encoder": encoder,
+                                "ranker": ranker,
+                                "mode": mode,
+                                "device": model.device,
+                                "n": len(ranks),
+                                "mrr": np.mean([1 / r if r else 0 for r in ranks]),
+                                "recall": np.mean([0 < r <= 5 for r in ranks]),
+                                "median_ms": np.median(latency),
+                                "ranks": ranks,
+                            }
                         ),
                         flush=True,
                     )
