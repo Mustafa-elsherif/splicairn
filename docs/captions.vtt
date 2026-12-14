@@ -1,31 +1,36 @@
 WEBVTT
 
-00:00:00.100 --> 00:00:02.400
-Search Dispatch for the retry policy.
+00:00:00.000 --> 00:00:02.400
+Find the current retry policy in Dispatch.
 
-00:00:02.500 --> 00:00:07.100
-ADR-07 sets a 30 second ceiling.
-The privacy rule keeps its place as the budget shrinks.
+00:00:02.500 --> 00:00:06.400
+Check the cited decision and the space
+reserved for the privacy rule.
 
-00:00:07.200 --> 00:00:11.500
-Focus the graph on one record.
-Select a node to inspect its source.
+00:00:06.500 --> 00:00:12.600
+Try adaptive, compact and strict modes.
+No price is given. Only the rule remains.
 
-00:00:11.700 --> 00:00:15.500
-Handoffs group completed work and open tasks by session.
+00:00:12.800 --> 00:00:17.300
+Follow the decision to its source
+in the project graph.
 
-00:00:15.700 --> 00:00:19.600
-Filter the timeline to review the first session.
+00:00:17.500 --> 00:00:21.100
+Review completed and pending work
+from the last session.
 
-00:00:19.700 --> 00:00:22.800
-Check workspace health and the last retrieval.
+00:00:21.300 --> 00:00:25.400
+Trace the policy correction
+through the timeline.
 
-00:00:22.900 --> 00:00:26.800
-Compare methods on the 42-question regression set.
+00:00:25.600 --> 00:00:28.600
+Inspect the workspace and index health.
 
-00:00:26.900 --> 00:00:30.000
-Blur records for screen sharing.
-The database remains on disk.
+00:00:28.800 --> 00:00:32.000
+Compare the measured retrieval methods.
 
-00:00:30.200 --> 00:00:32.200
-Explore the same workspace on a narrow screen.
+00:00:32.100 --> 00:00:35.400
+Review the local privacy controls.
+
+00:00:35.600 --> 00:00:37.150
+Inspect the packet on mobile.

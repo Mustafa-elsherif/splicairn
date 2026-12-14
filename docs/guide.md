@@ -103,7 +103,7 @@ Set the command to the absolute installed executable. A sample host configuratio
 }
 ```
 
-Use `memory_timeline(scope, limit=10)` for a topic subtree, including obsolete revisions (1 to 25 rows). Use `memory_search(query, limit=6)`, `project_context(query, budget=512)`, and `evidence(id)`. Queries are 1–1000 characters. Limits are 1–20 and budgets 32–8192. Only append `--allow-checkpoint` for a client trusted to call `checkpoint(completed, pending)`. Resources include `splicairn://workspace/status` and `splicairn://workspace/evidence/{id}`. Server access includes history. Do not share a server across untrusted users. The automated test connects an MCP Python SDK client in a separate process, writes a checkpoint and recovers it via the Python API. See the [tested client matrix](clients.md) for host-specific evidence.
+Use `memory_timeline(scope, limit=10)` for a topic subtree, including obsolete revisions (1 to 25 rows). Use `memory_search(query, limit=6)`, `project_context(query, budget=512, adaptive=False, compact=False, strict=False, scope="")`, and `evidence(id)`. Queries are 1–1000 characters. Limits are 1–20 and budgets 32–8192. Only append `--allow-checkpoint` for a client trusted to call `checkpoint(completed, pending)`. Resources include `splicairn://workspace/status` and `splicairn://workspace/evidence/{id}`. Server access includes history. Do not share a server across untrusted users. The automated test connects an MCP Python SDK client in a separate process, writes a checkpoint and recovers it via the Python API. See the [tested client matrix](clients.md) for host-specific evidence.
 
 ### Desktop bundle
 
@@ -114,21 +114,51 @@ The release includes `splicairn.mcpb` for MCPB 0.3 clients. It runs Python throu
 The [public CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) targets Linux AMD64. Fetch by version and give it the local name used in the examples.
 
 ```sh
-docker pull ghcr.io/mustafa-elsherif/splicairn:0.2.0
-docker tag ghcr.io/mustafa-elsherif/splicairn:0.2.0 splicairn:0.2.0
+docker pull ghcr.io/mustafa-elsherif/splicairn:0.3.0
+docker tag ghcr.io/mustafa-elsherif/splicairn:0.3.0 splicairn:0.3.0
 ```
 
-For a Linux CPU build, copy the verified release wheel into the repository root and run `docker build -t splicairn:0.2.0 .`. The process runs as UID 10001. Use a **different named volume per project**, because the container sees every checkout at /project. Give the container read access only to the intended worktree. These examples use a POSIX shell.
+For a Linux CPU build, copy the verified release wheel into the repository root and run `docker build -t splicairn:0.3.0 .`. The process runs as UID 10001. Use a **different named volume per project**, because the container sees every checkout at /project. Give the container read access only to the intended worktree. These examples use a POSIX shell.
 
 ```sh
-docker run --rm -v dispatch-memory:/state splicairn:0.2.0 models
-docker run --rm --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.2.0 index
-docker run --rm -i --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.2.0 mcp
+docker run --rm -v dispatch-memory:/state splicairn:0.3.0 models
+docker run --rm --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.3.0 index
+docker run --rm -i --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.3.0 mcp
 ```
+
+### Review and transfer
+
+After backing up a 0.2 store, run `splicairn status`. Use `splicairn index --rebuild` once to refresh old symbol metadata for import and rename analysis. Code IDs may change. Keep stored memories and check their anchors. For routine edits use incremental indexing.
+
+```sh
+splicairn context "worker retries" --mode adaptive --budget 384 --compact --strict
+splicairn context "attempts" --scope api/retry
+splicairn completion bash
+```
+
+When you know a topic, use `--scope`, the SDK keyword `scope="api/retry"`, or the MCP scope string. These narrow optional evidence to that topic and its children. Global mandatory rules still apply. Omit the option for broader questions. A topic filter can hide relevant neighboring decisions. It is a retrieval preference, never an authorization boundary.
+
+The completion command prints a Bash definition for review. The Python call is `engine.context(query, 384, mode="adaptive", strict=True, compact=True)`. In the inspector compare the cited text, omitted evidence and review status before copying. These options are independent and off by default.
+
+* Adaptive routing can short-circuit exact identifier search, use the standalone code encoder for code-only workloads, or select a more expensive path. It missed two top-five targets in the [historical comparison](phase3.md).
+* Compact mode trims the working budget while reserving mandatory text. Review excerpts for lost dependencies. A budget too small for the rules must be raised.
+* Strict mode withholds uncertain excerpts and keeps mandatory rules. It tests term support. It cannot verify truth, resolve every ambiguity or certify completeness. Review the sources before acting.
+* Large lexical lookups focus on FTS matches, conflict checks and required rules. A pure graph neighbor or camel-case subword can drop out. Use full neural retrieval for broader recall.
+* Python import resolution recognizes a subset of direct calls through explicit imports and aliases. A unique structural match can suggest a changed symbol name. Dynamic imports, runtime dispatch and refactorings that change the body can defeat these checks.
+
+For protected transfers install the secure extra from the release checkout. Use new paths outside both projects in owner-only directories. Replace the paths with your own. Keep the key separate from the ciphertext and transfer it through an independent trusted channel.
+
+```sh
+python -m pip install ".[secure]"
+splicairn keygen ../handoff.key
+splicairn export ../handoff.bin --key-file ../handoff.key
+```
+
+In the destination checkout use `splicairn import ../handoff.bin --trust --key-file ../handoff.key` only after verifying the sender and content. A trusted key holder can introduce mandatory instructions. Keep protected backups of keys. A missing key cannot be recovered from state. See the [security model](../SECURITY.md).
 
 ### Transfer and disaster recovery
 
-Same-root agents under the same OS user need no export. For a separate checkout export to a new file in a trusted directory outside the project, inspect its JSON, and run import there. The destination reissues IDs, rewrites references to earlier imported records, prefixes source names and assigns a fresh session. Anchored files must match byte for byte. Exports are plaintext. A trusted import can add mandatory instructions.
+Same-root agents under the same OS user need no export. For a separate checkout export to a new file in a trusted directory outside the project, inspect its JSON, and run import there. The destination reissues IDs, rewrites references to earlier imported records, prefixes source names and assigns a fresh session. Anchored files must match byte for byte. Exports without a key are plaintext. A trusted import can add mandatory instructions.
 
 SPLICAIRN_HOME defaults to ~/.splicairn, outside the project. Each canonical path has a SHA-256 subdirectory. SPLICAIRN_MODELS overrides the models subdirectory. To back up, stop all clients, then copy the entire state directory including SQLite sidecars to protected storage. To restore, stop clients and point SPLICAIRN_HOME to a separate verified backup tree, keeping the project at its original path. Run status before continuing. For a corrupt database, preserve the original and use a clean directory to reindex and import the last reviewed transfer. Code can be rebuilt from source. Lost notes cannot be reconstructed without a backup.
 

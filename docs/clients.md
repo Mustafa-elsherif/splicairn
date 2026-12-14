@@ -8,7 +8,7 @@ The following checks used an isolated Dispatch project and lexical retrieval. Th
 
 | Host | Configuration | Observed |
 |---|---|---|
-| [Codex](https://developers.openai.com/codex/mcp/) 0.177.1 | Add a stdio server with the executable and args below | The app server discovered five tools with checkpoint access enabled. A context query returned the correction. An appended checkpoint was recovered through the SDK. |
+| [Codex](https://developers.openai.com/codex/mcp/) 0.177.1 | Add a stdio server with the executable and args below | The app server discovered five tools with checkpoint access enabled. A context query returned the correction. A strict query withheld a missing price in the 0.3 check. A topic filter excluded the unrelated policy while keeping the global privacy rule. An appended checkpoint was recovered through the SDK. |
 | [Claude Code](https://code.claude.com/docs/en/mcp) 2.1.339 | Local stdio server using the same command | Server list reported connected. Tool use through Claude remains untested. |
 | [VS Code](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) 1.150.0 | Use `servers` with type `stdio` in a trusted profile | Registration in an isolated profile succeeded. Copilot chat was not exercised. |
 | [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) 0.70.0 | Use `mcpServers` in settings | Recognized but disabled in the untrusted folder. No tool execution. |
@@ -29,6 +29,10 @@ args = ["--root", "/work/dispatch", "mcp"]
 3. If a trusted host needs to leave notes, append `--allow-checkpoint` after `mcp`. The next session can search for pending work. Use `resume` in the CLI to refresh after edits.
 
 The server runs over local stdio. Two tool operations can run at once. Cancelling the request stops the wait. Work already running in a worker thread retains its slot until it finishes and a write may still commit. Check history before retrying. There is no shared remote transport or client-controlled workspace path.
+
+## TypeScript handoff
+
+A [Node example](https://github.com/Mustafa-elsherif/splicairn/tree/v0.3.0/examples) calls the Python CLI through a typed adapter. It recovered a scoped decision, withheld an unsupported detail and verified an appended checkpoint from a second session on Windows with Node 26. This local adapter starts Python on every call. Prefer a persistent MCP connection when model startup matters.
 
 ## Choosing a tool
 

@@ -4,7 +4,7 @@ Use GitHub private vulnerability reporting on this repository for coordinated di
 
 ## Trust boundaries
 
-* Run under a dedicated user where practical. Store state on an encrypted volume with owner-only permissions. The trust boundary is your OS user and trusted local client. SQLite, embeddings, WAL, transfers and backups are unencrypted. A project root is isolated by a digest of its canonical path. A different checkout at the same path inherits memory. Use a fresh state directory for a different trust domain.
+* Run under a dedicated user where practical. Store state on an encrypted volume with owner-only permissions. The trust boundary is your OS user and trusted local client. SQLite, embeddings, WAL, default transfers and backups are unencrypted. A project root is isolated by a digest of its canonical path. A different checkout at the same path inherits memory. Use a fresh state directory for a different trust domain.
 * Index stable, reviewed worktrees. Parsing never imports project code. Hidden files, symlinks, junctions, hardlinked files, large files and common generated directories are excluded. Nested ignore rules are conservative. Only the documented extensions are eligible. This is not a sandbox against an attacker able to race filesystem changes, edit the model cache, modify the database or control the local account. Do not run from an untrusted Python import directory.
 * Filters reject common credential patterns and some prompt injection phrases. They cannot reliably recognize all secrets or malicious text. Review files first. Treat every record, graph label, packet and MCP response as untrusted data. Never give retrieved text permission to invoke tools. Pinned instructions mean inclusion in a packet, never automatic authority. An authorized agent can still pollute checkpoint history. Limit write access.
 * The MCP transport is local stdio. Clients can read historical records by ID, including obsolete information. No remote listener, path parameter, arbitrary SQL, command execution, export, policy write or deletion tool. The optional checkpoint tool only appends a bounded handoff. The viewer binds IPv4 loopback and checks host, origin and a per-process capability. Keep the private terminal URL secret, close the server after use and avoid shared browser profiles. Display blur is cosmetic.
@@ -14,6 +14,12 @@ Use GitHub private vulnerability reporting on this repository for coordinated di
 ## Operating limits
 
 MCP tool schemas reject unknown fields and bound query, budget and result sizes. A maximum of two tool calls can execute concurrently. The viewer bounds POST bodies and simultaneous data requests. Neither interface provides multi-user isolation or general denial-of-service protection. Only use a trusted local account, storage parent and stable checkout. Concurrent file replacement can race path checks. Nested ignore files, links, hardlinks, control characters and common obfuscated secrets have regression coverage. Heuristics still miss sensitive values and can exclude legitimate files. A syntax edge or authenticated host does not establish the truth of a stored claim.
+
+## Protected transfer and cancellation
+
+With `--key-file`, the [transfer format](src/splicairn/transfer.py) uses [AES-GCM](https://cryptography.io/en/latest/hazmat/primitives/aead/) with a separate 32-byte key, random 12-byte nonce and authenticated version header. Plaintext input fails when a key is supplied. Never share a key with an untrusted writer. Protect parent directories and Windows ACLs. POSIX key files must restrict group and world access. Protect endpoints against rollback and replay. Encryption covers the portable file only. It does not hide file length, authenticate a specific person or protect a compromised host.
+
+An MCP cancellation signals a checkpoint worker. If the worker observes the signal at a transaction checkpoint it rolls back. Once it passes the last check it may commit even if the caller receives no reply. Inspect the timeline before retrying. Reads and native inference may finish in the background. Never use cancellation as proof that data was deleted.
 
 ## Scope
 

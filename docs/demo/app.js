@@ -47,7 +47,7 @@ function list(){
  d.append(el('small','Evidence / '+r.kind+' #'+r.id),el('h3',r.topic),el('pre',r.body));
  const dl=el('dl');
  const info={State:r.status+' · v'+r.version,Source:r.source+(r.line?' · lines '+r.line+'–'+r.endline:''),Session:r.session,Recorded:new Date(r.created*1000).toLocaleString(),Confidence:r.confidence,File:r.anchor,Revision:r.rev,Hash:r.hash?.slice(0,16)};
- if(r.trace)Object.assign(info,{Backend:r.trace.backend,Score:r.score,Cosine:r.trace.cosine?.toFixed(3),Reranker:r.trace.logit?.toFixed(3)});
+ if(r.trace)Object.assign(info,{Backend:r.trace.backend,Route:r.trace.route,Score:r.score,Cosine:r.trace.cosine?.toFixed(3),Reranker:r.trace.logit?.toFixed(3)});
  if(r.importance!=null)info.Importance=r.importance;
  if(r.sequence!=null)info.Sequence=r.sequence;
  if(r.moved_from)info['Moved from']=r.moved_from.path+' · '+r.moved_from.line;
@@ -96,6 +96,7 @@ async function page(i){
  $('title').textContent=titles[i];$('folio').textContent='0'+(i+1)+' / PROJECT MEMORY';
  $('desk').hidden=$('search').hidden=i!==0;
  $('shortcuts').hidden=!demo||i!==0;
+ $('controls').hidden=demo||i!==0;
  const o=$('other');o.hidden=i===0;o.replaceChildren();
  if(i===0)list();
  if(i===1)chart(o);
@@ -165,7 +166,7 @@ function populate(){
  $('kind').replaceChildren(new Option('All kinds',''));
  for(const kind of new Set(state.rows.map(r=>r.kind)))$('kind').add(new Option(kind,kind));
 }
-function reset(){ticket++;hits=state.rows;selected=null;$('text').textContent='Run a search to build context.';$('citations').replaceChildren();$('measure').textContent='';$('message').textContent='';$('kind').value='';$('loss').hidden=true;$('usage').value=0;$('telemetry').textContent='';$('copy').disabled=true}
+function reset(){ticket++;$('support').textContent='Check citations before acting.';hits=state.rows;selected=null;$('text').textContent='Run a search to build context.';$('citations').replaceChildren();$('measure').textContent='';$('message').textContent='';$('kind').value='';$('loss').hidden=true;$('usage').value=0;$('telemetry').textContent='';$('copy').disabled=true}
 async function search(){
  const q=$('q').value.trim(),budget=Number($('budget').value);
  const filter=$('kind').value;
@@ -173,19 +174,23 @@ async function search(){
  $('kind').value=filter;
  const seq=ticket;$('message').textContent='Retrieving evidence…';
  try{
-  const out=demo?sample(q,budget):await api({action:'search',q,budget});
+  $('support').textContent='Checking records…';
+  const out=demo?sample(q,budget):await api({action:'search',q,budget,mode:$('routing').value,strict:$('strict').checked,compact:$('compact').checked});
   if(seq!==ticket)return;
   hits=out.hits;selected=hits[0]?.id;list();
   const c=out.context;
   $('message').textContent=c.abstained?'No supporting evidence fits this request.':(c.review.length?'Review #'+c.review.join(', #'):'');
-  $('measure').textContent=c.tokens+' / '+budget+' · '+c.unit;
-  $('usage').max=budget;$('usage').value=c.tokens;$('copy').disabled=!c.text;
+  const limit=c.budget||budget;
+  $('support').textContent=c.support?(c.support.review_required?'Review · ':'')+c.support.reason+(c.support.missing.length?' · Missing terms '+c.support.missing.join(', '):''):'';
+  $('support').classList.toggle('review',!!c.support?.review_required);
+  $('measure').textContent=c.tokens+' / '+limit+' · '+c.unit+(limit<budget?' · compact limit':'');
+  $('usage').max=limit;$('usage').value=c.tokens;$('copy').disabled=!c.text;
   $('telemetry').textContent=demo?'Keyword matching · static sample':(hits[0]?.trace?.backend||'No hits')+' · '+out.device+' · '+out.elapsed_ms+' ms · '+c.reserved+' reserved';
   $('loss').hidden=!c.omissions?.length;
   $('loss').querySelector('ul').replaceChildren(...(c.omissions||[]).map(([id,why])=>el('li','#'+id+' · '+why)));
   $('text').textContent=c.text||'No context.';
   $('citations').replaceChildren(...c.ids.map(id=>button('#'+id,()=>openRecord(id))));
- }catch(e){if(seq===ticket){hits=[];list();$('message').textContent=e.message}}
+ }catch(e){if(seq===ticket){hits=[];list();$('support').textContent='No packet available';$('message').textContent=e.message}}
 }
 function sample(q,budget){
  const terms=q.toLowerCase().match(/\w{3,}/g)||[];
@@ -208,6 +213,8 @@ function sample(q,budget){
   $('connection').textContent=demo?'Static sample · keyword search':'● Local only';
   if(demo)for(const term of ['retry policy','incident','timeout','privacy'])$('shortcuts').append(button(term,()=>{$('q').value=term;search()}));
   $('kind').onchange=list;
+  for(const id of ['strict','compact','routing'])$(id).onchange=search;
+  $('q').addEventListener('input',()=>{ticket++;$('support').textContent='Submit to update results';$('copy').disabled=true});
   nav.forEach((b,i)=>b.onclick=()=>page(i));
   $('search').onsubmit=e=>{e.preventDefault();search()};
   $('budget').oninput=()=>$('amount').value=$('budget').value;

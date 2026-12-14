@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Narrow large lexical lookups and reduce repeated file checks. FTS scoping can omit graph-only matches. Full neural ranking remains the default.
+- Expose topic filtering in CLI and MCP context requests. Add opt-in adaptive routing, strict evidence review and compact packets across CLI, SDK, MCP and the inspector.
+- Trace explicit Python imports and potential renames. Rebuild old file indexes for updated metadata.
+- Add authenticated transfers, sequence preservation, file identity checks, cancellation checks and Bash completion.
+- Publish [issue history, controlled editing, calibration and scale results](docs/phase3.md), including regressions and unsuccessful models.
+
 ## 0.2.0
 
 * Added source-ordered revisions, importance, topic scopes, timeline browsing and a transactional upgrade. Back up your 0.1 state before the first open.
