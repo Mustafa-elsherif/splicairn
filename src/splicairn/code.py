@@ -72,7 +72,7 @@ def chunks(name: str, data: bytes):
     lines = text.splitlines()
     marks = {0: "module"}
     imports = set()
-    calls = {}
+    calls: dict[int, set[str]] = {}
     if lang:
         stack = [Parser(grammar(lang)).parse(data).root_node]
         while stack:
@@ -83,7 +83,11 @@ def chunks(name: str, data: bytes):
                 "import_declaration",
                 "use_declaration",
             ):
-                imports.update(re.findall(r"\b[a-zA-Z_]\w{2,}\b", n.text.decode())[:20])
+                imports.update(
+                    re.findall(
+                        r"\b[a-zA-Z_]\w{2,}\b", data[n.start_byte : n.end_byte].decode()
+                    )[:20]
+                )
             if n.type in {"call", "call_expression", "method_invocation"}:
                 fn = n.child_by_field_name("function") or n.child_by_field_name("name")
                 if (
@@ -92,7 +96,7 @@ def chunks(name: str, data: bytes):
                     and not n.child_by_field_name("object")
                 ):
                     calls.setdefault(n.start_point.row, set()).add(
-                        "call:" + fn.text.decode()[:120]
+                        "call:" + data[fn.start_byte : fn.end_byte].decode()[:120]
                     )
             if n.type in DEFS:
                 key = n.child_by_field_name("name")
@@ -118,10 +122,15 @@ def chunks(name: str, data: bytes):
                             c.type in ("arrow_function", "function_expression")
                             for c in n.named_children[0].named_children
                         )
-                        or n.parent.type in ("program", "export_statement")
+                        or (
+                            n.parent
+                            and n.parent.type in ("program", "export_statement")
+                        )
                     )
                 ):
-                    marks[n.start_point.row] = key.text.decode()[:120]
+                    marks[n.start_point.row] = data[
+                        key.start_byte : key.end_byte
+                    ].decode()[:120]
             stack.extend(reversed(n.named_children))
     else:
         marks.update(
@@ -201,10 +210,10 @@ def head(root):
 
 def scan(root: Path, known: dict):
     changes = {}
-    seen = set()
+    seen: set[str] = set()
     skipped = 0
     total = 0
-    rules = {}
+    rules: dict[Path, list[tuple[Path, GitIgnoreSpec]]] = {}
 
     def fail(e):
         raise e

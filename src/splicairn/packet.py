@@ -17,7 +17,7 @@ def excerpt(
     def relevance(i):
         return 3 * int(i == 0 and code) + len(terms(spans[i]) & query), -i
 
-    chosen = []
+    chosen: list[int] = []
     left = allowance
     joiner = count(" … ")
     for i in sorted(range(len(spans)), key=relevance, reverse=True)[:40]:

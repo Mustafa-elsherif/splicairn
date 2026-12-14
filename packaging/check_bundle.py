@@ -55,6 +55,7 @@ async def check():
             await client.initialize()
             assert {t.name for t in (await client.list_tools()).tools} == {
                 "memory_search",
+                "memory_timeline",
                 "project_context",
                 "evidence",
             }

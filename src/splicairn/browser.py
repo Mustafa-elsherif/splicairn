@@ -3,6 +3,7 @@
 import json
 import secrets
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -22,6 +23,8 @@ def create(engine, port):
     guard = threading.BoundedSemaphore(2)
 
     class Handler(BaseHTTPRequestHandler):
+        timeout = 15
+
         def log_message(self, *args):
             pass
 
@@ -71,9 +74,10 @@ def create(engine, port):
                     result = {
                         "status": engine.status(),
                         "rows": engine.history()[:1200],
-                        "graph": engine.network(),
+                        "graph": engine.network(limit=1200),
                     }
                 else:
+                    start = time.perf_counter()
                     q = a.get("q")
                     budget = a.get("budget")
                     if type(budget) is not int or not 32 <= budget <= 32768:
@@ -83,6 +87,10 @@ def create(engine, port):
                         "hits": hits[:12],
                         "context": engine._assemble(q, budget, hits),
                     }
+                    result["elapsed_ms"] = round(
+                        (time.perf_counter() - start) * 1000, 1
+                    )
+                    result["device"] = getattr(engine.model(), "device", "cpu")
                 self.send(json.dumps(result).encode())
             except ValueError as ex:
                 self.send(json.dumps({"error": str(ex)}).encode(), code=400)

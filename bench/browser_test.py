@@ -66,10 +66,15 @@ def run(folder):
             page.keyboard.press("ArrowLeft")
             page.wait_for_selector("#citations button")
             assert "480" in page.inner_text("#measure")
+            assert page.locator("#usage").evaluate(
+                "m => m.value > 0 && m.value <= m.max"
+            )
+            assert page.locator("#kind").input_value() == "decision"
             page.wait_for_timeout(1400)
             page.get_by_text("Graph", exact=True).click()
             page.wait_for_selector("svg g")
             page.screenshot(path=str(DOC / "graph.png"), full_page=True)
+            page.get_by_label("Center graph on a record").select_option(index=1)
             page.wait_for_timeout(1700)
             page.locator("svg g").first.focus()
             page.keyboard.press("Enter")
@@ -77,6 +82,14 @@ def run(folder):
             page.get_by_text("Handoffs", exact=True).click()
             assert "dispatch-01" in page.inner_text("#other")
             page.wait_for_timeout(1500)
+            page.get_by_text("Timeline", exact=True).click()
+            page.get_by_label("Session history").select_option("dispatch-01")
+            page.wait_for_selector(".timeline .record")
+            page.screenshot(path=str(DOC / "timeline.png"), full_page=True)
+            page.wait_for_timeout(1500)
+            page.get_by_text("Workspace", exact=True).click()
+            assert "SQLite check ok" in page.inner_text("#other")
+            page.wait_for_timeout(1200)
             page.get_by_text("Evaluation", exact=True).click()
             if (ASSETS / "results.json").is_file():
                 page.wait_for_selector("table")
@@ -89,6 +102,13 @@ def run(folder):
             page.set_viewport_size({"width": 390, "height": 844})
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             page.screenshot(path=str(DOC / "mobile.png"), full_page=True)
+            page.set_viewport_size({"width": 320, "height": 640})
+            page.emulate_media(reduced_motion="reduce")
+            for section in ("Explorer", "Graph", "Timeline", "Workspace", "Evaluation"):
+                page.get_by_text(section, exact=True).click()
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth<=innerWidth"
+                ), section
             assert not errors, errors
             video = page.video
             ctx.close()

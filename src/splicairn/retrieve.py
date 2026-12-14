@@ -70,7 +70,7 @@ class Engine(Store):
             for i, r in rows.items()
         ]
         with self.db() as db:
-            edges = graph(rows, db)
+            edges: list[tuple[int | str, int | str, str]] = list(graph(rows, db))
         extra = set()
         for i, r in rows.items():
             if r["kind"] != "code" and "/" in r["topic"]:
@@ -212,7 +212,7 @@ class Engine(Store):
             memories = {i: r for i, r in rows.items() if r["kind"] != "code"}
             if memories:
                 dense.update(self._dense(model, q, memories))
-        ranks = defaultdict(float)
+        ranks: defaultdict[int, float] = defaultdict(float)
         exact = any("_" in w or "." in w for w in q.split())
         for scores, weight in (
             (
@@ -225,10 +225,10 @@ class Engine(Store):
         ):
             if weight:
                 for rank, i in enumerate(
-                    sorted(scores, key=scores.get, reverse=True)[: max(48, k)]
+                    sorted(scores, key=scores.__getitem__, reverse=True)[: max(48, k)]
                 ):
                     if scores is dense and scores[i] < (
-                        0.38 if model.encoder == "bge" else 0.18
+                        0.38 if model and model.encoder == "bge" else 0.18
                     ):
                         continue
                     ranks[i] += weight * 8 / (8 + rank)
@@ -245,9 +245,9 @@ class Engine(Store):
                 if r["topic"].casefold() in q.casefold() and len(r["topic"]) >= 4:
                     boost += 0.40
                 ranks[i] += boost
-        paths = defaultdict(list)
+        paths: defaultdict[int, list[list[int | str]]] = defaultdict(list)
         if mode == "full" and graph_on:
-            top = sorted(ranks, key=ranks.get, reverse=True)[:5]
+            top = sorted(ranks, key=ranks.__getitem__, reverse=True)[:5]
             with self.db() as db:
                 links = graph(rows, db)
             for a, b, role in links:
@@ -268,7 +268,7 @@ class Engine(Store):
                         * math.exp(-max(0, time.time() - rows[i]["created"]) / 2592000)
                     )
             if model and rerank and ranks:
-                block = sorted(ranks, key=ranks.get, reverse=True)[
+                block = sorted(ranks, key=ranks.__getitem__, reverse=True)[
                     : max(10, min(k, 16))
                 ]
                 block.sort(key=lambda i: len(rows[i]["body"]))
@@ -291,7 +291,8 @@ class Engine(Store):
                     "edges": paths[i],
                     "backend": (
                         model.encoder
-                        if profile
+                        if model
+                        and profile
                         and profile.encoder == "code"
                         and rows[i]["kind"] != "code"
                         and mode != "dense"
@@ -301,7 +302,7 @@ class Engine(Store):
                     ),
                 },
             )
-            for i in sorted(ranks, key=ranks.get, reverse=True)[:k]
+            for i in sorted(ranks, key=ranks.__getitem__, reverse=True)[:k]
         ]
 
     def context(self, q: str, budget: int = 512, *, compress=True, **options):

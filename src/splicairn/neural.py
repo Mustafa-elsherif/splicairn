@@ -5,6 +5,7 @@ import json
 import os
 import threading
 from functools import lru_cache
+from importlib.util import find_spec
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -54,7 +55,9 @@ def install(names=DEFAULT):
     )
     for name in names:
         s = SPEC[name]
-        folder = directory() / name
+        folder = directory().resolve() / name
+        if folder.resolve() != folder:
+            raise ValueError("Model directory must be link-free")
         folder.mkdir(parents=True, exist_ok=True)
         for f, checksum in s["files"].items():
             p = folder / f
@@ -213,13 +216,16 @@ def diagnostics():
         )
     import torch
 
+    runtime = profile == "mini" or find_spec("onnxruntime") is not None
     return {
+        "profile_runtime": runtime,
         "device": device,
         "profile": profile,
         "torch": str(torch.__version__),
         "cuda": torch.cuda.is_available(),
         "models_verified": models,
-        "ready": all(models.values())
+        "ready": runtime
+        and all(models.values())
         and (device != "cuda" or torch.cuda.is_available()),
     }
 
@@ -244,4 +250,4 @@ def load():
         return _cached(directory().resolve(), device, profile)
 
 
-load.cache_clear = _cached.cache_clear
+load.cache_clear = _cached.cache_clear  # type: ignore[attr-defined]  # compatibility with 0.1

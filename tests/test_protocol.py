@@ -40,6 +40,13 @@ async def test_protocol(engine, writable):
         assert (await client.list_resources()).resources
         assert (await client.read_resource("splicairn://workspace/status")).contents
         assert not (await client.call_tool("evidence", {"id": id})).isError
+        assert (await client.call_tool("evidence", {"id": True})).isError
+        assert (await client.call_tool("evidence", {"id": "1"})).isError
+        assert (
+            await client.read_resource(f"splicairn://workspace/evidence/{id}")
+        ).contents
+        revisions = await client.call_tool("memory_timeline", {"scope": "transport"})
+        assert not revisions.isError and "HTTP retries" in str(revisions.content)
         assert (
             await client.call_tool("memory_search", {"query": "retries", "limit": 999})
         ).isError

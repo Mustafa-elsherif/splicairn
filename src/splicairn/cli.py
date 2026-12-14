@@ -15,6 +15,11 @@ def parser():
     p.add_argument("--root", default=".", help="workspace directory")
     p.add_argument("--session")
     p.add_argument(
+        "--pretty",
+        action="store_true",
+        help="print the packet text or compact search results",
+    )
+    p.add_argument(
         "--lexical", action="store_true", help="use FTS only, including for MCP and UI"
     )
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -29,6 +34,8 @@ def parser():
         ("history", "show all versions"),
         ("compact", "purge expired records"),
         ("sample", "create a two-session example in an empty root"),
+        ("doctor", "check configuration, schema and neural model integrity offline"),
+        ("start", "guide an interactive sample or project setup"),
     ]:
         command(name, desc)
     m = command("models", "download and verify local neural models")
@@ -40,6 +47,12 @@ def parser():
     r.add_argument("--source", default="owner")
     r.add_argument("--anchor", default="")
     r.add_argument("--correct", type=int)
+    r.add_argument(
+        "--sequence",
+        type=int,
+        help="ordered revision of a fact or decision from one source",
+    )
+    r.add_argument("--importance", type=float, default=0.5)
     r.add_argument("--ttl", type=int)
     r.add_argument("--confidence", type=float, default=1)
     s = command("search", "retrieve evidence")
@@ -49,6 +62,12 @@ def parser():
         "--mode", choices=["lexical", "dense", "hybrid", "full"], default="full"
     )
     s.add_argument("--kind")
+    s.add_argument("--scope")
+    t = command("timeline", "inspect a page of session and topic history")
+    t.add_argument("--scope")
+    t.add_argument("--before", type=int)
+    t.add_argument("--limit", type=int, default=50)
+    t.add_argument("--from-session")
     w = command("resume", "refresh, consolidate, retrieve and verify live evidence")
     w.add_argument("query")
     w.add_argument("--budget", type=int, default=512)
@@ -77,6 +96,15 @@ def parser():
 
 def execute(a):
     cmd = a.cmd
+    if cmd == "start":
+        if not sys.stdin.isatty():
+            raise ValueError("For unattended setup choose init or sample explicitly.")
+        choice = input(
+            "Create Dispatch in an empty folder [s], index the selected project [i], or cancel [Enter]? "
+        ).lower()
+        if choice not in {"s", "i"}:
+            return {"cancelled": True}
+        cmd = "sample" if choice == "s" else "index"
     if cmd == "models":
         if set(a.names) - SPEC.keys():
             raise ValueError("Choose models from " + ", ".join(SPEC))
@@ -87,6 +115,14 @@ def execute(a):
 
         return seed(a.root)
     e = Engine(a.root, a.session, None if a.lexical else "auto")
+    if cmd == "doctor":
+        from .neural import diagnostics
+
+        return {"workspace": e.status(), **diagnostics()}
+    if cmd == "timeline":
+        return e.timeline(
+            scope=a.scope, session=a.from_session, before=a.before, limit=a.limit
+        )
     if cmd in {"init", "status"}:
         return e.status()
     if cmd in {"index", "history", "compact"}:
@@ -101,9 +137,11 @@ def execute(a):
             correct=a.correct,
             ttl=a.ttl,
             confidence=a.confidence,
+            sequence=a.sequence,
+            importance=a.importance,
         )
     if cmd == "search":
-        return e.search(a.query, a.k, mode=a.mode, kind=a.kind)
+        return e.search(a.query, a.k, mode=a.mode, kind=a.kind, scope=a.scope)
     if cmd == "resume":
         from .workflow import resume
 
@@ -133,7 +171,19 @@ def execute(a):
 
 def main():
     try:
-        result = execute(parser().parse_args())
+        args = parser().parse_args()
+        result = execute(args)
+        if args.pretty and args.cmd in {"resume", "context"}:
+            packet = result.get("context", result)
+            print(packet["trust"], file=sys.stderr)
+            if packet["review"]:
+                print("Review", packet["review"], file=sys.stderr)
+            print(packet["text"])
+            return
+        if args.pretty and args.cmd == "search":
+            for row in result:
+                print(f"#{row['id']}  {row['kind']}  {row['topic']}  ({row['source']})")
+            return
         if result is not None:
             print(json.dumps(result, ensure_ascii=True, indent=2))
     except (
