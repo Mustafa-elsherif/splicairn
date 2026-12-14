@@ -1,0 +1,16 @@
+.splicairn/
+.venv/
+*.db*
+__pycache__/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.env*
+*.safetensors
+*.part
+*.pt
+*.local
+*.sqlite*
+*.log

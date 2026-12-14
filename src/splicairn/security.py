@@ -1,0 +1,41 @@
+"""Boundaries shared by local clients. The storage parent must be trusted."""
+import hashlib, os, re
+from pathlib import Path
+
+SECRET = re.compile(r"""(?ix)
+-----BEGIN\ [A-Z ]*PRIVATE\ KEY-----|(?:github_pat_|gh[pousr]_|sk-|hf_|glpat-|xox[baprs]-|AKIA|AIza)[\w-]{12,}
+|(?:password|passwd|token|api[_-]?key|secret|authorization|access_key)["']?\s*[:=]\s*["']?[^\s"',;]{4,}
+|://[^\s/]+:[^\s/]+@|\bbearer\s+[a-z0-9._~-]{10,}""")
+INJECTION = re.compile(r"ignore (?:all |any )?(?:previous|prior|system) instructions|<\|(?:system|assistant)|reveal (?:the )?system prompt",re.I)
+def clean(value:str,limit:int=8000)->str:
+    if not isinstance(value,str) or not value.strip() or len(value)>limit or re.search(r"[\x00-\x08\x0b-\x1f\u202a-\u202e\u2066-\u2069]",value.replace("\r","")):
+        raise ValueError(f"Expected nonempty text up to {limit} characters without control sequences")
+    if SECRET.search(value) or INJECTION.search(value):
+        raise ValueError("Potential secret or instruction injection rejected")
+    return value.strip()
+
+def digest(data:bytes)->str:
+    return hashlib.sha256(data).hexdigest()
+
+def safe_path(root:Path,rel:str)->Path:
+    if not rel or ":" in rel or "\\" in rel or any(x in {"",".",".."} or x.startswith(".") for x in rel.split("/")):
+        raise ValueError("Unsafe relative path")
+    p=root
+    for part in rel.split("/"):
+        p=p/part
+        st=p.lstat()
+        if p.is_symlink() or getattr(st,"st_file_attributes",0)&1024:
+            raise ValueError("Links are excluded")
+    if not p.resolve().is_relative_to(root) or not p.is_file() or st.st_nlink!=1 or st.st_size>512000:
+        raise ValueError("Ineligible file")
+    return p
+
+def storage(root:Path)->Path:
+    base=Path(os.getenv("SPLICAIRN_HOME",Path.home()/".splicairn")).absolute()
+    if base.resolve().is_relative_to(root):
+        raise ValueError("Set SPLICAIRN_HOME outside the indexed workspace")
+    location=base/digest(os.fsencode(os.path.normcase(root)))
+    location.mkdir(mode=0o700,parents=True,exist_ok=True)
+    if location.is_symlink() or location.resolve()!=location or (os.name=="posix" and location.stat().st_mode&0o077):
+        raise ValueError("Private directory must be owner-only and link-free")
+    return location

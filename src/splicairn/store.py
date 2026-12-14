@@ -1,0 +1,177 @@
+"""One isolated SQLite database per canonical workspace."""
+import json, os, sqlite3, time, uuid, math
+from pathlib import Path
+from contextlib import contextmanager
+from .security import clean, storage, digest, safe_path
+from .code import scan, head
+
+KINDS={"decision":"semantic","fact":"semantic","instruction":"procedural","event":"episodic","checkpoint":"episodic","task":"working"}
+DDL="""
+BEGIN IMMEDIATE;
+CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, hash TEXT, rev TEXT);
+CREATE TABLE IF NOT EXISTS docs(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, topic TEXT NOT NULL, body TEXT NOT NULL,
+ source TEXT NOT NULL, session TEXT NOT NULL, created REAL NOT NULL, expires REAL, confidence REAL NOT NULL,
+ active INTEGER DEFAULT 1, version INTEGER DEFAULT 1, previous INTEGER, anchor TEXT DEFAULT '', hash TEXT DEFAULT '',
+ line INTEGER DEFAULT 0, endline INTEGER DEFAULT 0, refs TEXT DEFAULT '[]', rev TEXT DEFAULT '');
+CREATE INDEX IF NOT EXISTS current_topic ON docs(active,kind,topic);
+CREATE INDEX IF NOT EXISTS anchors ON docs(anchor);
+CREATE TABLE IF NOT EXISTS vectors(id INTEGER REFERENCES docs ON DELETE CASCADE, model TEXT, value BLOB, PRIMARY KEY(id,model));
+CREATE VIRTUAL TABLE IF NOT EXISTS terms USING fts5(topic, body, anchor, tokenize='unicode61');
+CREATE TRIGGER IF NOT EXISTS created AFTER INSERT ON docs BEGIN
+ INSERT INTO terms(rowid,topic,body,anchor) VALUES(new.id,new.topic,new.body,new.anchor);
+END;
+CREATE TRIGGER IF NOT EXISTS removed AFTER DELETE ON docs BEGIN DELETE FROM terms WHERE rowid=old.id; END;
+PRAGMA user_version=1;
+COMMIT;
+"""
+
+class Store:
+    def __init__(self,root=".",session=None,models="auto"):
+        self.root=Path(root).resolve(strict=True)
+        if not self.root.is_dir():raise ValueError("Project root must be a directory")
+        self.home=storage(self.root)
+        self.session=clean(session or uuid.uuid4().hex[:12],100)
+        self.models=models
+        with self.db() as db:
+            version=db.execute("PRAGMA user_version").fetchone()[0]
+            if version>1:raise RuntimeError("Newer schema. Upgrade Splicairn.")
+            if not version:
+                db.execute("PRAGMA journal_mode=WAL")
+                db.executescript(DDL)
+
+    @contextmanager
+    def db(self,write=False):
+        path=self.home/"memory.sqlite3"
+        if path.is_symlink():raise ValueError("Unsafe database path")
+        db=sqlite3.connect(path,timeout=20)
+        db.row_factory=sqlite3.Row
+        try:
+            db.execute("PRAGMA foreign_keys=ON")
+            db.execute("PRAGMA secure_delete=ON")
+            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+            yield db
+            db.commit()
+        finally:db.close()
+
+    def index(self):
+        with self.db(True) as db:
+            known=dict(db.execute("SELECT path,hash FROM files"))
+            changed,removed,skipped=scan(self.root,known)
+            rev=head(self.root)
+            for name in sorted(removed|changed.keys()):
+                db.execute("DELETE FROM docs WHERE kind='code' AND anchor=?",(name,))
+                db.execute("DELETE FROM files WHERE path=?",(name,))
+            for name,(h,parts) in changed.items():
+                db.execute("INSERT INTO files VALUES(?,?,?)",(name,h,rev))
+                for a,b,key,body,refs in parts:
+                    db.execute("""INSERT INTO docs(kind,topic,body,source,session,created,confidence,anchor,hash,line,endline,refs,rev)
+                      VALUES('code',?,?,?,?,?,1,?,?,?,?,?,?)""",(key,body,name,self.session,time.time(),name,h,a,b,json.dumps(refs),rev))
+        return dict(indexed=len(changed),removed=len(removed),skipped=skipped,revision=rev)
+
+    def remember(self,kind:str,topic:str,body:str,*,source="owner",confidence=1.,ttl=None,anchor="",correct=None):
+        with self.db(True) as db:
+            return self._put(db,kind,topic,body,source,confidence,ttl,anchor,correct)
+
+    def _put(self,db,kind,topic,body,source,confidence,ttl,anchor,correct):
+        if kind not in KINDS:raise ValueError("Unknown memory type")
+        topic,body,source=clean(topic,160).casefold(),clean(body),clean(source,200)
+        if not 0<=confidence<=1 or (ttl is not None and not 0<ttl<=315576000):raise ValueError("Invalid confidence or lifetime")
+        now=time.time()
+        if kind=="task" and ttl is None:ttl=604800
+        h=digest(safe_path(self.root,clean(anchor,500)).read_bytes()) if anchor else ""
+        current=list(db.execute("SELECT * FROM docs WHERE kind=? AND topic=? AND active=1 AND (expires IS NULL OR expires>?) ORDER BY id DESC",(kind,topic,now)))
+        version=1
+        if correct is not None:
+            old=next((r for r in current if r["id"]==correct),None)
+            if old is None:raise ValueError("Correction requires a live version with matching kind and topic")
+            version=old["version"]+1
+            db.execute("UPDATE docs SET active=0 WHERE id=?",(correct,))
+        for r in current:
+            if r["id"]!=correct and (r["body"],r["anchor"],r["hash"],r["source"])==(body,anchor,h,source):
+                return {"id":r["id"],"state":"duplicate"}
+        cursor=db.execute("""INSERT INTO docs(kind,topic,body,source,session,created,expires,confidence,version,previous,anchor,hash,rev)
+           VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)""",(kind,topic,body,source,self.session,now,now+ttl if ttl else None,confidence,version,correct,anchor,h,head(self.root)))
+        conflict=kind in ("instruction","decision","fact") and any(r["id"]!=correct and r["body"]!=body for r in current)
+        return dict(id=cursor.lastrowid,version=version,state="conflict" if conflict else "stored")
+
+    def checkpoint(self,done:str,pending:str,source="owner"):
+        done,pending=clean(done,3600),clean(pending,3600)
+        with self.db(True) as db:
+            return self._put(db,"checkpoint","handoff",f"Completed: {done}\nPending: {pending}",source,1,None,"",None)
+
+    def forget(self,ident:int):
+        with self.db(True) as db:
+            if not db.execute("DELETE FROM docs WHERE id=? AND kind!='code'",(ident,)).rowcount:
+                raise ValueError("Unknown memory. Remove code at source and reindex.")
+        self.compact()
+
+    def compact(self):
+        with self.db(True) as db:
+            n=db.execute("DELETE FROM docs WHERE expires<=?",(time.time(),)).rowcount
+            db.execute("INSERT INTO terms(terms) VALUES('optimize')")
+            db.commit()
+            db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        return {"expired_removed":n}
+
+    def rows(self,db):
+        now=time.time()
+        hashes={}
+        rows={}
+        groups={}
+        for record in db.execute("SELECT * FROM docs ORDER BY id DESC"):
+            r=dict(record)
+            r["memory"]=KINDS.get(r["kind"],"source")
+            status="current"
+            if not r["active"]:status="superseded"
+            elif r["expires"] and r["expires"]<=now:status="expired"
+            elif r["anchor"]:
+                name=r["anchor"]
+                if name not in hashes:
+                    try:hashes[name]=digest(safe_path(self.root,name).read_bytes())
+                    except (OSError,ValueError):hashes[name]=None
+                if hashes[name]!=r["hash"]:status="stale"
+            r["status"]=status
+            rows[r["id"]]=r
+            if status=="current" and r["kind"] in {"fact","decision","instruction"}:
+                groups.setdefault((r["kind"],r["topic"]),[]).append(r)
+        for group in groups.values():
+            if len({r["body"] for r in group})>1:
+                for r in group:r["status"]="conflict"
+        return rows
+
+    def history(self):
+        with self.db() as db:return list(self.rows(db).values())
+
+    def evidence(self,ident):
+        with self.db() as db:
+            row=self.rows(db).get(ident)
+            if not row:raise ValueError("Unknown evidence ID")
+            return row
+
+    def status(self):
+        with self.db() as db:
+            integrity=db.execute("PRAGMA quick_check").fetchone()[0]
+            rows=self.rows(db)
+            counts={}
+            for r in rows.values():counts[r["status"]]=counts.get(r["status"],0)+1
+            return dict(project=self.root.name,session=self.session,files=db.execute("SELECT count(*) FROM files").fetchone()[0],counts=counts,integrity=integrity)
+
+    def export(self,path):
+        data=[{k:r[k] for k in ("kind","topic","body","confidence","expires","source","session","created")} for r in self.history() if r["kind"]!="code" and r["status"]=="current" and not r["anchor"]]
+        with open(path,"x",encoding="utf8",opener=lambda p,f:os.open(p,f,0o600)) as out:
+            json.dump({"format":1,"records":data},out,ensure_ascii=False)
+        return {"exported":len(data)}
+
+    def transfer(self,path,*,trusted=False):
+        if not trusted:raise ValueError("Review the export first and explicitly trust its contents")
+        if Path(path).stat().st_size>4000000:raise ValueError("Transfer too large")
+        data=json.loads(Path(path).read_text("utf8"))
+        if data["format"]!=1 or len(data["records"])>1000:raise ValueError("Unsupported handoff")
+        results=[]
+        with self.db(True) as db:
+            for r in reversed(data["records"]):
+                ttl=None if r["expires"] is None else r["expires"]-time.time()
+                if ttl is not None and ttl<=0:continue
+                results.append(self._put(db,r["kind"],r["topic"],r["body"],"import/"+clean(r["source"],170),r["confidence"],ttl,"",None))
+        return results
