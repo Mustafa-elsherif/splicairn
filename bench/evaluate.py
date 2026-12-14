@@ -67,6 +67,7 @@ def run(e, cases, method, config):
     for category, q, gold, answer in cases:
         options = config.copy()
         compress = options.pop("compress", True)
+        compact = options.pop("compact", False)
         start = time.perf_counter()
         if method in ("none", "history", "truncate", "lead"):
             hits = [] if method == "none" else history
@@ -76,7 +77,9 @@ def run(e, cases, method, config):
             packet = naive(e, hits, method)
         else:
             hits = e.search(q, 20, **options)
-            packet = e._assemble(q, BUDGET, hits, compress=compress, **options)
+            packet = e._assemble(
+                q, BUDGET, hits, compress=compress, compact=compact, **options
+            )
         elapsed = (time.perf_counter() - start) * 1000
         ids = [r["id"] for r in hits[:10]]
         rank = ids.index(gold) + 1 if gold in ids else 0

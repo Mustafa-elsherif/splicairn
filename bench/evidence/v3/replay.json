@@ -1,0 +1,92 @@
+{
+  "label": "test \u00b7 42 queries",
+  "note": "Task = exact evidence span delivered. Retrieval metrics use one labeled record per query.",
+  "metadata": {
+    "platform": "Windows",
+    "python": "3.12.10",
+    "device": "cuda",
+    "encoder": "mini",
+    "ranker": "tiny",
+    "torch": "2.8.0+cu128",
+    "transformers": "4.57.6",
+    "split": "test",
+    "detected_conflicting_records": {
+      "uuid": 2,
+      "queue": 2,
+      "flask": 2
+    },
+    "peak_vram_mib": 251.7041015625,
+    "rss_mib": 1035.3203125,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "metrics": {
+    "top5": {
+      "recall": 0.7619,
+      "precision": 0.15238,
+      "mrr": 0.62103,
+      "ndcg": 0.65661,
+      "task": 0.7619,
+      "pin": 0.14286,
+      "stale": 0,
+      "tokens": 702.30952,
+      "ms": 22.57409,
+      "decision_top1": 0.5833333333333334,
+      "p95_ms": 27.518765002605505,
+      "recall_ci": [
+        0.6428571428571429,
+        0.8809523809523809
+      ]
+    },
+    "lexical": {
+      "recall": 0.38095,
+      "precision": 0.07619,
+      "mrr": 0.34632,
+      "ndcg": 0.34836,
+      "task": 0.45238,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 169.11905,
+      "ms": 20.40823,
+      "decision_top1": 0.5833333333333334,
+      "p95_ms": 27.13277001312235,
+      "recall_ci": [
+        0.23809523809523808,
+        0.5238095238095238
+      ]
+    },
+    "dense": {
+      "recall": 0.78571,
+      "precision": 0.15714,
+      "mrr": 0.65102,
+      "ndcg": 0.67565,
+      "task": 0.80952,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 151.30952,
+      "ms": 33.62482,
+      "decision_top1": 0.5833333333333334,
+      "p95_ms": 40.27333499980159,
+      "recall_ci": [
+        0.6666666666666666,
+        0.9047619047619048
+      ]
+    },
+    "full": {
+      "recall": 0.83333,
+      "precision": 0.16667,
+      "mrr": 0.69408,
+      "ndcg": 0.72298,
+      "task": 0.83333,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 184,
+      "ms": 57.082,
+      "decision_top1": 0.75,
+      "p95_ms": 69.16406501113669,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9285714285714286
+      ]
+    }
+  }
+}

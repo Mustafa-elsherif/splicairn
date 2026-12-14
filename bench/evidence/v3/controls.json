@@ -1,0 +1,922 @@
+{
+  "graph": {
+    "gold": [
+      [
+        "alias0.py",
+        "lib0.py"
+      ],
+      [
+        "alias1.py",
+        "lib1.py"
+      ],
+      [
+        "alias10.py",
+        "lib10.py"
+      ],
+      [
+        "alias11.py",
+        "lib11.py"
+      ],
+      [
+        "alias2.py",
+        "lib2.py"
+      ],
+      [
+        "alias3.py",
+        "lib3.py"
+      ],
+      [
+        "alias4.py",
+        "lib4.py"
+      ],
+      [
+        "alias5.py",
+        "lib5.py"
+      ],
+      [
+        "alias6.py",
+        "lib6.py"
+      ],
+      [
+        "alias7.py",
+        "lib7.py"
+      ],
+      [
+        "alias8.py",
+        "lib8.py"
+      ],
+      [
+        "alias9.py",
+        "lib9.py"
+      ],
+      [
+        "direct0.py",
+        "lib0.py"
+      ],
+      [
+        "direct1.py",
+        "lib1.py"
+      ],
+      [
+        "direct10.py",
+        "lib10.py"
+      ],
+      [
+        "direct11.py",
+        "lib11.py"
+      ],
+      [
+        "direct2.py",
+        "lib2.py"
+      ],
+      [
+        "direct3.py",
+        "lib3.py"
+      ],
+      [
+        "direct4.py",
+        "lib4.py"
+      ],
+      [
+        "direct5.py",
+        "lib5.py"
+      ],
+      [
+        "direct6.py",
+        "lib6.py"
+      ],
+      [
+        "direct7.py",
+        "lib7.py"
+      ],
+      [
+        "direct8.py",
+        "lib8.py"
+      ],
+      [
+        "direct9.py",
+        "lib9.py"
+      ]
+    ],
+    "found": [
+      [
+        "alias0.py",
+        "lib0.py"
+      ],
+      [
+        "alias1.py",
+        "lib1.py"
+      ],
+      [
+        "alias10.py",
+        "lib10.py"
+      ],
+      [
+        "alias11.py",
+        "lib11.py"
+      ],
+      [
+        "alias2.py",
+        "lib2.py"
+      ],
+      [
+        "alias3.py",
+        "lib3.py"
+      ],
+      [
+        "alias4.py",
+        "lib4.py"
+      ],
+      [
+        "alias5.py",
+        "lib5.py"
+      ],
+      [
+        "alias6.py",
+        "lib6.py"
+      ],
+      [
+        "alias7.py",
+        "lib7.py"
+      ],
+      [
+        "alias8.py",
+        "lib8.py"
+      ],
+      [
+        "alias9.py",
+        "lib9.py"
+      ],
+      [
+        "direct0.py",
+        "lib0.py"
+      ],
+      [
+        "direct1.py",
+        "lib1.py"
+      ],
+      [
+        "direct10.py",
+        "lib10.py"
+      ],
+      [
+        "direct11.py",
+        "lib11.py"
+      ],
+      [
+        "direct2.py",
+        "lib2.py"
+      ],
+      [
+        "direct3.py",
+        "lib3.py"
+      ],
+      [
+        "direct4.py",
+        "lib4.py"
+      ],
+      [
+        "direct5.py",
+        "lib5.py"
+      ],
+      [
+        "direct6.py",
+        "lib6.py"
+      ],
+      [
+        "direct7.py",
+        "lib7.py"
+      ],
+      [
+        "direct8.py",
+        "lib8.py"
+      ],
+      [
+        "direct9.py",
+        "lib9.py"
+      ]
+    ]
+  },
+  "answers": [
+    {
+      "query": "What is the invoice region?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the invoice region?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which region is configured for the invoice?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which region is configured for the invoice?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the invoice manager?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the invoice manager?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the invoice region approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the invoice region approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the warehouse capacity?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the warehouse capacity?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which capacity is configured for the warehouse?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which capacity is configured for the warehouse?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the warehouse rent?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the warehouse rent?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the warehouse capacity approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the warehouse capacity approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the queue ceiling?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the queue ceiling?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which ceiling is configured for the queue?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which ceiling is configured for the queue?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the queue owner?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the queue owner?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the queue ceiling approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the queue ceiling approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the checkout currency?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the checkout currency?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which currency is configured for the checkout?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which currency is configured for the checkout?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the checkout address?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the checkout address?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the checkout currency approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the checkout currency approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the scanner timeout?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the scanner timeout?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which timeout is configured for the scanner?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which timeout is configured for the scanner?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the scanner price?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the scanner price?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the scanner timeout approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the scanner timeout approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the search provider?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the search provider?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which provider is configured for the search?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which provider is configured for the search?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the search version?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the search version?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the search provider approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the search provider approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the portal framework?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the portal framework?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which framework is configured for the portal?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which framework is configured for the portal?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the portal domain?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the portal domain?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the portal framework approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the portal framework approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the planner timezone?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the planner timezone?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which timezone is configured for the planner?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which timezone is configured for the planner?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the planner port?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the planner port?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the planner timezone approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the planner timezone approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the backup interval?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the backup interval?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which interval is configured for the backup?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which interval is configured for the backup?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the backup location?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the backup location?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the backup interval approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the backup interval approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the cache expiration?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "What is the cache expiration?",
+      "expected": true,
+      "strict": true,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "term match"
+    },
+    {
+      "query": "Which expiration is configured for the cache?",
+      "expected": true,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Which expiration is configured for the cache?",
+      "expected": true,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the cache size?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "What is the cache size?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the cache expiration approved by the board?",
+      "expected": false,
+      "strict": false,
+      "accepted": true,
+      "contains_value": true,
+      "pinned": true,
+      "reason": "insufficient detail"
+    },
+    {
+      "query": "Is the cache expiration approved by the board?",
+      "expected": false,
+      "strict": true,
+      "accepted": false,
+      "contains_value": false,
+      "pinned": true,
+      "reason": "insufficient detail"
+    }
+  ]
+}

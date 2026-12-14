@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 
 from evaluate import METHODS, summary
+from phase3_report import ROOT as V3
+from phase3_report import report
 from report import ROOT, main
 
 DATA = Path(__file__).parent / "evidence"
@@ -82,6 +84,20 @@ def verify():
             == accuracy
         )
     print("Phase 2 legacy, expanded, adaptation and reader results verified")
+    assert report() == json.loads((V3 / "summary.json").read_text())
+    for name in ("replay", "gpu3", "cpu3"):
+        raw = [json.loads(x) for x in (V3 / f"{name}.jsonl").read_text().splitlines()]
+        saved = json.loads((V3 / f"{name}.json").read_text())
+        for method, metrics in saved["metrics"].items():
+            subset = [r for r in raw if r["method"] == method]
+            assert len(subset) == 42
+            for key in ("tokens", "task", "recall", "pin", "stale"):
+                assert round(sum(row[key] for row in subset) / 42, 5) == metrics[key]
+        assert (
+            saved["metrics"]["full"]["pin"] == 1
+            and saved["metrics"]["full"]["stale"] == 0
+        )
+    print("Phase 3 regressions, issue ranks, calibration and editing runs verified")
 
 
 if __name__ == "__main__":
