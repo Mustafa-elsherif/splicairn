@@ -1,0 +1,108 @@
+{
+  "label": "dev \u00b7 28 queries",
+  "note": "Task = exact evidence span delivered. Retrieval metrics use one labeled record per query.",
+  "metadata": {
+    "platform": "Windows",
+    "python": "3.12.10",
+    "device": "cuda",
+    "encoder": "mini",
+    "ranker": "tiny",
+    "torch": "2.8.0+cu128",
+    "transformers": "4.57.6",
+    "split": "dev",
+    "detected_conflicting_records": {
+      "sign": 2,
+      "limit": 2
+    },
+    "peak_vram_mib": 251.7041015625,
+    "rss_mib": 1028.7578125,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "metrics": {
+    "hybrid": {
+      "recall": 0.85714,
+      "precision": 0.17143,
+      "mrr": 0.74107,
+      "ndcg": 0.76623,
+      "task": 0.85714,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 225.21429,
+      "ms": 33.10315,
+      "decision_top1": 0.875,
+      "p95_ms": 37.7170199964894,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9642857142857143
+      ]
+    },
+    "no_graph": {
+      "recall": 0.85714,
+      "precision": 0.17143,
+      "mrr": 0.76105,
+      "ndcg": 0.78189,
+      "task": 0.85714,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 225.89286,
+      "ms": 47.23894,
+      "decision_top1": 1,
+      "p95_ms": 54.81464501062874,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9642857142857143
+      ]
+    },
+    "no_rerank": {
+      "recall": 0.85714,
+      "precision": 0.17143,
+      "mrr": 0.73214,
+      "ndcg": 0.75908,
+      "task": 0.82143,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 235.14286,
+      "ms": 39.90181,
+      "decision_top1": 1,
+      "p95_ms": 46.24910500278929,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9642857142857143
+      ]
+    },
+    "no_compression": {
+      "recall": 0.85714,
+      "precision": 0.17143,
+      "mrr": 0.74022,
+      "ndcg": 0.76623,
+      "task": 0.92857,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 241.17857,
+      "ms": 64.86249,
+      "decision_top1": 1,
+      "p95_ms": 72.23907999577932,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9642857142857143
+      ]
+    },
+    "full": {
+      "recall": 0.85714,
+      "precision": 0.17143,
+      "mrr": 0.74022,
+      "ndcg": 0.76623,
+      "task": 0.82143,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 235.42857,
+      "ms": 59.02351,
+      "decision_top1": 1,
+      "p95_ms": 65.01306998979999,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9642857142857143
+      ]
+    }
+  }
+}

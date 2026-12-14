@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from evaluate import METHODS, summary
+from report import ROOT, main
 
 DATA = Path(__file__).parent / "evidence"
 
@@ -50,6 +51,37 @@ def verify():
             == accuracy
         )
     print("Reader accuracy verified")
+    assert main() == json.loads((ROOT / "summary.json").read_text())
+    for run in (
+        "replica-cpu",
+        "replica-gpu",
+        "release-cpu",
+        "release-gpu",
+        "newdev",
+        "newdev2",
+    ):
+        rows = [
+            json.loads(line)
+            for line in (ROOT / f"{run}.jsonl").read_text().splitlines()
+        ]
+        assert len({(r["method"], r["project"], r["query"]) for r in rows}) == len(rows)
+        assert (
+            summary(rows) == json.loads((ROOT / f"{run}.json").read_text())["metrics"]
+        )
+    for name in ("release-cpu", "release-gpu"):
+        m = json.loads((ROOT / f"{name}.json").read_text())["metrics"]["full"]
+        assert m["recall"] >= 0.83333 and m["task"] >= 0.80952
+        assert m["pin"] == 1 and m["stale"] == 0 and m["tokens"] < 227
+    reader = json.loads((ROOT / "reader.json").read_text())
+    for method, accuracy in reader["accuracy"].items():
+        block = [r for r in reader["rows"] if r["method"] == method]
+        assert len(block) == 24
+        assert (
+            sum(r["target"].casefold() in r["prediction"].casefold() for r in block)
+            / 24
+            == accuracy
+        )
+    print("Phase 2 legacy, expanded, adaptation and reader results verified")
 
 
 if __name__ == "__main__":

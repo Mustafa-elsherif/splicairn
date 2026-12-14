@@ -1,0 +1,482 @@
+[
+  {
+    "question": "What is the current integer value of MAX_CHUNK_BYTES in upload.py?",
+    "method": "none",
+    "packet": "",
+    "expected": 3072,
+    "answer": "40960",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.0
+  },
+  {
+    "question": "What is the current integer value of MAX_CHUNK_BYTES in upload.py?",
+    "method": "direct",
+    "packet": "[#2 instruction owner] Keep customer records private.",
+    "expected": 3072,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.2202242000203114
+  },
+  {
+    "question": "What is the current integer value of MAX_CHUNK_BYTES in upload.py?",
+    "method": "resume",
+    "packet": "[#2 instruction owner] Keep customer records private.\n[#14 code upload.py:1] MAX_CHUNK_BYTES = 3072",
+    "expected": 3072,
+    "answer": "3072",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.09700859998702072
+  },
+  {
+    "question": "What is the current integer value of MAX_CHUNK_BYTES in upload.py?",
+    "method": "truncate",
+    "packet": "MAX_CHUNK_BYTES = 3072\nCompleted: Documented the module.\nPending: Verify configuration before publishing.\nBuild 9 completed the integration suite. Review the release notes.\nBuild 8 completed the integration suite. Review the release notes.\nBuild 7 completed the integration suite. Review the release notes.\nBuild 6 completed the integration suite. Review the release notes.\nBuild 5 completed the integration suite. Review the release notes.\nBuild 4 completed the integration suite. Review the release notes.\nBuild 3 completed the integration suite. Review the release notes.\nBuild 2 completed the integration suite. Review the release notes.\nBuild 1 completed the integration suite. Review the release notes.\nBuild 0 completed the integration suite. Review the release notes.\nKeep customer records private.",
+    "expected": 3072,
+    "answer": "3072",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.019277899991720915
+  },
+  {
+    "question": "What is the current integer value of MAX_CHUNK_BYTES in upload.py?",
+    "method": "lead",
+    "packet": "MAX_CHUNK_BYTES = 3072\nCompleted: Documented the module.\nBuild 9 completed the integration suite.\nBuild 8 completed the integration suite.\nBuild 7 completed the integration suite.\nBuild 6 completed the integration suite.\nBuild 5 completed the integration suite.\nBuild 4 completed the integration suite.\nBuild 3 completed the integration suite.\nBuild 2 completed the integration suite.\nBuild 1 completed the integration suite.\nBuild 0 completed the integration suite.\nKeep customer records private.",
+    "expected": 3072,
+    "answer": "unknown",
+    "exact": false,
+    "contains": true,
+    "seconds": 0.015587500005494803
+  },
+  {
+    "question": "What is the current integer value of MAX_CHUNK_BYTES in upload.py?",
+    "method": "top5",
+    "packet": "MAX_CHUNK_BYTES = 3072",
+    "expected": 3072,
+    "answer": "4096",
+    "exact": false,
+    "contains": true,
+    "seconds": 0.026586499996483326
+  },
+  {
+    "question": "What is the current integer value of GRACE_PERIOD_DAYS in billing.py?",
+    "method": "none",
+    "packet": "",
+    "expected": 13,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.0
+  },
+  {
+    "question": "What is the current integer value of GRACE_PERIOD_DAYS in billing.py?",
+    "method": "direct",
+    "packet": "[#2 instruction owner] Keep customer records private.",
+    "expected": 13,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.06997989999945275
+  },
+  {
+    "question": "What is the current integer value of GRACE_PERIOD_DAYS in billing.py?",
+    "method": "resume",
+    "packet": "[#2 instruction owner] Keep customer records private.\n[#14 code billing.py:1] GRACE_PERIOD_DAYS = 13",
+    "expected": 13,
+    "answer": "13",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.09758510001120158
+  },
+  {
+    "question": "What is the current integer value of GRACE_PERIOD_DAYS in billing.py?",
+    "method": "truncate",
+    "packet": "GRACE_PERIOD_DAYS = 13\nCompleted: Documented the module.\nPending: Verify configuration before publishing.\nBuild 9 completed the integration suite. Review the release notes.\nBuild 8 completed the integration suite. Review the release notes.\nBuild 7 completed the integration suite. Review the release notes.\nBuild 6 completed the integration suite. Review the release notes.\nBuild 5 completed the integration suite. Review the release notes.\nBuild 4 completed the integration suite. Review the release notes.\nBuild 3 completed the integration suite. Review the release notes.\nBuild 2 completed the integration suite. Review the release notes.\nBuild 1 completed the integration suite. Review the release notes.\nBuild 0 completed the integration suite. Review the release notes.\nKeep customer records private.",
+    "expected": 13,
+    "answer": "13",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.013984100020024925
+  },
+  {
+    "question": "What is the current integer value of GRACE_PERIOD_DAYS in billing.py?",
+    "method": "lead",
+    "packet": "GRACE_PERIOD_DAYS = 13\nCompleted: Documented the module.\nBuild 9 completed the integration suite.\nBuild 8 completed the integration suite.\nBuild 7 completed the integration suite.\nBuild 6 completed the integration suite.\nBuild 5 completed the integration suite.\nBuild 4 completed the integration suite.\nBuild 3 completed the integration suite.\nBuild 2 completed the integration suite.\nBuild 1 completed the integration suite.\nBuild 0 completed the integration suite.\nKeep customer records private.",
+    "expected": 13,
+    "answer": "13",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.013343599974177778
+  },
+  {
+    "question": "What is the current integer value of GRACE_PERIOD_DAYS in billing.py?",
+    "method": "top5",
+    "packet": "GRACE_PERIOD_DAYS = 13",
+    "expected": 13,
+    "answer": "46",
+    "exact": false,
+    "contains": true,
+    "seconds": 0.025927000009687617
+  },
+  {
+    "question": "What is the current integer value of MAX_RETRIES in notifications.py?",
+    "method": "none",
+    "packet": "",
+    "expected": 7,
+    "answer": "4",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.0
+  },
+  {
+    "question": "What is the current integer value of MAX_RETRIES in notifications.py?",
+    "method": "direct",
+    "packet": "[#2 instruction owner] Keep customer records private.",
+    "expected": 7,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.08001060000970028
+  },
+  {
+    "question": "What is the current integer value of MAX_RETRIES in notifications.py?",
+    "method": "resume",
+    "packet": "[#2 instruction owner] Keep customer records private.\n[#14 code notifications.py:1] MAX_RETRIES = 7",
+    "expected": 7,
+    "answer": "7",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.10747789999004453
+  },
+  {
+    "question": "What is the current integer value of MAX_RETRIES in notifications.py?",
+    "method": "truncate",
+    "packet": "MAX_RETRIES = 7\nCompleted: Documented the module.\nPending: Verify configuration before publishing.\nBuild 9 completed the integration suite. Review the release notes.\nBuild 8 completed the integration suite. Review the release notes.\nBuild 7 completed the integration suite. Review the release notes.\nBuild 6 completed the integration suite. Review the release notes.\nBuild 5 completed the integration suite. Review the release notes.\nBuild 4 completed the integration suite. Review the release notes.\nBuild 3 completed the integration suite. Review the release notes.\nBuild 2 completed the integration suite. Review the release notes.\nBuild 1 completed the integration suite. Review the release notes.\nBuild 0 completed the integration suite. Review the release notes.\nKeep customer records private.",
+    "expected": 7,
+    "answer": "7",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.015676499984692782
+  },
+  {
+    "question": "What is the current integer value of MAX_RETRIES in notifications.py?",
+    "method": "lead",
+    "packet": "MAX_RETRIES = 7\nCompleted: Documented the module.\nBuild 9 completed the integration suite.\nBuild 8 completed the integration suite.\nBuild 7 completed the integration suite.\nBuild 6 completed the integration suite.\nBuild 5 completed the integration suite.\nBuild 4 completed the integration suite.\nBuild 3 completed the integration suite.\nBuild 2 completed the integration suite.\nBuild 1 completed the integration suite.\nBuild 0 completed the integration suite.\nKeep customer records private.",
+    "expected": 7,
+    "answer": "7",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.01438039998174645
+  },
+  {
+    "question": "What is the current integer value of MAX_RETRIES in notifications.py?",
+    "method": "top5",
+    "packet": "MAX_RETRIES = 7",
+    "expected": 7,
+    "answer": "7",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.030144399992423132
+  },
+  {
+    "question": "What is the current integer value of THUMBNAIL_WIDTH in images.py?",
+    "method": "none",
+    "packet": "",
+    "expected": 224,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.0
+  },
+  {
+    "question": "What is the current integer value of THUMBNAIL_WIDTH in images.py?",
+    "method": "direct",
+    "packet": "[#2 instruction owner] Keep customer records private.",
+    "expected": 224,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.07426170000690036
+  },
+  {
+    "question": "What is the current integer value of THUMBNAIL_WIDTH in images.py?",
+    "method": "resume",
+    "packet": "[#2 instruction owner] Keep customer records private.\n[#14 code images.py:1] THUMBNAIL_WIDTH = 224",
+    "expected": 224,
+    "answer": "224",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.09515969999483787
+  },
+  {
+    "question": "What is the current integer value of THUMBNAIL_WIDTH in images.py?",
+    "method": "truncate",
+    "packet": "THUMBNAIL_WIDTH = 224\nCompleted: Documented the module.\nPending: Verify configuration before publishing.\nBuild 9 completed the integration suite. Review the release notes.\nBuild 8 completed the integration suite. Review the release notes.\nBuild 7 completed the integration suite. Review the release notes.\nBuild 6 completed the integration suite. Review the release notes.\nBuild 5 completed the integration suite. Review the release notes.\nBuild 4 completed the integration suite. Review the release notes.\nBuild 3 completed the integration suite. Review the release notes.\nBuild 2 completed the integration suite. Review the release notes.\nBuild 1 completed the integration suite. Review the release notes.\nBuild 0 completed the integration suite. Review the release notes.\nKeep customer records private.",
+    "expected": 224,
+    "answer": "224",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.017666100000496954
+  },
+  {
+    "question": "What is the current integer value of THUMBNAIL_WIDTH in images.py?",
+    "method": "lead",
+    "packet": "THUMBNAIL_WIDTH = 224\nCompleted: Documented the module.\nBuild 9 completed the integration suite.\nBuild 8 completed the integration suite.\nBuild 7 completed the integration suite.\nBuild 6 completed the integration suite.\nBuild 5 completed the integration suite.\nBuild 4 completed the integration suite.\nBuild 3 completed the integration suite.\nBuild 2 completed the integration suite.\nBuild 1 completed the integration suite.\nBuild 0 completed the integration suite.\nKeep customer records private.",
+    "expected": 224,
+    "answer": "224",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.014449400012381375
+  },
+  {
+    "question": "What is the current integer value of THUMBNAIL_WIDTH in images.py?",
+    "method": "top5",
+    "packet": "THUMBNAIL_WIDTH = 224",
+    "expected": 224,
+    "answer": "unknown",
+    "exact": false,
+    "contains": true,
+    "seconds": 0.02384639999945648
+  },
+  {
+    "question": "What is the current integer value of BATCH_SIZE in worker.py?",
+    "method": "none",
+    "packet": "",
+    "expected": 36,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.0
+  },
+  {
+    "question": "What is the current integer value of BATCH_SIZE in worker.py?",
+    "method": "direct",
+    "packet": "[#2 instruction owner] Keep customer records private.",
+    "expected": 36,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.08527999999932945
+  },
+  {
+    "question": "What is the current integer value of BATCH_SIZE in worker.py?",
+    "method": "resume",
+    "packet": "[#2 instruction owner] Keep customer records private.\n[#14 code worker.py:1] BATCH_SIZE = 36",
+    "expected": 36,
+    "answer": "36",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.09897789999376982
+  },
+  {
+    "question": "What is the current integer value of BATCH_SIZE in worker.py?",
+    "method": "truncate",
+    "packet": "BATCH_SIZE = 36\nCompleted: Documented the module.\nPending: Verify configuration before publishing.\nBuild 9 completed the integration suite. Review the release notes.\nBuild 8 completed the integration suite. Review the release notes.\nBuild 7 completed the integration suite. Review the release notes.\nBuild 6 completed the integration suite. Review the release notes.\nBuild 5 completed the integration suite. Review the release notes.\nBuild 4 completed the integration suite. Review the release notes.\nBuild 3 completed the integration suite. Review the release notes.\nBuild 2 completed the integration suite. Review the release notes.\nBuild 1 completed the integration suite. Review the release notes.\nBuild 0 completed the integration suite. Review the release notes.\nKeep customer records private.",
+    "expected": 36,
+    "answer": "36",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.017619899997953326
+  },
+  {
+    "question": "What is the current integer value of BATCH_SIZE in worker.py?",
+    "method": "lead",
+    "packet": "BATCH_SIZE = 36\nCompleted: Documented the module.\nBuild 9 completed the integration suite.\nBuild 8 completed the integration suite.\nBuild 7 completed the integration suite.\nBuild 6 completed the integration suite.\nBuild 5 completed the integration suite.\nBuild 4 completed the integration suite.\nBuild 3 completed the integration suite.\nBuild 2 completed the integration suite.\nBuild 1 completed the integration suite.\nBuild 0 completed the integration suite.\nKeep customer records private.",
+    "expected": 36,
+    "answer": "36",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.01616569998441264
+  },
+  {
+    "question": "What is the current integer value of BATCH_SIZE in worker.py?",
+    "method": "top5",
+    "packet": "BATCH_SIZE = 36",
+    "expected": 36,
+    "answer": "12",
+    "exact": false,
+    "contains": true,
+    "seconds": 0.025162700010696426
+  },
+  {
+    "question": "What is the current integer value of RETENTION_DAYS in purge.py?",
+    "method": "none",
+    "packet": "",
+    "expected": 21,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.0
+  },
+  {
+    "question": "What is the current integer value of RETENTION_DAYS in purge.py?",
+    "method": "direct",
+    "packet": "[#2 instruction owner] Keep customer records private.",
+    "expected": 21,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.08309000000008382
+  },
+  {
+    "question": "What is the current integer value of RETENTION_DAYS in purge.py?",
+    "method": "resume",
+    "packet": "[#2 instruction owner] Keep customer records private.\n[#14 code purge.py:1] RETENTION_DAYS = 21",
+    "expected": 21,
+    "answer": "10",
+    "exact": false,
+    "contains": true,
+    "seconds": 0.11486480000894517
+  },
+  {
+    "question": "What is the current integer value of RETENTION_DAYS in purge.py?",
+    "method": "truncate",
+    "packet": "RETENTION_DAYS = 21\nCompleted: Documented the module.\nPending: Verify configuration before publishing.\nBuild 9 completed the integration suite. Review the release notes.\nBuild 8 completed the integration suite. Review the release notes.\nBuild 7 completed the integration suite. Review the release notes.\nBuild 6 completed the integration suite. Review the release notes.\nBuild 5 completed the integration suite. Review the release notes.\nBuild 4 completed the integration suite. Review the release notes.\nBuild 3 completed the integration suite. Review the release notes.\nBuild 2 completed the integration suite. Review the release notes.\nBuild 1 completed the integration suite. Review the release notes.\nBuild 0 completed the integration suite. Review the release notes.\nKeep customer records private.",
+    "expected": 21,
+    "answer": "unknown",
+    "exact": false,
+    "contains": true,
+    "seconds": 0.01614199997857213
+  },
+  {
+    "question": "What is the current integer value of RETENTION_DAYS in purge.py?",
+    "method": "lead",
+    "packet": "RETENTION_DAYS = 21\nCompleted: Documented the module.\nBuild 9 completed the integration suite.\nBuild 8 completed the integration suite.\nBuild 7 completed the integration suite.\nBuild 6 completed the integration suite.\nBuild 5 completed the integration suite.\nBuild 4 completed the integration suite.\nBuild 3 completed the integration suite.\nBuild 2 completed the integration suite.\nBuild 1 completed the integration suite.\nBuild 0 completed the integration suite.\nKeep customer records private.",
+    "expected": 21,
+    "answer": "21",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.013401600008364767
+  },
+  {
+    "question": "What is the current integer value of RETENTION_DAYS in purge.py?",
+    "method": "top5",
+    "packet": "RETENTION_DAYS = 21",
+    "expected": 21,
+    "answer": "4",
+    "exact": false,
+    "contains": true,
+    "seconds": 0.022718299995176494
+  },
+  {
+    "question": "What is the current integer value of TIMEOUT_SECONDS in gateway.py?",
+    "method": "none",
+    "packet": "",
+    "expected": 45,
+    "answer": "30",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.0
+  },
+  {
+    "question": "What is the current integer value of TIMEOUT_SECONDS in gateway.py?",
+    "method": "direct",
+    "packet": "[#2 instruction owner] Keep customer records private.",
+    "expected": 45,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.070225199975539
+  },
+  {
+    "question": "What is the current integer value of TIMEOUT_SECONDS in gateway.py?",
+    "method": "resume",
+    "packet": "[#2 instruction owner] Keep customer records private.\n[#14 code gateway.py:1] TIMEOUT_SECONDS = 45",
+    "expected": 45,
+    "answer": "45",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.09754119999706745
+  },
+  {
+    "question": "What is the current integer value of TIMEOUT_SECONDS in gateway.py?",
+    "method": "truncate",
+    "packet": "TIMEOUT_SECONDS = 45\nCompleted: Documented the module.\nPending: Verify configuration before publishing.\nBuild 9 completed the integration suite. Review the release notes.\nBuild 8 completed the integration suite. Review the release notes.\nBuild 7 completed the integration suite. Review the release notes.\nBuild 6 completed the integration suite. Review the release notes.\nBuild 5 completed the integration suite. Review the release notes.\nBuild 4 completed the integration suite. Review the release notes.\nBuild 3 completed the integration suite. Review the release notes.\nBuild 2 completed the integration suite. Review the release notes.\nBuild 1 completed the integration suite. Review the release notes.\nBuild 0 completed the integration suite. Review the release notes.\nKeep customer records private.",
+    "expected": 45,
+    "answer": "45",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.017409499996574596
+  },
+  {
+    "question": "What is the current integer value of TIMEOUT_SECONDS in gateway.py?",
+    "method": "lead",
+    "packet": "TIMEOUT_SECONDS = 45\nCompleted: Documented the module.\nBuild 9 completed the integration suite.\nBuild 8 completed the integration suite.\nBuild 7 completed the integration suite.\nBuild 6 completed the integration suite.\nBuild 5 completed the integration suite.\nBuild 4 completed the integration suite.\nBuild 3 completed the integration suite.\nBuild 2 completed the integration suite.\nBuild 1 completed the integration suite.\nBuild 0 completed the integration suite.\nKeep customer records private.",
+    "expected": 45,
+    "answer": "45",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.015923500002827495
+  },
+  {
+    "question": "What is the current integer value of TIMEOUT_SECONDS in gateway.py?",
+    "method": "top5",
+    "packet": "TIMEOUT_SECONDS = 45",
+    "expected": 45,
+    "answer": "30",
+    "exact": false,
+    "contains": true,
+    "seconds": 0.025832400016952306
+  },
+  {
+    "question": "What is the current integer value of MAX_COLUMNS in render.py?",
+    "method": "none",
+    "packet": "",
+    "expected": 116,
+    "answer": "4",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.0
+  },
+  {
+    "question": "What is the current integer value of MAX_COLUMNS in render.py?",
+    "method": "direct",
+    "packet": "[#2 instruction owner] Keep customer records private.",
+    "expected": 116,
+    "answer": "unknown",
+    "exact": false,
+    "contains": false,
+    "seconds": 0.08291149997967295
+  },
+  {
+    "question": "What is the current integer value of MAX_COLUMNS in render.py?",
+    "method": "resume",
+    "packet": "[#2 instruction owner] Keep customer records private.\n[#14 code render.py:1] MAX_COLUMNS = 116",
+    "expected": 116,
+    "answer": "116",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.1019007999857422
+  },
+  {
+    "question": "What is the current integer value of MAX_COLUMNS in render.py?",
+    "method": "truncate",
+    "packet": "MAX_COLUMNS = 116\nCompleted: Documented the module.\nPending: Verify configuration before publishing.\nBuild 9 completed the integration suite. Review the release notes.\nBuild 8 completed the integration suite. Review the release notes.\nBuild 7 completed the integration suite. Review the release notes.\nBuild 6 completed the integration suite. Review the release notes.\nBuild 5 completed the integration suite. Review the release notes.\nBuild 4 completed the integration suite. Review the release notes.\nBuild 3 completed the integration suite. Review the release notes.\nBuild 2 completed the integration suite. Review the release notes.\nBuild 1 completed the integration suite. Review the release notes.\nBuild 0 completed the integration suite. Review the release notes.\nKeep customer records private.",
+    "expected": 116,
+    "answer": "116",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.015465199976461008
+  },
+  {
+    "question": "What is the current integer value of MAX_COLUMNS in render.py?",
+    "method": "lead",
+    "packet": "MAX_COLUMNS = 116\nCompleted: Documented the module.\nBuild 9 completed the integration suite.\nBuild 8 completed the integration suite.\nBuild 7 completed the integration suite.\nBuild 6 completed the integration suite.\nBuild 5 completed the integration suite.\nBuild 4 completed the integration suite.\nBuild 3 completed the integration suite.\nBuild 2 completed the integration suite.\nBuild 1 completed the integration suite.\nBuild 0 completed the integration suite.\nKeep customer records private.",
+    "expected": 116,
+    "answer": "116",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.013356000010389835
+  },
+  {
+    "question": "What is the current integer value of MAX_COLUMNS in render.py?",
+    "method": "top5",
+    "packet": "MAX_COLUMNS = 116",
+    "expected": 116,
+    "answer": "116",
+    "exact": true,
+    "contains": true,
+    "seconds": 0.02666279999539256
+  }
+]

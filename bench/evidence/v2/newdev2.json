@@ -1,0 +1,40 @@
+{
+  "label": "dev \u00b7 28 queries",
+  "note": "Task = exact evidence span delivered. Retrieval metrics use one labeled record per query.",
+  "metadata": {
+    "platform": "Windows",
+    "python": "3.12.10",
+    "device": "cuda",
+    "encoder": "mini",
+    "ranker": "tiny",
+    "torch": "2.8.0+cu128",
+    "transformers": "4.57.6",
+    "split": "dev",
+    "detected_conflicting_records": {
+      "sign": 2,
+      "limit": 2
+    },
+    "peak_vram_mib": 251.7041015625,
+    "rss_mib": 1031.20703125,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "metrics": {
+    "full": {
+      "recall": 0.85714,
+      "precision": 0.17143,
+      "mrr": 0.74022,
+      "ndcg": 0.76623,
+      "task": 0.85714,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 191.96429,
+      "ms": 51.7641,
+      "decision_top1": 1,
+      "p95_ms": 63.63945001794491,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9642857142857143
+      ]
+    }
+  }
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "project": "requests",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "werkzeug",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "stdlib",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "jinja",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "networkx",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "pytest",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "cobra",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "django",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "tornado",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "gin",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "lodash",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  },
+  {
+    "project": "matplotlib",
+    "updates": 20,
+    "invalid_rejected": true,
+    "count": 20,
+    "applied_latest": true,
+    "stale": false,
+    "pinned": true
+  }
+]
