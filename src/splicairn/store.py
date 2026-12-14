@@ -73,6 +73,17 @@ class Store:
                 db.commit()
             if version < 2:
                 migrate(db)
+        # A covering partial index keeps packet validation independent of the
+        # number of unanchored events. It is safe for older v2 readers.
+        with self.db() as db:
+            indexed = db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='index' AND name='packet_anchors'"
+            ).fetchone()
+        if not indexed:
+            with self.db(True) as db:
+                db.execute(
+                    "CREATE INDEX IF NOT EXISTS packet_anchors ON docs(id) WHERE active=1 AND kind!='code' AND anchor!=''"
+                )
 
     @contextmanager
     def db(self, write=False):
@@ -362,12 +373,34 @@ class Store:
             db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         return {"expired_removed": n}
 
-    def rows(self, db):
+    def rows(self, db, candidates=None, *, packet=False):
+        """Keep competing claims in scope even if only one matches a search."""
+        if candidates is None:
+            records = db.execute("SELECT * FROM docs ORDER BY id DESC")
+        else:
+            extra = ""
+            if packet:
+                extra = """UNION SELECT id FROM docs
+                    WHERE active=1 AND kind IN ('fact','decision','requirement','instruction')
+                    UNION SELECT id FROM docs WHERE active=1 AND kind!='code' AND anchor!=''"""
+            records = db.execute(
+                f"""WITH selected(id) AS (SELECT value FROM json_each(?)),
+                eligible(id) AS (
+                    SELECT id FROM selected
+                    UNION SELECT other.id FROM selected
+                    JOIN docs original USING(id)
+                    JOIN docs other ON original.kind=other.kind AND original.topic=other.topic
+                     AND other.active=1
+                    WHERE original.kind IN ('fact','decision','requirement','instruction')
+                    {extra}
+                ) SELECT * FROM docs WHERE id IN eligible ORDER BY id DESC""",
+                (json.dumps(list(candidates)),),
+            )
         now = time.time()
         hashes = {}
         rows = {}
         groups = {}
-        for record in db.execute("SELECT * FROM docs ORDER BY id DESC"):
+        for record in records:
             r = dict(record)
             r["memory"] = KINDS.get(r["kind"], "source")
             status = "current"
@@ -438,7 +471,9 @@ class Store:
 
     def evidence(self, ident):
         with self.db() as db:
-            row = self.rows(db).get(ident)
+            if type(ident) is not int or not 0 < ident < 2**63:
+                raise ValueError("Unknown evidence ID")
+            row = self.rows(db, [ident]).get(ident)
             if not row:
                 raise ValueError("Unknown evidence ID")
             return row

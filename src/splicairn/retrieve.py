@@ -9,6 +9,7 @@ import numpy as np
 
 from . import neural
 from .packet import build
+from .policy import plan, support
 from .relations import graph
 from .security import clean
 from .store import Store
@@ -168,16 +169,54 @@ class Engine(Store):
         if (
             type(k) is not int
             or not 1 <= k <= 100
-            or mode not in {"lexical", "dense", "hybrid", "full"}
+            or mode not in {"lexical", "dense", "hybrid", "full", "adaptive"}
         ):
             raise ValueError("Invalid rank options")
+        routing = plan(q) if mode == "adaptive" else None
+        if routing:
+            if routing.identifier and kind in (None, "code"):
+                direct = self.search(
+                    routing.identifier,
+                    100,
+                    mode="lexical",
+                    kind="code",
+                    session=session,
+                    since=since,
+                    scope=scope,
+                )
+                exact_hits = [r for r in direct if r["topic"] == routing.identifier]
+                if exact_hits:
+                    for hit in exact_hits:
+                        hit["trace"]["route"] = "exact symbol"
+                    return exact_hits[:k]
+            graph_on = graph_on and routing.graph
+            rerank = rerank and routing.rerank
+            mode = "full"
         model = None if mode == "lexical" else self.model()
         if not model and mode in {"dense", "hybrid"}:
             raise ValueError("Install models first with splicairn models")
+        tokens = sorted(words(q))[:40]
+        if not tokens:
+            return []
+        match = " OR ".join('"' + w + '"' for w in tokens)
         with self.db() as db:
+            sparse = {
+                i: -s
+                for i, s in db.execute(
+                    "SELECT rowid,bm25(terms,2.5,1,1.3) AS score FROM terms WHERE terms MATCH ? ORDER BY score,rowid DESC",
+                    (match,),
+                )
+            }
+            # Scope large lexical searches to FTS matches. Never take a
+            # top-k cut before checking status, conflicts and user filters.
+            limited = not model and (
+                mode == "lexical"
+                or db.execute("SELECT 1 FROM docs LIMIT 1 OFFSET 512").fetchone()
+                is not None
+            )
             rows = {
                 i: r
-                for i, r in self.rows(db).items()
+                for i, r in self.rows(db, sparse if limited else None).items()
                 if (
                     r["status"] == "current"
                     or (not consolidate and r["status"] == "superseded")
@@ -191,20 +230,26 @@ class Engine(Store):
                     or r["topic"].startswith(scope + "/")
                 )
             }
-            tokens = sorted(words(q))[:40]
-            if not tokens or not rows:
+            if not rows:
                 return []
-            match = " OR ".join('"' + w + '"' for w in tokens)
-            sparse = {
-                i: -s
-                for i, s in db.execute(
-                    "SELECT rowid,bm25(terms,2.5,1,1.3) AS score FROM terms WHERE terms MATCH ? ORDER BY score,rowid DESC",
-                    (match,),
-                )
-                if i in rows
-            }
+            sparse = {i: s for i, s in sparse.items() if i in rows}
         profile = getattr(model, "profile", None)
         selected = profile or model
+        if (
+            routing
+            and profile
+            and profile.encoder == "code"
+            and all(r["kind"] == "code" for r in rows.values())
+        ):
+            mode = "dense"
+        elif (
+            routing
+            and profile
+            and profile.encoder == "code"
+            and not any(r["kind"] == "code" for r in rows.values())
+        ):
+            profile = None
+            selected = model
         dense = self._dense(selected, q, rows) if selected else {}
         # For a mixed workspace the optional code encoder owns symbol recall.
         # Keep the default natural-language encoder on decisions and history.
@@ -249,7 +294,7 @@ class Engine(Store):
         if mode == "full" and graph_on:
             top = sorted(ranks, key=ranks.__getitem__, reverse=True)[:5]
             with self.db() as db:
-                links = graph(rows, db)
+                links = graph(rows, db, restricted=limited)
             for a, b, role in links:
                 for i, j in [(a, b), (b, a)]:
                     if i in top and len(paths[j]) < 3:
@@ -285,6 +330,13 @@ class Engine(Store):
                 rows[i],
                 score=round(ranks[i], 5),
                 trace={
+                    "route": (
+                        "standalone"
+                        if routing and mode == "dense"
+                        else routing.intent
+                        if routing
+                        else mode
+                    ),
                     "lexical": sparse.get(i),
                     "cosine": dense.get(i),
                     "logit": logits.get(i),
@@ -305,20 +357,61 @@ class Engine(Store):
             for i in sorted(ranks, key=ranks.__getitem__, reverse=True)[:k]
         ]
 
-    def context(self, q: str, budget: int = 512, *, compress=True, **options):
+    def context(
+        self,
+        q: str,
+        budget: int = 512,
+        *,
+        compress=True,
+        strict=False,
+        compact=False,
+        **options,
+    ):
         if type(budget) is not int or not 32 <= budget <= 32768:
             raise ValueError("Budget must be between 32 and 32768")
-        hits = self.search(q, k=20, **options)
-        return self._assemble(q, budget, hits, compress=compress, **options)
-
-    def _assemble(self, q, budget, hits, *, compress=True, **options):
-        return build(
-            self.history(),
-            hits,
+        q = clean(q, 1000)
+        depth = plan(q).depth if options.get("mode") == "adaptive" else 20
+        hits = self.search(q, k=depth, **options)
+        return self._assemble(
             q,
             budget,
-            self.model(),
-            words,
-            compress,
-            options.get("consolidate", True),
+            hits,
+            compress=compress,
+            strict=strict,
+            compact=compact,
+            **options,
         )
+
+    def _assemble(self, q, budget, hits, *, compress=True, **options):
+        with self.db() as db:
+            live = self.rows(db, (h["id"] for h in hits), packet=True)
+        model = self.model()
+        rows = list(live.values())
+
+        def pack(matches, limit):
+            return build(
+                rows,
+                matches,
+                q,
+                limit,
+                model,
+                words,
+                compress,
+                options.get("consolidate", True),
+            )
+
+        effective = budget
+        if options.get("compact"):
+            pins = pack([], budget)
+            effective = min(budget, max(104, pins["reserved"] + 64))
+        packet = pack(hits, effective)
+        diagnostic = support(q, packet, live, words)
+        if options.get("strict") and diagnostic["review_required"]:
+            safe = pack([], budget)
+            safe["omissions"] = packet["omissions"] + [
+                [i, "withheld"] for i in packet["ids"] if i not in safe["ids"]
+            ]
+            packet = safe
+        packet["support"] = diagnostic
+        packet["requested_budget"] = budget
+        return packet

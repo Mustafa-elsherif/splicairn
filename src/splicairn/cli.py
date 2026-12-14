@@ -59,7 +59,9 @@ def parser():
     s.add_argument("query")
     s.add_argument("-k", type=int, default=8)
     s.add_argument(
-        "--mode", choices=["lexical", "dense", "hybrid", "full"], default="full"
+        "--mode",
+        choices=["lexical", "dense", "hybrid", "full", "adaptive"],
+        default="full",
     )
     s.add_argument("--kind")
     s.add_argument("--scope")
@@ -74,6 +76,19 @@ def parser():
     c = command("context", "build a bounded evidence packet")
     c.add_argument("query")
     c.add_argument("--budget", type=int, default=512)
+    c.add_argument(
+        "--strict",
+        action="store_true",
+        help="withhold uncertain excerpts, keep mandatory rules",
+    )
+    c.add_argument(
+        "--compact", action="store_true", help="use a smaller packet when rules fit"
+    )
+    c.add_argument(
+        "--mode",
+        choices=["lexical", "dense", "hybrid", "full", "adaptive"],
+        default="full",
+    )
     for name in ["evidence", "forget"]:
         command(name, name + " by memory ID").add_argument("id", type=int)
     h = command("checkpoint", "record a handoff")
@@ -147,7 +162,9 @@ def execute(a):
 
         return resume(e, a.query, a.budget)
     if cmd == "context":
-        return e.context(a.query, a.budget)
+        return e.context(
+            a.query, a.budget, mode=a.mode, strict=a.strict, compact=a.compact
+        )
     if cmd == "checkpoint":
         return e.checkpoint(a.completed, a.pending)
     if cmd == "evidence":

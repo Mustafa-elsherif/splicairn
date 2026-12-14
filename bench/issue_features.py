@@ -69,7 +69,7 @@ def compute(rows, tasks, vectors):
 def run(folder):
     groups = list(data(folder))
     manifest = [
-        dict(repo=p, split=s, ids=[r[0] for r in rows], tasks=t)
+        {"repo": p, "split": s, "ids": [r[0] for r in rows], "tasks": t}
         for p, s, rows, t in groups
     ]
     if (

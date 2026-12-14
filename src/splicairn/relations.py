@@ -51,7 +51,9 @@ def migrate(db: sqlite3.Connection) -> None:
     db.execute("PRAGMA user_version=2")
 
 
-def graph(rows: dict, db: sqlite3.Connection) -> list[tuple[int, int, str]]:
+def graph(
+    rows: dict, db: sqlite3.Connection, *, restricted=False
+) -> list[tuple[int, int, str]]:
     files = defaultdict(list)
     modules = defaultdict(set)
     symbols = defaultdict(list)
@@ -69,9 +71,16 @@ def graph(rows: dict, db: sqlite3.Connection) -> list[tuple[int, int, str]]:
             if i != j and j in rows:
                 edges.add((i, j, role))
 
-    cache = {
-        k: v for k, v in db.execute("SELECT id,hints FROM reference_cache") if k in rows
-    }
+    cache = (
+        dict(
+            db.execute(
+                "SELECT id,hints FROM reference_cache WHERE id IN (SELECT value FROM json_each(?))",
+                (json.dumps(list(rows)),),
+            )
+        )
+        if restricted
+        else dict(db.execute("SELECT id,hints FROM reference_cache"))
+    )
     for i, r in rows.items():
         if r["anchor"]:
             link(i, files[r["anchor"]], "file" if r["kind"] == "code" else "bound to")
@@ -84,6 +93,8 @@ def graph(rows: dict, db: sqlite3.Connection) -> list[tuple[int, int, str]]:
                 break
             if role == "cites":
                 link(i, [int(key)], role)
+            elif restricted:
+                continue  # Partial scope cannot prove a unique symbol.
             elif role == "imports" and len(modules.get(key, ())) == 1:
                 link(i, files[next(iter(modules[key]))], "import candidate")
             elif (

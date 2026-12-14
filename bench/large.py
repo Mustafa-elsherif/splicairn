@@ -71,20 +71,20 @@ def run(dest, sizes):
                         ("marker0",),
                     )
                 ]
-            report = dict(
-                version=__version__,
-                events=n,
-                cold_ms=cold,
-                ms=latency,
-                p50_p95_p99=np.percentile(latency, [50, 95, 99]).tolist(),
-                concurrent_s=elapsed,
-                qps=12 / elapsed,
-                insert_s=batch,
-                bytes=sum(f.stat().st_size for f in engine.home.iterdir()),
-                rss=psutil.Process().memory_info().rss,
-                profile=slow,
-                plan=plan,
-            )
+            report = {
+                "version": __version__,
+                "events": n,
+                "cold_ms": cold,
+                "ms": latency,
+                "p50_p95_p99": np.percentile(latency, [50, 95, 99]).tolist(),
+                "concurrent_s": elapsed,
+                "qps": 12 / elapsed,
+                "insert_s": batch,
+                "bytes": sum(f.stat().st_size for f in engine.home.iterdir()),
+                "rss": psutil.Process().memory_info().rss,
+                "profile": slow,
+                "plan": plan,
+            }
             series.append(report)
             dest.with_suffix(".part").write_text(json.dumps(series, indent=2))
             dest.with_suffix(".part").replace(dest)
