@@ -1,0 +1,104 @@
+"""Loopback-only browser. No cross-origin access, writes, file serving or remote assets."""
+
+import json
+import secrets
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+ASSETS = Path(__file__).with_name("web")
+MIME = {
+    "index.html": "text/html",
+    "app.js": "text/javascript",
+    "style.css": "text/css",
+    "mark.svg": "image/svg+xml",
+    "results.json": "application/json",
+}
+
+
+def create(engine, port):
+    secret = secrets.token_urlsafe(32)
+    guard = threading.BoundedSemaphore(2)
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def send(self, data, kind="application/json", code=200):
+            self.send_response(code)
+            self.send_header("Content-Type", kind + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            )
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            name = "index.html" if self.path == "/" else self.path[1:]
+            if self.headers.get("Host") != self.server.host or name not in MIME:
+                return self.send_error(404)
+            asset = ASSETS / name
+            if not asset.is_file():
+                return self.send_error(404)
+            self.send(asset.read_bytes(), MIME[name])
+
+        def do_POST(self):
+            if (
+                self.headers.get("Host") != self.server.host
+                or self.headers.get("Origin") != "http://" + self.server.host
+                or self.path != "/api"
+                or not secrets.compare_digest(
+                    self.headers.get("X-Workspace", ""), secret
+                )
+            ):
+                return self.send_error(403)
+            if not guard.acquire(False):
+                return self.send_error(429)
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+                if not 0 < length < 8192:
+                    raise ValueError("Bad request size")
+                a = json.loads(self.rfile.read(length))
+                if a["action"] == "load":
+                    result = dict(
+                        status=engine.status(),
+                        rows=engine.history()[:1200],
+                        graph=engine.network(),
+                    )
+                else:
+                    q = a["q"]
+                    budget = a["budget"]
+                    if not isinstance(budget, int) or not 32 <= budget <= 32768:
+                        raise ValueError("Invalid budget")
+                    hits = engine.search(q, 20)
+                    result = dict(
+                        hits=hits[:12], context=engine._assemble(q, budget, hits)
+                    )
+                self.send(json.dumps(result).encode())
+            except ValueError as ex:
+                self.send(json.dumps({"error": str(ex)}).encode(), code=400)
+            except Exception:
+                self.send(
+                    b'{"error":"Check local models, input and workspace integrity."}',
+                    code=500,
+                )
+            finally:
+                guard.release()
+
+    srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    srv.host = f"127.0.0.1:{srv.server_port}"
+    return srv, "http://" + srv.host + "/#" + secret
+
+
+def serve(engine, port):
+    srv, url = create(engine, port)
+    print("Private viewer link (keep local)", url, flush=True)
+    threading.Timer(0.3, lambda: webbrowser.open(url)).start()
+    with srv:
+        srv.serve_forever()

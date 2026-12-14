@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>Splicairn / Fieldbook</title><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body><header><strong><img alt="" src="mark.svg"> Splicairn</strong><span id="workspace"></span><span id="connection">Connecting</span></header>
+<nav aria-label="Sections"><button aria-current="page">Explorer</button><button>Graph</button><button>Handoffs</button><button>Evaluation</button><button>Privacy</button></nav>
+<main><section id="hero"><div><small id="folio">01 / PROJECT MEMORY</small><h1 id="title">Find the thread.</h1></div>
+<form id="search"><input type="search" id="q" aria-label="Search workspace" placeholder="Search a decision, file or symbol" maxlength="1000"><button type="submit">Retrieve ↗</button></form></section>
+<div role="status" id="message"></div>
+<div id="desk"><aside><div class="cap"><h2>Records</h2><select aria-label="Filter records" id="kind"><option value="">All kinds</option></select></div><div id="records"></div></aside>
+<article id="detail"></article>
+<section id="packet"><div class="cap"><h2>Context</h2><button id="copy">Copy</button></div><label for="budget">Budget <output id="amount">512</output></label><input type="range" id="budget" min="64" max="2048" value="512" step="32"><div id="measure"></div><pre id="text">Run a search to assemble a bounded context with citations.</pre><div id="citations"></div></section></div>
+<section id="other" hidden></section>
+<footer>SP / LOCAL MEMORY <span>Inspect sources before acting on retrieved text.</span></footer></main></body></html>

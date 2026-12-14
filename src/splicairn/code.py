@@ -1,98 +1,216 @@
 """Parse tracked code without importing it or launching repository tools."""
-import importlib, re, os
-from pathlib import Path
-from functools import lru_cache
-from tree_sitter import Parser, Language
-from pathspec import GitIgnoreSpec
-from .security import clean, safe_path, digest
 
-LANG={".py":"python",".js":"javascript",".jsx":"javascript",".ts":"typescript",".tsx":"tsx",".go":"go"}
-SKIP={"vendor","node_modules","build","target","dist","__pycache__","venv","coverage","out"}
-DEFS={"function_definition","class_definition","method_definition","function_declaration","class_declaration","interface_declaration","method_declaration","type_declaration","type_alias_declaration","lexical_declaration","arrow_function"}
+import importlib
+import os
+import re
+from functools import lru_cache
+from pathlib import Path
+
+from pathspec import GitIgnoreSpec
+from tree_sitter import Language, Parser
+
+from .security import clean, digest, safe_path
+
+LANG = {
+    ".py": "python",
+    ".js": "javascript",
+    ".jsx": "javascript",
+    ".ts": "typescript",
+    ".tsx": "tsx",
+    ".go": "go",
+}
+SKIP = {
+    "vendor",
+    "node_modules",
+    "build",
+    "target",
+    "dist",
+    "__pycache__",
+    "venv",
+    "coverage",
+    "out",
+}
+DEFS = {
+    "function_definition",
+    "class_definition",
+    "method_definition",
+    "function_declaration",
+    "class_declaration",
+    "interface_declaration",
+    "method_declaration",
+    "type_declaration",
+    "type_alias_declaration",
+    "lexical_declaration",
+    "arrow_function",
+}
+
+
 @lru_cache
 def grammar(lang):
-    module=importlib.import_module("tree_sitter_"+("typescript" if lang=="tsx" else lang))
-    return Language(getattr(module,"language_"+lang if lang in ("typescript","tsx") else "language")())
+    module = importlib.import_module(
+        "tree_sitter_" + ("typescript" if lang == "tsx" else lang)
+    )
+    return Language(
+        getattr(
+            module, "language_" + lang if lang in ("typescript", "tsx") else "language"
+        )()
+    )
 
-def chunks(name:str,data:bytes):
-    lang=LANG.get(Path(name).suffix)
-    text=data.decode("utf-8")
-    lines=text.splitlines()
-    marks={0:"module"}
-    imports=set()
+
+def chunks(name: str, data: bytes):
+    lang = LANG.get(Path(name).suffix)
+    text = data.decode("utf-8")
+    lines = text.splitlines()
+    marks = {0: "module"}
+    imports = set()
     if lang:
-        stack=[Parser(grammar(lang)).parse(data).root_node]
+        stack = [Parser(grammar(lang)).parse(data).root_node]
         while stack:
-            n=stack.pop()
-            if "import" in n.type and n.type in ("import_statement","import_from_statement","import_declaration"):
-                imports.update(re.findall(r"\b[a-zA-Z_]\w{2,}\b",n.text.decode())[:20])
+            n = stack.pop()
+            if "import" in n.type and n.type in (
+                "import_statement",
+                "import_from_statement",
+                "import_declaration",
+            ):
+                imports.update(re.findall(r"\b[a-zA-Z_]\w{2,}\b", n.text.decode())[:20])
             if n.type in DEFS:
-                key=n.child_by_field_name("name")
-                if key is None and n.type in ("lexical_declaration","type_declaration") and n.named_child_count:
-                    key=n.named_children[0].child_by_field_name("name")
-                if key:
-                    marks[n.start_point.row]=key.text.decode()[:120]
+                key = n.child_by_field_name("name")
+                if (
+                    key is None
+                    and n.type in ("lexical_declaration", "type_declaration")
+                    and n.named_child_count
+                ):
+                    key = n.named_children[0].child_by_field_name("name")
+                if (
+                    key
+                    and key.type
+                    in (
+                        "identifier",
+                        "type_identifier",
+                        "field_identifier",
+                        "property_identifier",
+                        "private_property_identifier",
+                    )
+                    and (
+                        n.type != "lexical_declaration"
+                        or any(
+                            c.type in ("arrow_function", "function_expression")
+                            for c in n.named_children[0].named_children
+                        )
+                        or n.parent.type in ("program", "export_statement")
+                    )
+                ):
+                    marks[n.start_point.row] = key.text.decode()[:120]
             stack.extend(reversed(n.named_children))
     else:
-        marks.update({i:s.strip("# ")[:100] for i,s in enumerate(lines) if s.startswith("#") and s.strip("# ")})
-    positions=sorted(marks)+[len(lines)]
-    for a,b in zip(positions,positions[1:]):
-        start=a
-        while start<b:
-            end=min(start+45,b)
-            while end>start+1 and len("\n".join(lines[start:end]))>3500:end-=1
-            body="\n".join(lines[start:end]).strip()
+        marks.update(
+            {
+                i: s.strip("# ")[:100]
+                for i, s in enumerate(lines)
+                if s.startswith("#") and s.strip("# ")
+            }
+        )
+    positions = sorted(marks) + [len(lines)]
+    for a, b in zip(positions, positions[1:]):
+        start = a
+        while start < b:
+            end = min(start + 45, b)
+            while end > start + 1 and len("\n".join(lines[start:end])) > 3500:
+                end -= 1
+            body = "\n".join(lines[start:end]).strip()
             if body:
-                if len(body)>7000:raise ValueError("Oversized line")
-                yield start+1,end,marks[a],body,sorted(imports-{"import","from","require"})[:30]
-            start=end
+                if len(body) > 7000:
+                    raise ValueError("Oversized line")
+                yield (
+                    start + 1,
+                    end,
+                    marks[a],
+                    body,
+                    sorted(imports - {"import", "from", "require"})[:30],
+                )
+            start = end
+
 
 def head(root):
-    git=root/".git"
+    git = root / ".git"
+
     def read(p):
-        if p.resolve()!=p.absolute() or p.stat().st_size>4096:return ""
+        if p.resolve() != p.absolute() or p.stat().st_size > 4096:
+            return ""
         return p.read_text("ascii").strip()
+
     try:
-        h=read(git/"HEAD")
-        if re.fullmatch(r"ref: refs/heads/[\w./-]+",h) and ".." not in h:h=read(git/h[5:])
-        if re.fullmatch("[a-f0-9]{40,64}",h):return h
-    except (OSError,UnicodeError):pass
+        h = read(git / "HEAD")
+        if re.fullmatch(r"ref: refs/heads/[\w./-]+", h) and ".." not in h:
+            h = read(git / h[5:])
+        if re.fullmatch("[a-f0-9]{40,64}", h):
+            return h
+    except (OSError, UnicodeError):
+        pass
     return ""
 
-def scan(root:Path,known:dict):
-    changes={}
-    seen=set()
-    skipped=0
-    total=0
-    rules={}
-    def fail(e):raise e
-    for folder,dirs,files in os.walk(root,onerror=fail):
-        here=Path(folder)
-        local=rules.get(here.parent,[])
-        ignore=here/".gitignore"
+
+def scan(root: Path, known: dict):
+    changes = {}
+    seen = set()
+    skipped = 0
+    total = 0
+    rules = {}
+
+    def fail(e):
+        raise e
+
+    for folder, dirs, files in os.walk(root, onerror=fail):
+        here = Path(folder)
+        local = rules.get(here.parent, [])
+        ignore = here / ".gitignore"
         if ignore.exists():
-            if ignore.resolve()!=ignore or ignore.stat().st_size>65536:raise ValueError("Unsafe ignore file")
-            local=local+[(here,GitIgnoreSpec.from_lines(ignore.read_text("utf8").splitlines()) )]
-        rules[here]=local
+            if ignore.resolve() != ignore or ignore.stat().st_size > 65536:
+                raise ValueError("Unsafe ignore file")
+            local = local + [
+                (here, GitIgnoreSpec.from_lines(ignore.read_text("utf8").splitlines()))
+            ]
+        rules[here] = local
+
         def allowed(f):
-            p=here/f
-            return not f.startswith(".") and not p.is_symlink() and not getattr(p.lstat(),"st_file_attributes",0)&1024 and not any(spec.match_file(p.relative_to(base).as_posix()+("/" if p.is_dir() else "")) for base,spec in local)
-        dirs[:]=sorted(d for d in dirs if d.lower() not in SKIP and allowed(d) and not (here/d/".git").exists())
+            p = here / f
+            return (
+                not f.startswith(".")
+                and not p.is_symlink()
+                and not getattr(p.lstat(), "st_file_attributes", 0) & 1024
+                and not any(
+                    spec.match_file(
+                        p.relative_to(base).as_posix() + ("/" if p.is_dir() else "")
+                    )
+                    for base, spec in local
+                )
+            )
+
+        dirs[:] = sorted(
+            d
+            for d in dirs
+            if d.lower() not in SKIP and allowed(d) and not (here / d / ".git").exists()
+        )
         for f in sorted(files):
-            if Path(f).suffix not in (*LANG,".md") or not allowed(f):continue
-            rel=(here/f).relative_to(root).as_posix()
+            if Path(f).suffix not in (*LANG, ".md") or not allowed(f):
+                continue
+            rel = (here / f).relative_to(root).as_posix()
             try:
-                clean(rel,500)
-                if re.search("secret|credential|private.key|password",f,re.I):raise ValueError()
-                data=safe_path(root,rel).read_bytes()
-                total+=len(data)
-                if total>100_000_000 or len(seen)>=10000:raise RuntimeError("Index limit exceeded. Narrow your project root.")
-                h=digest(data)
-                if known.get(rel)!=h:
-                    clean(data.decode(),512000)
-                    parts=list(chunks(rel,data))
-                    changes[rel]=(h,parts)
+                clean(rel, 500)
+                if re.search("secret|credential|private.key|password", f, re.I):
+                    raise ValueError()
+                data = safe_path(root, rel).read_bytes()
+                total += len(data)
+                if total > 100_000_000 or len(seen) >= 10000:
+                    raise RuntimeError(
+                        "Index limit exceeded. Narrow your project root."
+                    )
+                h = digest(data)
+                if known.get(rel) != h:
+                    clean(data.decode(), 512000)
+                    parts = list(chunks(rel, data))
+                    changes[rel] = (h, parts)
                 seen.add(rel)
-            except (ValueError,UnicodeError):
-                skipped+=1
-    return changes,known.keys()-seen,skipped
+            except (ValueError, UnicodeError):
+                skipped += 1
+    return changes, known.keys() - seen, skipped

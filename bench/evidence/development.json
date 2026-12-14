@@ -1,0 +1,158 @@
+{
+  "label": "dev \u00b7 28 queries",
+  "note": "Task = exact evidence span delivered. Retrieval metrics use one labeled record per query.",
+  "metadata": {
+    "platform": "Windows",
+    "python": "3.12.10",
+    "device": "cpu",
+    "encoder": "mini",
+    "ranker": "tiny",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6",
+    "split": "dev",
+    "detected_conflicting_records": {
+      "sign": 2,
+      "limit": 2
+    },
+    "peak_vram_mib": null,
+    "rss_mib": 517.78515625
+  },
+  "metrics": {
+    "history": {
+      "recall": 0.07143,
+      "precision": 0.01429,
+      "mrr": 0.02381,
+      "ndcg": 0.03571,
+      "task": 1,
+      "pin": 1,
+      "stale": 1,
+      "tokens": 8190.5,
+      "ms": 29.94903,
+      "decision_top1": 0,
+      "p95_ms": 45.63511498854495,
+      "recall_ci": [
+        0.0,
+        0.17857142857142858
+      ]
+    },
+    "truncate": {
+      "recall": 0.07143,
+      "precision": 0.01429,
+      "mrr": 0.02381,
+      "ndcg": 0.03571,
+      "task": 0.07143,
+      "pin": 0,
+      "stale": 1,
+      "tokens": 255,
+      "ms": 14.22339,
+      "decision_top1": 0,
+      "p95_ms": 18.054684984963387,
+      "recall_ci": [
+        0.0,
+        0.17857142857142858
+      ]
+    },
+    "lead": {
+      "recall": 0.07143,
+      "precision": 0.01429,
+      "mrr": 0.02381,
+      "ndcg": 0.03571,
+      "task": 0,
+      "pin": 0,
+      "stale": 1,
+      "tokens": 255,
+      "ms": 16.70413,
+      "decision_top1": 0,
+      "p95_ms": 21.894229995086786,
+      "recall_ci": [
+        0.0,
+        0.17857142857142858
+      ]
+    },
+    "top5": {
+      "recall": 0.85714,
+      "precision": 0.17143,
+      "mrr": 0.73512,
+      "ndcg": 0.76623,
+      "task": 0.85714,
+      "pin": 0.17857,
+      "stale": 0,
+      "tokens": 645.21429,
+      "ms": 27.95636,
+      "decision_top1": 0.875,
+      "p95_ms": 32.695214996056166,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9642857142857143
+      ]
+    },
+    "lexical": {
+      "recall": 0.46429,
+      "precision": 0.09286,
+      "mrr": 0.35748,
+      "ndcg": 0.37536,
+      "task": 0.46429,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 185.03571,
+      "ms": 160.41814,
+      "decision_top1": 0.5,
+      "p95_ms": 413.9162850071443,
+      "recall_ci": [
+        0.2857142857142857,
+        0.6428571428571429
+      ]
+    },
+    "dense": {
+      "recall": 0.82143,
+      "precision": 0.16429,
+      "mrr": 0.73363,
+      "ndcg": 0.74837,
+      "task": 0.85714,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 200.17857,
+      "ms": 281.17728,
+      "decision_top1": 0.875,
+      "p95_ms": 632.9833650132059,
+      "recall_ci": [
+        0.6785714285714286,
+        0.9642857142857143
+      ]
+    },
+    "hybrid": {
+      "recall": 0.85714,
+      "precision": 0.17143,
+      "mrr": 0.74107,
+      "ndcg": 0.76623,
+      "task": 0.85714,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 224.57143,
+      "ms": 279.77579,
+      "decision_top1": 0.875,
+      "p95_ms": 528.8163050092408,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9642857142857143
+      ]
+    },
+    "full": {
+      "recall": 0.85714,
+      "precision": 0.17143,
+      "mrr": 0.75808,
+      "ndcg": 0.77941,
+      "task": 0.85714,
+      "pin": 1,
+      "stale": 0,
+      "tokens": 230.67857,
+      "ms": 696.59331,
+      "decision_top1": 0.875,
+      "p95_ms": 1724.4791800010714,
+      "recall_ci": [
+        0.7142857142857143,
+        0.9642857142857143
+      ]
+    }
+  }
+}
