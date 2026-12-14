@@ -1,0 +1,1121 @@
+{
+  "requests": {
+    "split": "train",
+    "repo": "psf/requests",
+    "license": "apache-2.0",
+    "history": [
+      [
+        "7335bbf480adc8e6aa88feb2022797a549a00aa3",
+        "2024-09-30T17:32:21Z"
+      ],
+      [
+        "0bff2d94e624651d02756e37e50af3cc1569abcf",
+        "2024-09-30T16:34:20Z"
+      ],
+      [
+        "1ae6fc3137a11e11565ed22436aa1e77277ac98c",
+        "2024-09-19T11:19:03Z"
+      ],
+      [
+        "5984296b6a4cea1b20a6747127c335d95595e7d9",
+        "2024-09-18T18:40:02Z"
+      ],
+      [
+        "f519bbae3346b4bf0ff866e0659b7efbcf016eb1",
+        "2024-09-18T18:14:19Z"
+      ],
+      [
+        "314e7c9c701ddbeb6c26ae357a132045709d47f1",
+        "2024-09-18T15:36:43Z"
+      ],
+      [
+        "92f10cec5b3223e90c186b7a04306564cde050dc",
+        "2024-09-18T14:04:53Z"
+      ],
+      [
+        "83e67c448567cb78490e709925cc335567f656dd",
+        "2024-09-18T14:04:08Z"
+      ],
+      [
+        "0f5ef1be8cb33a28dec67728b8c7220b9c58d366",
+        "2024-09-18T14:03:08Z"
+      ],
+      [
+        "f12ccbef6d6b95564da8d22e280d28c39d53f0e9",
+        "2024-09-02T17:37:44Z"
+      ],
+      [
+        "173890a48e9f064f0c034edf45109279d1d90a94",
+        "2024-09-02T16:56:26Z"
+      ],
+      [
+        "a3ce6f007597f14029e6b6f54676c34196aa050e",
+        "2024-08-12T16:54:11Z"
+      ],
+      [
+        "877892e67e22e25bd3cb0dec780bf45c0e67026e",
+        "2024-08-12T16:23:16Z"
+      ],
+      [
+        "79b74ef704dc0d804937c0d015c5e9c3b02b79bd",
+        "2024-07-30T01:44:13Z"
+      ],
+      [
+        "15e1f17bb6f3f978787dd23da0268388148bc3d5",
+        "2024-07-29T13:49:17Z"
+      ],
+      [
+        "01353d3b4afe3afa838f8f5c08e5f30a5b50cb05",
+        "2024-07-23T11:28:03Z"
+      ],
+      [
+        "4e383642a9ebb82a67eaeed199d0fbbb31991e3c",
+        "2024-07-18T17:20:38Z"
+      ],
+      [
+        "f8aa36b92d95e6d2f133489f39f9d5c2412f1bd9",
+        "2024-07-02T01:08:04Z"
+      ],
+      [
+        "06d2a384418ed86effa2d804d32d4705b91c37eb",
+        "2024-07-01T05:16:41Z"
+      ],
+      [
+        "0e322af87745eff34caffe4df68456ebc20d9068",
+        "2024-05-29T15:36:10Z"
+      ]
+    ],
+    "files": {
+      "src/requests/utils.py": "81456aebcc40479a6344c4d3d0845e1a7474b1be6d4e6d51a83b6fe274a30312",
+      "src/requests/models.py": "938daba17cc2f2efce6a000f422f54e0c91f3bb8b8af615d6aabccaacb4f7a17",
+      "src/requests/sessions.py": "ca44c8f145864a5b4e7c7d3b1caa25947ee44c11b0e168620556901a67244f0e",
+      "src/requests/cookies.py": "6cd8be8aa123e0d3d9d34fa86feac7bf392f39bccdde5129830de0ea9692dd7c"
+    }
+  },
+  "werkzeug": {
+    "split": "train",
+    "repo": "pallets/werkzeug",
+    "license": "bsd-3-clause",
+    "history": [
+      [
+        "5add63c955131fd73531d7369f16b2f1b4e342d4",
+        "2024-09-02T22:05:14Z"
+      ],
+      [
+        "59abac80cacba2afa5172408b38053edd16b192f",
+        "2024-09-02T19:10:28Z"
+      ],
+      [
+        "29085a940225f039846e2498502033eb97b3b258",
+        "2024-09-01T16:03:39Z"
+      ],
+      [
+        "3d4dd8e60aadd4fcd44370ffff7f996225173ec4",
+        "2024-09-01T15:32:27Z"
+      ],
+      [
+        "e664aa7fe4b0e53f870bd2788516b25007f4399e",
+        "2024-08-24T01:05:42Z"
+      ],
+      [
+        "3ab332063ece8710b94809d925047f58f2471bb1",
+        "2024-08-24T00:27:43Z"
+      ],
+      [
+        "0c8136bd10ff2b685efbeb3abc340e4a9fef9be1",
+        "2024-08-24T00:27:08Z"
+      ],
+      [
+        "36c4b0fa51714efc12805f44d6629fdf8e4d19ec",
+        "2024-08-24T00:24:56Z"
+      ],
+      [
+        "b7739158950c01cf35e887cfe81134a0faa69b05",
+        "2024-08-21T19:58:28Z"
+      ],
+      [
+        "dca8cb620828c775c6b644311b2f08c12055a2c3",
+        "2024-08-21T19:58:17Z"
+      ],
+      [
+        "098d0d5a6b06c96f0158ce99ed7a5ac419d61652",
+        "2024-08-21T19:52:44Z"
+      ],
+      [
+        "eed59db046d5cf85055ebd7574e0cb8a20f42482",
+        "2024-08-21T19:51:41Z"
+      ],
+      [
+        "b933ccb1f5eaf378d15ae88488bf993600fdca43",
+        "2024-08-21T19:35:55Z"
+      ],
+      [
+        "c09de7301c7c5455772a7cd0a4ca4323a90c8186",
+        "2024-08-21T19:30:22Z"
+      ],
+      [
+        "1d1d987f6399031d33656d366b7bfa9a3960441b",
+        "2024-08-21T19:26:15Z"
+      ],
+      [
+        "32a77a032a25a7e0c0bbbd1ce2d297268170469f",
+        "2024-08-21T16:59:03Z"
+      ],
+      [
+        "cf18d037faeacfb458e645fa2dbaf25b5bbf1080",
+        "2024-08-21T16:30:38Z"
+      ],
+      [
+        "a1db1209822c5572c177244678e6788add64bf3d",
+        "2024-08-21T14:29:24Z"
+      ],
+      [
+        "650481972fbab9e9d8f0b1af23c4fb6a88b4e8c0",
+        "2024-08-21T14:19:23Z"
+      ],
+      [
+        "7abec4b50efdfdf791cebf0019a0fb901f46680e",
+        "2024-08-21T04:41:57Z"
+      ]
+    ],
+    "files": {
+      "src/werkzeug/utils.py": "ba8a29adeccd36244bbd0e254b1f4a9e9ba214caa1971b992119d270892f0699",
+      "src/werkzeug/http.py": "94872e596086a0f889ac904dc6c8395826483270ab2fd3a2cce7d84691f32cad",
+      "src/werkzeug/datastructures/structures.py": "f2746abf01ccf26a198ff7c46b13aa17e37b960ba85e09cd25e4f697d2d7ef10",
+      "src/werkzeug/routing/map.py": "9845e51ceca29e483526dc792f450362cbe85f87952e212e1154330f92d5033f",
+      "src/werkzeug/wrappers/response.py": "bbace0ed5a4d62b09e123a4881ff15aa07da4a2f7247ff708bd972daeb9d8258"
+    }
+  },
+  "stdlib": {
+    "split": "train",
+    "repo": "golang/go",
+    "license": "bsd-3-clause",
+    "history": [
+      [
+        "bae2e968e2daadd39c1bdb1221648361d7277ddc",
+        "2024-09-30T22:04:40Z"
+      ],
+      [
+        "0206eb9679dd3819c44912e6ebdba3b0fbf959a3",
+        "2024-09-30T19:15:39Z"
+      ],
+      [
+        "7f87b82955c82937de5e87ea73ac44db1389c487",
+        "2024-09-30T18:47:31Z"
+      ],
+      [
+        "aec9b916a2d54a3248553b920cf3a29b52f54998",
+        "2024-09-30T18:30:23Z"
+      ],
+      [
+        "ba10a38ed0cf05082e488ed58b68483820024e91",
+        "2024-09-30T18:25:48Z"
+      ],
+      [
+        "1d0f5c478ac176fa99d0f3d6bd540e5fb422187a",
+        "2024-09-30T17:37:38Z"
+      ],
+      [
+        "846fc6345d7121911376ab336e6b46fef2dd240f",
+        "2024-09-30T17:34:12Z"
+      ],
+      [
+        "c7f70433d9110e0f2be9be025545a9eeaa6b5dbc",
+        "2024-09-30T17:02:41Z"
+      ],
+      [
+        "f4b7291d73c40af90fdbc5fa0d72a26c5f127931",
+        "2024-09-30T15:49:07Z"
+      ],
+      [
+        "3637ebf1e0d833234c1025db1faceeae6fe6ecbb",
+        "2024-09-30T15:41:33Z"
+      ],
+      [
+        "86781963cc2bf0d3dbd1eccebd8a2f080846f3ee",
+        "2024-09-30T15:38:26Z"
+      ],
+      [
+        "327074551a2f22f2c0b8e444d1673c86f77ca745",
+        "2024-09-30T15:01:15Z"
+      ],
+      [
+        "7fd0b133dc1bb4af59914650660c644381c84e35",
+        "2024-09-30T14:30:37Z"
+      ],
+      [
+        "49dd7726a9e2e4371de984871082ea0e3791cbdd",
+        "2024-09-30T12:40:01Z"
+      ],
+      [
+        "6536c207c2309da7c1c21e3669f8ddf491e31f5b",
+        "2024-09-30T12:39:31Z"
+      ],
+      [
+        "0fb33863b78c03f4f3d6228e310869f2edff1195",
+        "2024-09-30T12:38:46Z"
+      ],
+      [
+        "869932d700cf161c19eec65d66b9fe55482698db",
+        "2024-09-30T12:38:42Z"
+      ],
+      [
+        "2bffb8b3fb2d9137ccfa87fc35137371b86a2e96",
+        "2024-09-29T05:04:42Z"
+      ],
+      [
+        "eb6f2c24cd17c0ca1df7e343f8d9187eef7d6e13",
+        "2024-09-28T01:07:09Z"
+      ],
+      [
+        "677b6cc17544e5e667d4bb67d063f5d775c69e32",
+        "2024-09-28T00:51:17Z"
+      ]
+    ],
+    "files": {
+      "src/strings/strings.go": "df833df3b0fef971c0241257c2f1dfa05fd4660d8152d776aada9487b20eb3ea",
+      "src/path/filepath/path.go": "4ab76f2082841d2524f2bef6bab0d2502e70814e6e557deebde04f6fee67ec19",
+      "src/math/rand/rand.go": "a57f58bcc4baa4ac71fb09a6f2a8ce525f6f097d7b9c7ea61f206bcfd910aa39",
+      "src/net/url/url.go": "b341ffaab2b1c9ec07277afd8a79e1cb6846fa16df35f380f48865bf64dfa8f6"
+    }
+  },
+  "jinja": {
+    "split": "dev",
+    "repo": "pallets/jinja",
+    "license": "bsd-3-clause",
+    "history": [
+      [
+        "220e67ae999c24e4077d7bf5bdc932757b65a338",
+        "2025-03-05T20:15:40Z"
+      ],
+      [
+        "01d0bab939f46a03fb3babb9f4770cadb50aaef0",
+        "2025-03-05T20:05:21Z"
+      ],
+      [
+        "15206881c006c79667fe5154fe80c01c65410679",
+        "2025-03-05T19:51:17Z"
+      ],
+      [
+        "90457bbf33b8662926ae65cdde4c4c32e756e403",
+        "2025-03-05T19:49:35Z"
+      ],
+      [
+        "065334d1ee5b7210e1a0a93c37238c86858f2af7",
+        "2025-03-05T18:08:48Z"
+      ],
+      [
+        "033c20015c7ca899ab52eb921bb0f08e6d3dd145",
+        "2025-03-05T17:50:59Z"
+      ],
+      [
+        "bc68d4efa99c5f77334f0e519628558059ae8c35",
+        "2025-01-14T21:45:32Z"
+      ],
+      [
+        "247de5e0c5062a792eb378e50e13e692885ee486",
+        "2025-01-14T21:43:41Z"
+      ],
+      [
+        "6aeab5d1da0bc0793406d7b402693e779b6cca7a",
+        "2024-12-21T18:47:46Z"
+      ],
+      [
+        "ab8218c7a1b66b62e0ad6b941bd514e3a64a358f",
+        "2024-12-21T18:47:08Z"
+      ],
+      [
+        "b4ffc8ff299dfd360064bea4cd2f862364601ad2",
+        "2024-12-21T18:30:50Z"
+      ],
+      [
+        "877f6e51be8e1765b06d911cfaa9033775f051d1",
+        "2024-12-21T18:16:13Z"
+      ],
+      [
+        "8d588592653b052f957b720e1fc93196e06f207f",
+        "2024-12-21T18:14:49Z"
+      ],
+      [
+        "eda8fe86fd716dfce24910294e9f1fc81fbc740c",
+        "2024-12-21T18:14:25Z"
+      ],
+      [
+        "c8fdce1e0333f1122b244b03a48535fdd7b03d91",
+        "2024-12-21T17:46:55Z"
+      ],
+      [
+        "66587ce989e5a478e0bb165371fa2b9d42b7040f",
+        "2024-12-21T17:40:06Z"
+      ],
+      [
+        "fbc3a696c729d177340cc089531de7e2e5b6f065",
+        "2024-12-20T22:52:51Z"
+      ],
+      [
+        "b8f4831d41e6a7cb5c40d42f074ffd92d2daccfc",
+        "2024-12-20T22:49:58Z"
+      ],
+      [
+        "ee832194cd9f55f75e5a51359b709d535efe957f",
+        "2024-12-20T22:09:40Z"
+      ],
+      [
+        "1d55cddbb28e433779511f28f13a2d8c4ec45826",
+        "2024-12-20T16:31:34Z"
+      ]
+    ],
+    "files": {
+      "src/jinja2/filters.py": "3d0fc481df67f634a0b671906321782b98f69d8c21508ba584f9f28a691dafe9",
+      "src/jinja2/environment.py": "6e95680046d93c20405078f9ff31f3bc615eccacf1e0fbdb73bcb1b1a58d2653",
+      "src/jinja2/nodes.py": "9b50eecdcafaaa1648f0943a57226050d8a78c07f96d0ce28d29839ccb2f531f",
+      "src/jinja2/utils.py": "ad1a77a3d7bb64a4b87f2ad645b10bc8b729b8655315c9e8a1a39ad6ac7f1489"
+    }
+  },
+  "networkx": {
+    "split": "dev",
+    "repo": "networkx/networkx",
+    "license": "bsd-3-clause",
+    "history": [
+      [
+        "4556ed43bf042fd1b03b922dd01b417fac8a31c9",
+        "2025-03-31T21:11:45Z"
+      ],
+      [
+        "1af2820e3710526248c64d981488f83c3c32e056",
+        "2025-03-29T17:39:55Z"
+      ],
+      [
+        "538295a369d267167a472e00dfa07856dffe8468",
+        "2025-03-28T16:51:09Z"
+      ],
+      [
+        "a7e265e8d7928522b9dbb97561e9890567e03582",
+        "2025-03-28T16:32:22Z"
+      ],
+      [
+        "0dd5cf259c2a4eaa9b02a080a5c17f128a4632ea",
+        "2025-03-28T16:22:25Z"
+      ],
+      [
+        "dc5ef7a0d7155e1de618f9620a50bfd9921d5a0a",
+        "2025-03-28T16:15:01Z"
+      ],
+      [
+        "60a0a1e6a716724716696d3798735a73263cf847",
+        "2025-03-27T03:08:15Z"
+      ],
+      [
+        "d607f229f55a03e3fc7454f35911bdd0d5e5f5ef",
+        "2025-03-26T05:59:26Z"
+      ],
+      [
+        "0a58c919651de6b130391328776f84449c6fe784",
+        "2025-03-24T15:19:22Z"
+      ],
+      [
+        "f02879d8bd86e7634c384d896e356d02611bcb26",
+        "2025-03-23T00:12:50Z"
+      ],
+      [
+        "054509611601f0c2b0a6aaf6846aae4ffdae63ec",
+        "2025-03-22T16:42:50Z"
+      ],
+      [
+        "400983fdf1e5613e5d104f24d31c05e00144cdfe",
+        "2025-03-22T16:41:11Z"
+      ],
+      [
+        "64575062b10d3eb1f4dead31ada3513209f5e62e",
+        "2025-03-22T16:31:19Z"
+      ],
+      [
+        "1828adac8622f7ce43829d164cadf12136f37a0a",
+        "2025-03-20T00:34:48Z"
+      ],
+      [
+        "a2557af7fe8a9a8a3a5a9b4913845d49e55f1b02",
+        "2025-03-19T08:46:23Z"
+      ],
+      [
+        "7ccc55971dace7a50248b3de68d73632bf623e33",
+        "2025-03-17T18:52:04Z"
+      ],
+      [
+        "3f8b616fe744bbf5aeaeb2e6d953f12df4f4d401",
+        "2025-03-15T13:30:44Z"
+      ],
+      [
+        "c6288356818d8bf92574c69f306205dd964febab",
+        "2025-03-14T00:32:47Z"
+      ],
+      [
+        "1986f370b5280e2aca3a52ef1b927eb8c2f0534a",
+        "2025-03-13T00:24:48Z"
+      ],
+      [
+        "b68be1cb162988b58fb91aad564a1b688c12533b",
+        "2025-03-12T18:01:20Z"
+      ]
+    ],
+    "files": {
+      "networkx/classes/function.py": "36e8312186f4e70528e5bacf943da5882062ba5c3b701f3f3bdf009b41928723",
+      "networkx/generators/classic.py": "ebc9429d27a8e74b95d72a1ce99be39dc911ee501bae151d9e2c84a20733bc1e",
+      "networkx/algorithms/dag.py": "cb61e1666d3ea2545969b828f717338ec59ff0e6d2786fbe5499773c8121f5c1",
+      "networkx/algorithms/shortest_paths/generic.py": "ce3d1a770d77db833cecb87e0874788644b59f25c69c21daf1d76fd12a72076f"
+    }
+  },
+  "pytest": {
+    "split": "calibration",
+    "repo": "pytest-dev/pytest",
+    "license": "mit",
+    "history": [
+      [
+        "082a27e30153a840c467f9ade194602e6882d157",
+        "2025-09-30T07:14:42Z"
+      ],
+      [
+        "57e38ccddfe8eecdb64241cce0f29db667e2e513",
+        "2025-09-30T07:14:42Z"
+      ],
+      [
+        "d70cf2c34375da548d99498abb3d32c2e1203020",
+        "2025-09-30T07:06:24Z"
+      ],
+      [
+        "1396ca6b0ea6e32e8c9933f1a9c7cd7ba4154c71",
+        "2025-09-30T07:04:24Z"
+      ],
+      [
+        "184f5f1dfe3b8c987304b05bbacc2da86d8ad7d3",
+        "2025-09-29T21:18:25Z"
+      ],
+      [
+        "5c082041d51af73b707b9f87a9a0f3a3fc941161",
+        "2025-09-29T04:32:21Z"
+      ],
+      [
+        "bd7d709503adbe576f0120e36849eeccebe74e5b",
+        "2025-09-28T07:23:12Z"
+      ],
+      [
+        "9355aad2bea12e5cac44e36960e198842025a8ce",
+        "2025-09-28T05:06:26Z"
+      ],
+      [
+        "de8220df18843a290243dd33c8960c0391778ea8",
+        "2025-09-28T00:29:20Z"
+      ],
+      [
+        "a6ae78b87c72ca2a5283900e6f74b9dd6d6a3e34",
+        "2025-09-27T14:54:14Z"
+      ],
+      [
+        "7308a725ef20bfd979c66555c3eb586d5d75fcb8",
+        "2025-09-27T12:42:49Z"
+      ],
+      [
+        "b4e8769da499bff9020a0726cf7b83a3b77fac84",
+        "2025-09-27T12:42:49Z"
+      ],
+      [
+        "ef7a432896ed8ce0dd0316597b18f2260037bf6b",
+        "2025-09-27T12:42:49Z"
+      ],
+      [
+        "2499ce217a3639c7f9485ce62525240844f81bed",
+        "2025-09-27T12:42:49Z"
+      ],
+      [
+        "237ede449cdb8fb3e2d929990a1b28ef5fbb3864",
+        "2025-09-25T16:21:08Z"
+      ],
+      [
+        "e1af2c9609c8391394b8dc4f31ba6225c899b02f",
+        "2025-09-23T17:33:28Z"
+      ],
+      [
+        "969a6f9d4402982e0ae7f9d3f1a6df0adf9b74e7",
+        "2025-09-23T12:58:23Z"
+      ],
+      [
+        "6feed5655e9aa70caefabee0f6657acbc97ce861",
+        "2025-09-23T05:04:25Z"
+      ],
+      [
+        "958981cab1dc568de4e3a30a46c526ffd7067658",
+        "2025-09-22T04:51:49Z"
+      ],
+      [
+        "b8e93b9b1211b1a2161ee5bdb907a28fc5cec228",
+        "2025-09-21T17:56:32Z"
+      ]
+    ],
+    "files": {
+      "src/_pytest/config/__init__.py": "10d59dcbec852acc901aff93d85d2fb8ec3c799721ac8f1384e4f89d09b3dee6",
+      "src/_pytest/fixtures.py": "cf84813971d3565143c457caffde31f5b0d1c7b7a5264093dd445f1327e9ce2c",
+      "src/_pytest/nodes.py": "693b0385b2c45646767200bc517416e776c10c3e58ee5ed937007491be4d868e",
+      "src/_pytest/python.py": "ee01fba4b9ff3c34d2f11d19f1aee97d0269af3a201b35320c010ab8fa1a06d7",
+      "src/_pytest/pathlib.py": "c483986bc125cb2a43d814ee4b6ffc6e1e8ec83e038cf7c13ae9641714396f54"
+    }
+  },
+  "cobra": {
+    "split": "calibration",
+    "repo": "spf13/cobra",
+    "license": "apache-2.0",
+    "history": [
+      [
+        "7da941c3547e93b8c9f70bbd3befca79c6335388",
+        "2025-09-01T16:19:51Z"
+      ],
+      [
+        "51d675196729be769ce235b710ab7058b3aad03a",
+        "2025-08-31T23:15:08Z"
+      ],
+      [
+        "3f3b81882534a51628f3286e93c6842d9b2e29ea",
+        "2025-08-11T13:58:23Z"
+      ],
+      [
+        "dcaf42e2633496bf97d5476d7419071e5c48f40a",
+        "2025-08-04T05:14:01Z"
+      ],
+      [
+        "6dec1ae26659a130bdb4c985768d1853b0e1bc06",
+        "2025-05-31T12:36:04Z"
+      ],
+      [
+        "c8289c10302063b9a2e26357e7e0f0bb599f29ce",
+        "2025-05-31T12:20:04Z"
+      ],
+      [
+        "4af7b64d31989e78e86d65304f693a6d9c77c932",
+        "2025-05-31T12:20:04Z"
+      ],
+      [
+        "75790e48fb73c8ba027e0163157a86ce8604ca3e",
+        "2025-05-31T12:20:04Z"
+      ],
+      [
+        "db3ddb5cf4968b320ea21f6ee5c2d2202a2e7b22",
+        "2025-05-06T02:17:20Z"
+      ],
+      [
+        "67171d6909986ee86fb946f808b87aba88ee417a",
+        "2025-05-06T02:11:24Z"
+      ],
+      [
+        "0ed70dcfd4d22bc39ba138fefb9f37ed3d2e87ec",
+        "2025-04-15T19:44:27Z"
+      ],
+      [
+        "0846d166eeddf8290755d95646725c139922635d",
+        "2025-04-11T23:32:40Z"
+      ],
+      [
+        "73f7846ba97514885fe3c3e89bf007b4683ba03e",
+        "2025-04-11T23:31:17Z"
+      ],
+      [
+        "ba5108a4701cb242e60243e38f250852b40542c0",
+        "2025-04-11T23:30:14Z"
+      ],
+      [
+        "ceb39aba25c86233e4888210c4b57cdb0a78d1e1",
+        "2025-03-11T12:56:36Z"
+      ],
+      [
+        "c25b598345317bed94d045873fc1d1a94c21495f",
+        "2025-03-10T22:46:30Z"
+      ],
+      [
+        "4f9ef8cdbbc88c5302be95e0e67fd78ebbfa9dd2",
+        "2025-03-07T14:53:22Z"
+      ],
+      [
+        "1995054b003053cc1e404bccfbf6d168e8731509",
+        "2025-02-21T12:46:14Z"
+      ],
+      [
+        "f98cf4216d3cb5235e6e0cd00ee00959deb1dc65",
+        "2025-02-17T19:16:17Z"
+      ],
+      [
+        "0d417d8f77c3bfe2de281cce36ca9bea807aa00c",
+        "2025-02-17T18:59:07Z"
+      ]
+    ],
+    "files": {
+      "command.go": "797ff14415e5fe31a22f7be52525cc0c809e1e8b6450e42d52afeb4f08389e61",
+      "args.go": "db24bf6cce3df231100f6b79387e8b4f96b994b438a05d653b0c0a869f605660",
+      "completions.go": "7d94de34c9ebf37da817a1dec576e672c41c4bf7d1e42140f39e7ad36bee9eee",
+      "flag_groups.go": "3b0572e1fc2fc6e8ef62319b4294cdda86259fb0b1afebc18b03fa643e431251"
+    }
+  },
+  "django": {
+    "split": "test",
+    "repo": "django/django",
+    "license": "bsd-3-clause",
+    "history": [
+      [
+        "50eef95591b1e5d8c47b2e8c96066cb0c516753a",
+        "2026-09-30T21:30:38Z"
+      ],
+      [
+        "479ba6d2812bb0613d1646d445be43f7c6ab7bc7",
+        "2026-09-30T20:48:40Z"
+      ],
+      [
+        "5a4511adb247a44a1cada11fe4763abba0a42663",
+        "2026-09-29T19:23:47Z"
+      ],
+      [
+        "2f7f30c320b6517d31fb8852db1875ad3a6a774f",
+        "2026-09-29T15:39:45Z"
+      ],
+      [
+        "9332b163a67eabe5bdbf8066b1c5da394be9aa9c",
+        "2026-09-28T15:21:59Z"
+      ],
+      [
+        "dffadf6dfc1585da2d5822db4b95322f23f39d4b",
+        "2026-09-28T14:12:52Z"
+      ],
+      [
+        "6b58ab0b8c61d30567eea4f5f28db000f4472b0b",
+        "2026-09-28T13:58:39Z"
+      ],
+      [
+        "9e06baf2e4dd17834b5deaf3a3e6ae3bff2fcf26",
+        "2026-09-27T14:39:14Z"
+      ],
+      [
+        "4fab678a0739d54401ccee7eb587553657c9f76e",
+        "2026-09-26T05:14:15Z"
+      ],
+      [
+        "a013c821ea7838a953869615b0bdcfdb298cc09f",
+        "2026-09-24T08:59:37Z"
+      ],
+      [
+        "9d977aaa2d037cf0a6e2fcad40763305fe88cfda",
+        "2026-09-24T08:54:23Z"
+      ],
+      [
+        "703283b5b455a8410b4ce0a2e6ea0e1bde7f3047",
+        "2026-09-24T07:09:20Z"
+      ],
+      [
+        "951d13c77bc120be385c46fc701a1ad93694edd1",
+        "2026-09-23T11:44:22Z"
+      ],
+      [
+        "dd6f6b1531984823e3dc56740dfa93f3ceb09357",
+        "2026-09-20T17:41:55Z"
+      ],
+      [
+        "85647bccc19947646f5b382808415acf623e964d",
+        "2026-09-20T15:43:27Z"
+      ],
+      [
+        "446d9cf602a5c42862da118b714a5679bb61cf27",
+        "2026-09-19T22:39:58Z"
+      ],
+      [
+        "82f34e2f7290d98ae2d1fe80919b2f0e21b18369",
+        "2026-09-19T21:38:50Z"
+      ],
+      [
+        "935edaa91b756325352ca70d5eba49a64b70d28c",
+        "2026-09-19T16:27:42Z"
+      ],
+      [
+        "862ade3409ceaa8ec5305e6f5aa26ee0e553cf02",
+        "2026-09-18T19:11:24Z"
+      ],
+      [
+        "a3f0642f69277f01611d0d3e829fc3b85aded2ec",
+        "2026-09-18T16:38:55Z"
+      ]
+    ],
+    "files": {
+      "django/utils/text.py": "19fcdf84584bda013d8e50b0eca9e6e041e623456be0548d7185379fb8f2d05c",
+      "django/utils/html.py": "b0d3fce78b92485dccfc2f1ecceadff2da547b54e673ff12ce0a8e0d6b05d991",
+      "django/db/models/query.py": "af89f1454778a7b3e49652b28bd97dee7756bf28a1bb4e83ba5d751fec7d9149",
+      "django/http/request.py": "b508ab0390a82003e7c968d258d45c5d74dfa14b11d463ac2989e6bc9cfc7610",
+      "django/db/models/fields/__init__.py": "9ed3436cd4b17f2c8ece368acfc4f7e099bde8a9fd5eeaeaab7d9c3cd4bceb27",
+      "django/forms/forms.py": "96e0a533d1baf2738c6aba616a24b1d876062a5b41b607612f79a1cfdedb410a"
+    }
+  },
+  "tornado": {
+    "split": "test",
+    "repo": "tornadoweb/tornado",
+    "license": "apache-2.0",
+    "history": [
+      [
+        "57ac91bfd6ac1e4a935bafaad79e4a1fc99dea6e",
+        "2026-09-30T20:46:50Z"
+      ],
+      [
+        "968c277310b0d3339dd1626d66ac053896a7749c",
+        "2026-09-30T19:39:39Z"
+      ],
+      [
+        "c0848b9eeb496656f685c961b177af4cc9e52181",
+        "2026-09-30T19:39:39Z"
+      ],
+      [
+        "d0d900a9b8b1bafebd404d718043cf77abc1caaa",
+        "2026-09-30T19:04:00Z"
+      ],
+      [
+        "66e9c1e631461fdd76095681b33ed686cb0a2166",
+        "2026-09-30T18:51:58Z"
+      ],
+      [
+        "2500f858aef4e18bd6896e6770e7a075fa088e85",
+        "2026-09-30T16:02:42Z"
+      ],
+      [
+        "f656a1a575e4c20b309b3f7fe40fdd79e89ccfcf",
+        "2026-09-30T16:02:41Z"
+      ],
+      [
+        "6f8cb7dcf68711a4895d0bb6ba7696c6398b13af",
+        "2026-09-30T16:02:41Z"
+      ],
+      [
+        "03d99fbe5a556e81aedee79332dd65ee954f91d7",
+        "2026-09-30T16:02:41Z"
+      ],
+      [
+        "241f499d3de6f1e49f48b9a6f434b242a01b1232",
+        "2026-09-28T04:09:58Z"
+      ],
+      [
+        "0ab2195ffb49898fecfe538a4adc0845137bf8e8",
+        "2026-09-25T19:34:15Z"
+      ],
+      [
+        "d2bd3a854e16c47d4a16b68ab92207ec2cd9b51b",
+        "2026-09-25T19:17:31Z"
+      ],
+      [
+        "dca48002fe317b97dcb51a28a8ff4fdde35082fd",
+        "2026-09-25T19:10:35Z"
+      ],
+      [
+        "89afbd1d7e069721cd9476b7ee5760f54217c925",
+        "2026-09-25T17:55:58Z"
+      ],
+      [
+        "57bacc6c8d50d2d765c5b1a72372aaa596d2582a",
+        "2026-09-25T17:25:41Z"
+      ],
+      [
+        "d301891d1489e41c9e14ec3b09b772a7caf50225",
+        "2026-09-25T16:58:49Z"
+      ],
+      [
+        "f03477b11bfe32c7dc145b6ab5f84c186d919419",
+        "2026-09-25T16:50:58Z"
+      ],
+      [
+        "3bb7bf271e12c458924f9d532a8a91c05aaba9dc",
+        "2026-09-25T16:23:29Z"
+      ],
+      [
+        "ce3bffc46c4fe30e8010d15a53e578e07bd58ca7",
+        "2026-09-25T16:03:00Z"
+      ],
+      [
+        "c52be7931524489531789244764d4b09d68ea1fa",
+        "2026-09-25T15:12:39Z"
+      ]
+    ],
+    "files": {
+      "tornado/web.py": "1d24a3ca2a9cf326d621b804b1dc6696c806237bf9e8011871d19617ceac2d7f",
+      "tornado/ioloop.py": "9ea7033e796bcdac8b84971bcb7f1d2a973e8192398ad4e84d402dcfdfa5d9a0",
+      "tornado/httputil.py": "806508355fc456c31e62f19072d222211918ee9c1d30a3ed4850dc948da2dcec",
+      "tornado/gen.py": "2101261828899ceab00984176abb37393d57e8dd93689a5de71ed90eb2e6ac67",
+      "tornado/iostream.py": "fe8ec0b8982726557b27ea726b5142282497aa1cf74c8f8ff1ea881ed192f10c"
+    }
+  },
+  "gin": {
+    "split": "test",
+    "repo": "gin-gonic/gin",
+    "license": "mit",
+    "history": [
+      [
+        "43fe48e8a0f44af783116cdb010725e6bb50255f",
+        "2026-09-29T13:14:45Z"
+      ],
+      [
+        "1bd0ecf2d3e08da37efa270bb7be20c1eddb0d68",
+        "2026-09-25T06:01:37Z"
+      ],
+      [
+        "3b08cd7235bd5ad2f055aa9e38135f111f6c5926",
+        "2026-09-19T13:11:32Z"
+      ],
+      [
+        "d8f2d588d7573b3438cfc95b7a47f9ec8966273c",
+        "2026-09-19T06:41:53Z"
+      ],
+      [
+        "8ad9f9cbeab45887327608f393bb614187e06099",
+        "2026-09-19T06:21:21Z"
+      ],
+      [
+        "b1f77cf536154f67e3332fc5d0965b891be86606",
+        "2026-09-19T06:20:37Z"
+      ],
+      [
+        "05b14df992a31fe8ff567338bb6c934f1aa3872f",
+        "2026-09-19T06:12:33Z"
+      ],
+      [
+        "e318c6add8f947ba3c0db15f782517a9bb6bedc2",
+        "2026-09-19T06:10:49Z"
+      ],
+      [
+        "3329b63aa7c0b107dd6d72a74add233fe11485d8",
+        "2026-09-19T06:09:40Z"
+      ],
+      [
+        "5c6a15f8f9566612076bd209e623861bf92a6283",
+        "2026-09-16T15:01:52Z"
+      ],
+      [
+        "bc141b4dbf90d5bb5028fc68afe48782402bb2d4",
+        "2026-09-16T14:47:17Z"
+      ],
+      [
+        "b52df1fe77734c691acc1fce21647fe0ca955201",
+        "2026-09-16T13:26:35Z"
+      ],
+      [
+        "2a1a14ff37a26ca6a76763ecc33727c23d9284e9",
+        "2026-09-16T13:24:33Z"
+      ],
+      [
+        "dcaa4296d111981ffb31ac3eba90bb63e1eb5ab9",
+        "2026-08-15T05:44:19Z"
+      ],
+      [
+        "8dd20118ba9a9dfa18ebba99e33d6a59b0090436",
+        "2026-08-15T05:43:07Z"
+      ],
+      [
+        "00cfe5aac2604e0632ee674b69a1e652a2461923",
+        "2026-08-15T05:42:11Z"
+      ],
+      [
+        "34dac209ffb6ef85cc78c5d217bbb7ad001d68fd",
+        "2026-06-26T16:48:16Z"
+      ],
+      [
+        "03f3e420a3c370659359fb4deb99a474229b215a",
+        "2026-06-23T12:08:30Z"
+      ],
+      [
+        "d9307dbcbbe796a64d9e0ef23452da888dd7f904",
+        "2026-06-22T15:34:41Z"
+      ],
+      [
+        "da1e108614ecbbadfa5736b1b297b16121d23b9b",
+        "2026-06-22T14:43:44Z"
+      ]
+    ],
+    "files": {
+      "context.go": "b2336e5768f9175f2855c7df91bb48de0bbb533d74f6a6e7c3af5576491524ce",
+      "routergroup.go": "4adc296c7e72368ed2d12bbe5f515523931dd0f11123fd43839da7aed0957d36",
+      "gin.go": "cf06a70af410c92214369dd0a87d8c82903af661d369b8840242c439838f40c8",
+      "response_writer.go": "906e5673f82a077b04d443bacdbad041398e2c6eb4ba7fe8627b04be6321f5a6"
+    }
+  },
+  "lodash": {
+    "split": "test",
+    "repo": "lodash/lodash",
+    "license": "mit",
+    "history": [
+      [
+        "2b5e6f7399a7b48005140b5d5c6bc6c0e62919a8",
+        "2026-09-11T18:02:53Z"
+      ],
+      [
+        "0f79302eaf53618079118dc9663f731e8faa40b7",
+        "2026-09-09T16:29:08Z"
+      ],
+      [
+        "a666ba591064c8011988275790ad7d625279f09c",
+        "2026-07-03T19:48:01Z"
+      ],
+      [
+        "9429a4ee03056e5b7be9a85a54571d7630f05983",
+        "2026-06-25T18:26:49Z"
+      ],
+      [
+        "be2b153da476d7b08ba93be4b38adea28e2c3565",
+        "2026-06-25T18:06:33Z"
+      ],
+      [
+        "0add4cd5e8fd897b03071f50d0b78567e57a86e0",
+        "2026-06-25T18:06:29Z"
+      ],
+      [
+        "d9bad111b5b922c8a784587a3ca5e60c83999f0b",
+        "2026-06-25T18:06:26Z"
+      ],
+      [
+        "9646df1207b143bd2e15bd00a2b11c3ed2e8d00f",
+        "2026-06-25T18:06:22Z"
+      ],
+      [
+        "7fc486e838dd3ac26206c111543a2fe87860da31",
+        "2026-06-25T18:06:11Z"
+      ],
+      [
+        "a02353279093cca0fea1c8cc468ffbf03bb3485b",
+        "2026-05-08T01:37:34Z"
+      ],
+      [
+        "3a546c4fe6c1224c601c6b61fde12bbae1e30182",
+        "2026-04-22T18:47:41Z"
+      ],
+      [
+        "cb0b9b9212521c08e3eafe7c8cb0af1b42b6649e",
+        "2026-04-01T16:10:13Z"
+      ],
+      [
+        "75535f57883b7225adb96de1cfc1cd4169cfcb51",
+        "2026-03-31T21:03:57Z"
+      ],
+      [
+        "62e91bc6a39c98d85b9ada8c44d40593deaf82a4",
+        "2026-03-31T18:10:57Z"
+      ],
+      [
+        "59be2de61f8aa9461c7856533b51d31b7d8babc4",
+        "2026-03-31T17:46:57Z"
+      ],
+      [
+        "af634573030f979194871da7c68f79420992f53d",
+        "2026-03-31T03:32:48Z"
+      ],
+      [
+        "1073a7693e1727e0cf3641e5f71f75ddcf8de7c0",
+        "2026-03-30T21:35:12Z"
+      ],
+      [
+        "879aaa93132d78c2f8d20c60279da9f8b21576d6",
+        "2026-03-30T16:29:18Z"
+      ],
+      [
+        "fe8d32eda854377349a4f922ab7655c8e5df9a0b",
+        "2026-03-30T16:25:12Z"
+      ],
+      [
+        "18ba0a32f42fd02117f096b032f89c984173462d",
+        "2026-03-30T16:14:06Z"
+      ]
+    ],
+    "files": {
+      "lodash.js": "9bd765def21a6704a6d7e54ecf76004811ba7df19b387b60e04740785794e376"
+    }
+  },
+  "matplotlib": {
+    "split": "test",
+    "repo": "matplotlib/matplotlib",
+    "license": "psf",
+    "history": [
+      [
+        "825479c5c8df142a564a860b64f780ee26a4f643",
+        "2026-09-30T03:19:54Z"
+      ],
+      [
+        "adaadbdafd574b6405e7e8a66d3083f1d04d44c5",
+        "2026-09-28T19:19:49Z"
+      ],
+      [
+        "50b2560cb89dc3f4436c81aad7a1ddc2d99cb1ed",
+        "2026-09-28T18:29:15Z"
+      ],
+      [
+        "a87a6a18c989bc3b5aefa24b737bd99a5e204796",
+        "2026-09-28T17:01:11Z"
+      ],
+      [
+        "9708e31b79dfec36b6ffb8360e4a371615df6d91",
+        "2026-09-28T16:20:21Z"
+      ],
+      [
+        "790265f22dac79c1fb95667b2217f6bf425bc27c",
+        "2026-09-28T14:08:04Z"
+      ],
+      [
+        "ad1c61d0e898536f30e335a7197bb9dc4c38c1ae",
+        "2026-09-28T14:07:42Z"
+      ],
+      [
+        "bbad3917526e8bec35dddeb4ecc15636d0d2270c",
+        "2026-09-28T13:48:32Z"
+      ],
+      [
+        "1d63a86bc92dd9d3a90c2e7d103856f86f915a7f",
+        "2026-09-28T10:14:30Z"
+      ],
+      [
+        "6ae36836d073e51057b58712c50fbe91f3095f13",
+        "2026-09-27T02:54:23Z"
+      ],
+      [
+        "fa169c3f82908278c358623301cbcb390a3b2bb6",
+        "2026-09-27T01:45:42Z"
+      ],
+      [
+        "2d0352ae25bd3be72b1585f70e36b5e4cd07bc9c",
+        "2026-09-26T03:37:25Z"
+      ],
+      [
+        "1cc5637d5df35047ec74ebab93c173da99905279",
+        "2026-09-25T19:18:20Z"
+      ],
+      [
+        "c5507fe4f5ba40dbf90e9fd748de0d647c66ef0a",
+        "2026-09-25T16:17:44Z"
+      ],
+      [
+        "50b5952c6261998642ebfeb4a240c81c1296c980",
+        "2026-09-25T16:17:11Z"
+      ],
+      [
+        "4013e78545a0dfab304d54e3b22ec87ca3a01ca5",
+        "2026-09-25T15:18:32Z"
+      ],
+      [
+        "49acf5946f0aab326dc4a3a216efdba9df1ea3e9",
+        "2026-09-25T15:12:02Z"
+      ],
+      [
+        "c1afaeca985ba7cfce0bfcef40a315f641855456",
+        "2026-09-25T01:36:15Z"
+      ],
+      [
+        "9278bb495f52e16429393f93bfb45ca13711459a",
+        "2026-09-24T20:18:01Z"
+      ],
+      [
+        "620348acc3bc93cd05b5a712c74c76387fe3c7a9",
+        "2026-09-24T20:08:07Z"
+      ]
+    ],
+    "files": {
+      "lib/matplotlib/axes/_axes.py": "e8e1132e0ff1f6d4a1ba0bab8ce17cff634fa25c5c6778765ba2d413b97dbab3",
+      "lib/matplotlib/axes/_base.py": "aa4c0dbcc6dbdcd8b476e5bfa7a584ac723b20d1a04c7b6dde3aab1e1a4ce17a",
+      "lib/matplotlib/colors.py": "9584391ec4fbba03ddc355f4fe258138dd9d7709bf2dff7e6e0f0fec00812d35",
+      "lib/matplotlib/figure.py": "37e13b592247053040aed0f4fc766c5a7f957d88c27b8d31a83aa78d06520bf6",
+      "lib/matplotlib/pyplot.py": "2927a68cad63d07dc925f40dde98da7a185d9e87e93836fac804ec4bd9d09b98"
+    }
+  }
+}
