@@ -58,6 +58,9 @@ def install(names=DEFAULT):
         folder.mkdir(parents=True, exist_ok=True)
         for f, checksum in s["files"].items():
             p = folder / f
+            p.parent.mkdir(parents=True, exist_ok=True)
+            if p.parent.resolve() != p.parent.absolute():
+                raise ValueError("Model directory must be link-free")
             if verified(p, checksum):
                 continue
             with NamedTemporaryFile(dir=folder, delete=False) as out:
@@ -186,8 +189,59 @@ class Models:
         return len(self.embed_tok.encode(text, add_special_tokens=False, verbose=False))
 
 
+def configuration():
+    device = os.getenv("SPLICAIRN_DEVICE", "auto")
+    profile = os.getenv("SPLICAIRN_PROFILE", "mini")
+    if device not in {"auto", "cuda", "cpu"} or profile not in {
+        "mini",
+        "code",
+        "multi",
+        "int8",
+    }:
+        raise ValueError(
+            "Use device auto, cpu or cuda and profile mini, code, multi or int8"
+        )
+    return device, profile
+
+
+def diagnostics():
+    device, profile = configuration()
+    models = {}
+    for k in {*DEFAULT, profile}:
+        models[k] = all(
+            verified(directory() / k / f, h) for f, h in SPEC[k]["files"].items()
+        )
+    import torch
+
+    return {
+        "device": device,
+        "profile": profile,
+        "torch": str(torch.__version__),
+        "cuda": torch.cuda.is_available(),
+        "models_verified": models,
+        "ready": all(models.values())
+        and (device != "cuda" or torch.cuda.is_available()),
+    }
+
+
 @lru_cache(maxsize=2)
+def _cached(folder, device, profile):
+    model = Models(device=device)
+    if profile != "mini":
+        from .portable import Encoder
+
+        model.profile = Encoder(profile)
+    return model
+
+
 def load():
+    device, profile = configuration()
     if not all((directory() / k / "model.safetensors").exists() for k in DEFAULT):
+        if profile != "mini":
+            raise ValueError("Install mini, tiny and the requested profile first")
         return None
-    return Models(device=os.getenv("SPLICAIRN_DEVICE", "auto"))
+    with LOCK:
+        return _cached(directory().resolve(), device, profile)
+
+
+load.cache_clear = _cached.cache_clear

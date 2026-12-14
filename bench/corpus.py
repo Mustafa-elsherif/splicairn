@@ -90,7 +90,7 @@ def records(root):
                     continue
                 q = re.split(r"\n\s*\n|\.\s|@param|:param|>>>", doc.strip())[0]
                 q = " ".join(q.split()).strip(" ./")[:250]
-                q = re.sub(re.escape(key), "this operation", q, flags=re.I)
+                q = re.sub(re.escape(key), "this operation", q, flags=re.IGNORECASE)
                 bag = set(re.findall("[a-z]{3,}", q.lower()))
                 h = sha("".join(body.split()).encode())
                 if len(bag) < 6 or h in bodies or q.casefold() in body.casefold():
@@ -100,7 +100,9 @@ def records(root):
                 names.add(key.casefold())
                 bodies.add(h)
                 previous.append(bag)
-                examples.append(dict(key=key, line=line, path=rel, query=q, body=body))
+                examples.append(
+                    {"key": key, "line": line, "path": rel, "query": q, "body": body}
+                )
         examples.sort(key=lambda e: sha(e["query"].encode()))
         yield project, info["split"], examples[:110]
 
@@ -109,13 +111,13 @@ def load(root):
     materialize(root)
     groups = list(records(root))
     labels = [
-        dict(
-            project=p,
-            split=s,
-            path=x["path"],
-            line=x["line"],
-            digest=sha(json.dumps(x, sort_keys=True).encode()),
-        )
+        {
+            "project": p,
+            "split": s,
+            "path": x["path"],
+            "line": x["line"],
+            "digest": sha(json.dumps(x, sort_keys=True).encode()),
+        }
         for p, s, rows in groups
         for x in rows
     ]
