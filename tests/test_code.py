@@ -34,7 +34,7 @@ def test_dependency(engine):
     )
     (engine.root / "two.py").write_text("def helper():\n return 10")
     engine.index()
-    assert any(e[2] == "imports" for e in engine.network()["edges"])
+    assert any(e[2] == "import candidate" for e in engine.network()["edges"])
     assert any(r["topic"] == "helper" for r in engine.search("foo"))
 
 

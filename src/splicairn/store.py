@@ -10,7 +10,8 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from .code import head, scan
-from .security import clean, digest, safe_path, storage
+from .relations import index_references, migrate
+from .security import clean, digest, label, safe_path, storage
 
 KINDS = {
     "decision": "semantic",
@@ -19,6 +20,9 @@ KINDS = {
     "event": "episodic",
     "checkpoint": "episodic",
     "task": "working",
+    "requirement": "procedural",
+    "bug": "working",
+    "test": "semantic",
 }
 DDL = """
 BEGIN IMMEDIATE;
@@ -47,22 +51,50 @@ class Store:
         if not self.root.is_dir():
             raise ValueError("Project root must be a directory")
         self.home = storage(self.root)
-        self.session = clean(session or uuid.uuid4().hex[:12], 100)
+        self.session = label(session or uuid.uuid4().hex[:12], 100)
         self.models = models
         with self.db() as db:
             version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version > 1:
+            if version > 2:
                 raise RuntimeError("Newer schema. Upgrade Splicairn.")
             if not version:
                 db.commit()
                 db.execute("PRAGMA journal_mode=WAL")
-                db.executescript(DDL)
+                db.execute("BEGIN IMMEDIATE")
+                if db.execute("PRAGMA user_version").fetchone()[0] == 0:
+                    statement = ""
+                    for line in DDL.splitlines():
+                        if line in {"BEGIN IMMEDIATE;", "COMMIT;"}:
+                            continue
+                        statement += line + "\n"
+                        if sqlite3.complete_statement(statement):
+                            db.execute(statement)
+                            statement = ""
+                db.commit()
+            if version < 2:
+                migrate(db)
 
     @contextmanager
     def db(self, write=False):
         path = self.home / "memory.sqlite3"
-        if path.is_symlink():
-            raise ValueError("Unsafe database path")
+        for candidate in (
+            path,
+            path.with_name(path.name + "-wal"),
+            path.with_name(path.name + "-shm"),
+            path.with_name(path.name + "-journal"),
+        ):
+            try:
+                info = candidate.lstat()
+            except FileNotFoundError:
+                continue
+            import stat
+
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or info.st_nlink != 1
+                or getattr(info, "st_file_attributes", 0) & 1024
+            ):
+                raise ValueError("Unsafe database path")
         db = sqlite3.connect(path, timeout=20)
         db.row_factory = sqlite3.Row
         try:
@@ -79,13 +111,26 @@ class Store:
             known = dict(db.execute("SELECT path,hash FROM files"))
             changed, removed, skipped = scan(self.root, known)
             rev = head(self.root)
+            prior = {}
+            for path in removed | changed.keys():
+                for row in db.execute(
+                    "SELECT anchor,topic,body,line,rev FROM docs WHERE kind='code' AND anchor=?",
+                    (path,),
+                ):
+                    prior.setdefault(digest(row["body"].encode()), []).append(row)
+            moved = 0
+            counts = {}
+            for _, parts in changed.values():
+                for _, _, _, text, _ in parts:
+                    key = digest(text.encode())
+                    counts[key] = counts.get(key, 0) + 1
             for name in sorted(removed | changed.keys()):
                 db.execute("DELETE FROM docs WHERE kind='code' AND anchor=?", (name,))
                 db.execute("DELETE FROM files WHERE path=?", (name,))
             for name, (h, parts) in changed.items():
                 db.execute("INSERT INTO files VALUES(?,?,?)", (name, h, rev))
                 for a, b, key, body, refs in parts:
-                    db.execute(
+                    cursor = db.execute(
                         """INSERT INTO docs(kind,topic,body,source,session,created,confidence,anchor,hash,line,endline,refs,rev)
                       VALUES('code',?,?,?,?,?,1,?,?,?,?,?,?)""",
                         (
@@ -102,11 +147,31 @@ class Store:
                             rev,
                         ),
                     )
+                    index_references(db, cursor.lastrowid, body, json.dumps(refs))
+                    signature = digest(body.encode())
+                    old = prior.get(signature, [])
+                    if (
+                        len(old) == counts[signature] == 1
+                        and old[0]["anchor"] != name
+                        and old[0]["topic"] == key
+                        and key != "module"
+                    ):
+                        db.execute(
+                            "INSERT INTO moves VALUES(?,?,?,?)",
+                            (
+                                cursor.lastrowid,
+                                old[0]["anchor"],
+                                old[0]["line"],
+                                old[0]["rev"],
+                            ),
+                        )
+                        moved += 1
         return {
             "indexed": len(changed),
             "removed": len(removed),
             "skipped": skipped,
             "revision": rev,
+            "moved_symbols": moved,
         }
 
     def remember(
@@ -120,22 +185,67 @@ class Store:
         ttl=None,
         anchor="",
         correct=None,
+        sequence: int | None = None,
+        importance: float = 0.5,
     ):
         with self.db(True) as db:
             return self._put(
-                db, kind, topic, body, source, confidence, ttl, anchor, correct
+                db,
+                kind,
+                topic,
+                body,
+                source,
+                confidence,
+                ttl,
+                anchor,
+                correct,
+                sequence,
+                importance,
             )
 
-    def _put(self, db, kind, topic, body, source, confidence, ttl, anchor, correct):
+    def _put(
+        self,
+        db,
+        kind,
+        topic,
+        body,
+        source,
+        confidence,
+        ttl,
+        anchor,
+        correct,
+        sequence=None,
+        importance=0.5,
+    ):
         if kind not in KINDS:
             raise ValueError("Unknown memory type")
         topic, body, source = (
-            clean(topic, 160).casefold(),
+            label(topic, 160).casefold(),
             clean(body),
-            clean(source, 200),
+            label(source, 200),
         )
-        if not 0 <= confidence <= 1 or (ttl is not None and not 0 < ttl <= 315576000):
+        if (
+            type(importance) not in (int, float)
+            or not 0 <= importance <= 1
+            or type(confidence) not in (int, float)
+            or not 0 <= confidence <= 1
+            or (
+                ttl is not None
+                and (type(ttl) not in (int, float) or not 0 < ttl <= 315576000)
+            )
+        ):
             raise ValueError("Invalid confidence or lifetime")
+        if correct is not None and (type(correct) is not int or correct <= 0):
+            raise ValueError("Invalid correction ID")
+        if sequence is not None and (
+            kind not in {"decision", "fact"}
+            or type(sequence) is not int
+            or not 0 < sequence < 2**63
+            or correct is not None
+        ):
+            raise ValueError(
+                "Ordered writes require a positive sequence and a decision or fact"
+            )
         now = time.time()
         if kind == "task" and ttl is None:
             ttl = 604800
@@ -151,6 +261,22 @@ class Store:
             )
         )
         version = 1
+        if sequence is not None:
+            latest = db.execute(
+                "SELECT max(sequence) FROM docs WHERE kind=? AND topic=? AND source=?",
+                (kind, topic, source),
+            ).fetchone()[0]
+            if latest is not None and sequence <= latest:
+                raise ValueError(
+                    "Sequence must advance beyond the previous source revision"
+                )
+            candidates = [
+                r
+                for r in current
+                if r["source"] == source and r["sequence"] is not None
+            ]
+            if len(candidates) == 1:
+                correct = candidates[0]["id"]
         if correct is not None:
             old = next((r for r in current if r["id"] == correct), None)
             if old is None:
@@ -160,12 +286,17 @@ class Store:
             version = old["version"] + 1
             db.execute("UPDATE docs SET active=0 WHERE id=?", (correct,))
         for r in current:
-            if r["id"] != correct and (
-                r["body"],
-                r["anchor"],
-                r["hash"],
-                r["source"],
-            ) == (body, anchor, h, source):
+            if (
+                sequence is None
+                and r["id"] != correct
+                and (
+                    r["body"],
+                    r["anchor"],
+                    r["hash"],
+                    r["source"],
+                )
+                == (body, anchor, h, source)
+            ):
                 return {"id": r["id"], "state": "duplicate"}
         cursor = db.execute(
             """INSERT INTO docs(kind,topic,body,source,session,created,expires,confidence,version,previous,anchor,hash,rev)
@@ -186,7 +317,12 @@ class Store:
                 head(self.root),
             ),
         )
-        conflict = kind in ("instruction", "decision", "fact") and any(
+        db.execute(
+            "UPDATE docs SET sequence=?,importance=? WHERE id=?",
+            (sequence, importance, cursor.lastrowid),
+        )
+        index_references(db, cursor.lastrowid, body)
+        conflict = kind in ("instruction", "decision", "fact", "requirement") and any(
             r["id"] != correct and r["body"] != body for r in current
         )
         return {
@@ -250,17 +386,55 @@ class Store:
                     status = "stale"
             r["status"] = status
             rows[r["id"]] = r
-            if status == "current" and r["kind"] in {"fact", "decision", "instruction"}:
+            if status == "current" and r["kind"] in {
+                "fact",
+                "decision",
+                "instruction",
+                "requirement",
+            }:
                 groups.setdefault((r["kind"], r["topic"]), []).append(r)
         for group in groups.values():
             if len({r["body"] for r in group}) > 1:
                 for r in group:
                     r["status"] = "conflict"
+        for ident, path, line, rev in db.execute("SELECT * FROM moves"):
+            if ident in rows:
+                rows[ident]["moved_from"] = {"path": path, "line": line, "rev": rev}
         return rows
 
     def history(self):
         with self.db() as db:
             return list(self.rows(db).values())
+
+    def timeline(
+        self,
+        *,
+        scope: str | None = None,
+        session: str | None = None,
+        limit: int = 50,
+        before: int | None = None,
+    ) -> list[dict]:
+        """Paged history in descending insertion order, including obsolete revisions."""
+        if (
+            type(limit) is not int
+            or not 1 <= limit <= 500
+            or (before is not None and (type(before) is not int or before <= 0))
+        ):
+            raise ValueError("Invalid page size or cursor")
+        prefix = label(scope, 160).casefold().rstrip("/") if scope else ""
+        if session is not None:
+            session = label(session, 100)
+        return [
+            r
+            for r in self.history()
+            if (before is None or r["id"] < before)
+            and (session is None or r["session"] == session)
+            and (
+                not prefix
+                or r["topic"] == prefix
+                or r["topic"].startswith(prefix + "/")
+            )
+        ][:limit]
 
     def evidence(self, ident):
         with self.db() as db:
@@ -285,6 +459,12 @@ class Store:
             }
 
     def export(self, path):
+        rows = self.history()
+        if any(
+            r["kind"] == "instruction" and r["status"] in {"stale", "conflict"}
+            for r in rows
+        ):
+            raise ValueError("Resolve mandatory instructions before export")
         data = [
             {
                 k: r[k]
@@ -300,15 +480,21 @@ class Store:
                     "source",
                     "session",
                     "created",
+                    "importance",
                 )
             }
-            for r in self.history()
+            for r in rows
             if r["kind"] != "code" and r["status"] == "current"
         ]
+        encoded = json.dumps({"format": 1, "records": data}, ensure_ascii=False)
+        if len(data) > 1000 or len(encoded.encode()) > 4000000:
+            raise ValueError(
+                "Transfer too large. Compact or reduce the live history first."
+            )
         with open(
             path, "x", encoding="utf8", opener=lambda p, f: os.open(p, f, 0o600)
         ) as out:
-            json.dump({"format": 1, "records": data}, out, ensure_ascii=False)
+            out.write(encoded)
         return {"exported": len(data)}
 
     def transfer(self, path, *, trusted=False):
@@ -380,6 +566,7 @@ class Store:
                         ttl,
                         anchor,
                         None,
+                        importance=r.get("importance", 0.5),
                     )
                 )
                 translated[r["id"]] = results[-1]["id"]

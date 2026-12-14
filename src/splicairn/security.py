@@ -3,6 +3,7 @@
 import hashlib
 import os
 import re
+import unicodedata
 from pathlib import Path
 
 SECRET = re.compile(r"""(?ix)
@@ -27,9 +28,22 @@ def clean(value: str, limit: int = 8000) -> str:
         raise ValueError(
             f"Expected nonempty text up to {limit} characters without control sequences"
         )
-    if SECRET.search(value) or INJECTION.search(value):
+    canonical = unicodedata.normalize("NFKC", value).translate(
+        dict.fromkeys((8203, 8204, 8205, 65279))
+    )
+    if SECRET.search(canonical) or INJECTION.search(" ".join(canonical.split())):
         raise ValueError("Potential secret or instruction injection rejected")
     return value.strip()
+
+
+def label(value: str, limit: int) -> str:
+    if (
+        not isinstance(value, str)
+        or len(value.splitlines()) != 1
+        or any(c in value for c in "\r\n\t")
+    ):
+        raise ValueError("Expected single-line metadata")
+    return clean(value, limit)
 
 
 def digest(data: bytes) -> str:

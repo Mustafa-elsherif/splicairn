@@ -19,6 +19,8 @@ LANG = {
     ".ts": "typescript",
     ".tsx": "tsx",
     ".go": "go",
+    ".rs": "rust",
+    ".java": "java",
 }
 SKIP = {
     "vendor",
@@ -43,6 +45,12 @@ DEFS = {
     "type_alias_declaration",
     "lexical_declaration",
     "arrow_function",
+    "function_item",
+    "struct_item",
+    "trait_item",
+    "enum_item",
+    "constructor_declaration",
+    "record_declaration",
 }
 
 
@@ -64,16 +72,28 @@ def chunks(name: str, data: bytes):
     lines = text.splitlines()
     marks = {0: "module"}
     imports = set()
+    calls = {}
     if lang:
         stack = [Parser(grammar(lang)).parse(data).root_node]
         while stack:
             n = stack.pop()
-            if "import" in n.type and n.type in (
+            if n.type in (
                 "import_statement",
                 "import_from_statement",
                 "import_declaration",
+                "use_declaration",
             ):
                 imports.update(re.findall(r"\b[a-zA-Z_]\w{2,}\b", n.text.decode())[:20])
+            if n.type in {"call", "call_expression", "method_invocation"}:
+                fn = n.child_by_field_name("function") or n.child_by_field_name("name")
+                if (
+                    fn
+                    and fn.type == "identifier"
+                    and not n.child_by_field_name("object")
+                ):
+                    calls.setdefault(n.start_point.row, set()).add(
+                        "call:" + fn.text.decode()[:120]
+                    )
             if n.type in DEFS:
                 key = n.child_by_field_name("name")
                 if (
@@ -127,7 +147,10 @@ def chunks(name: str, data: bytes):
                     end,
                     marks[a],
                     body,
-                    sorted(imports - {"import", "from", "require"})[:30],
+                    sorted(imports - {"import", "from", "require"})[:30]
+                    + sorted(
+                        {c for line in range(start, end) for c in calls.get(line, ())}
+                    )[:32],
                 )
             start = end
 
@@ -136,14 +159,39 @@ def head(root):
     git = root / ".git"
 
     def read(p):
-        if p.resolve() != p.absolute() or p.stat().st_size > 4096:
+        if (
+            p.resolve() != p.absolute()
+            or not p.is_file()
+            or p.stat().st_nlink != 1
+            or p.stat().st_size > 4096
+        ):
             return ""
         return p.read_text("ascii").strip()
 
     try:
         h = read(git / "HEAD")
         if re.fullmatch(r"ref: refs/heads/[\w./-]+", h) and ".." not in h:
-            h = read(git / h[5:])
+            ref = h[5:]
+            try:
+                h = read(git / ref)
+            except FileNotFoundError:
+                h = ""
+            if not h:
+                packed = git / "packed-refs"
+                if (
+                    packed.resolve() == packed
+                    and packed.is_file()
+                    and packed.stat().st_nlink == 1
+                    and packed.stat().st_size <= 2**20
+                ):
+                    h = next(
+                        (
+                            s.split(" ")[0]
+                            for s in packed.read_text("ascii").splitlines()
+                            if s.endswith(" " + ref)
+                        ),
+                        "",
+                    )
         if re.fullmatch("[a-f0-9]{40,64}", h):
             return h
     except (OSError, UnicodeError):
@@ -166,7 +214,12 @@ def scan(root: Path, known: dict):
         local = rules.get(here.parent, [])
         ignore = here / ".gitignore"
         if ignore.exists():
-            if ignore.resolve() != ignore or ignore.stat().st_size > 65536:
+            if (
+                ignore.resolve() != ignore
+                or not ignore.is_file()
+                or ignore.stat().st_nlink != 1
+                or ignore.stat().st_size > 65536
+            ):
                 raise ValueError("Unsafe ignore file")
             local = local + [
                 (here, GitIgnoreSpec.from_lines(ignore.read_text("utf8").splitlines()))
@@ -198,6 +251,8 @@ def scan(root: Path, known: dict):
             rel = (here / f).relative_to(root).as_posix()
             try:
                 clean(rel, 500)
+                if any(c in rel for c in "\n\r\t"):
+                    raise ValueError("Unsafe filename")
                 if re.search(
                     "secret|credential|private.key|password", f, re.IGNORECASE
                 ):
