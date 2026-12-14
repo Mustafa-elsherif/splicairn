@@ -1,0 +1,110 @@
+{
+  "code": {
+    "cache_rounding": {
+      "kept": 498,
+      "lost": 1,
+      "gained": 0,
+      "neither": 29
+    },
+    "integration": {
+      "kept": 489,
+      "lost": 10,
+      "gained": 2,
+      "neither": 27
+    },
+    "packing_vs_top5": {
+      "kept": 489,
+      "lost": 2,
+      "gained": 0,
+      "neither": 37
+    }
+  },
+  "query_overlap": {
+    "dev": {
+      "queries": 1280,
+      "prior": 5149,
+      "max": 0.7671343088150024,
+      "at_least_090": 0,
+      "at_least_095": 0
+    },
+    "cal": {
+      "queries": 431,
+      "prior": 6429,
+      "max": 0.6839836239814758,
+      "at_least_090": 0,
+      "at_least_095": 0
+    },
+    "test": {
+      "queries": 1351,
+      "prior": 6860,
+      "max": 0.7400949597358704,
+      "at_least_090": 0,
+      "at_least_095": 0
+    }
+  },
+  "legacy": {
+    "no_graph": {
+      "task": {
+        "kept": 34,
+        "lost": 1,
+        "gained": 0,
+        "neither": 7
+      },
+      "recall": {
+        "kept": 33,
+        "lost": 2,
+        "gained": 0,
+        "neither": 7
+      }
+    },
+    "no_rerank": {
+      "task": {
+        "kept": 35,
+        "lost": 0,
+        "gained": 0,
+        "neither": 7
+      },
+      "recall": {
+        "kept": 35,
+        "lost": 0,
+        "gained": 0,
+        "neither": 7
+      }
+    },
+    "adaptive": {
+      "task": {
+        "kept": 34,
+        "lost": 1,
+        "gained": 0,
+        "neither": 7
+      },
+      "recall": {
+        "kept": 33,
+        "lost": 2,
+        "gained": 0,
+        "neither": 7
+      }
+    },
+    "compact": {
+      "task": {
+        "kept": 33,
+        "lost": 2,
+        "gained": 0,
+        "neither": 7
+      },
+      "recall": {
+        "kept": 35,
+        "lost": 0,
+        "gained": 0,
+        "neither": 7
+      }
+    }
+  },
+  "list_vs_mini": {
+    "delta": 0.0010615711252653928,
+    "interval": [
+      -0.011058451816745656,
+      0.01589825119236884
+    ]
+  }
+}
