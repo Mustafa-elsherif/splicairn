@@ -1,0 +1,890 @@
+[
+  {
+    "profile": "lexical",
+    "group": "unrelated",
+    "query": "What is the wavelength of this telescope?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "unrelated",
+    "query": "Which orchard has ripe pears?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "unrelated",
+    "query": "When does the train to Madrid arrive?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "unrelated",
+    "query": "What are the ocean salinity units?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "unrelated",
+    "query": "What is the capital of Canada?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "unrelated",
+    "query": "How many calories are in a banana?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "missing",
+    "query": "Who is the billing gateway account manager?",
+    "ids": [
+      4,
+      6,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "missing",
+    "query": "What is the monthly retry budget in dollars?",
+    "ids": [
+      4,
+      9,
+      7
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "missing",
+    "query": "What timezone does the delivery team work in?",
+    "ids": [
+      4,
+      8,
+      2,
+      1
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "missing",
+    "query": "Which PostgreSQL version stores webhook jobs?",
+    "ids": [
+      4,
+      3,
+      8,
+      1
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "missing",
+    "query": "When is the next scheduled release?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "missing",
+    "query": "How long do we keep diagnostic files?",
+    "ids": [
+      4,
+      7,
+      9
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "paraphrase",
+    "query": "What is the maximum wait before another retry?",
+    "ids": [
+      4,
+      9,
+      7
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "paraphrase",
+    "query": "\u0645\u0627 \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0642\u0628\u0644 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629\u061f",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "paraphrase",
+    "query": "\u00bfCu\u00e1nto tiempo como m\u00e1ximo se espera antes de reintentar?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "paraphrase",
+    "query": "Quel est le d\u00e9lai maximum avant une nouvelle tentative ?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "paraphrase",
+    "query": "Wie lange d\u00fcrfen wir vor dem n\u00e4chsten Versuch warten?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "paraphrase",
+    "query": "\u518d\u8a66\u884c\u306e\u6700\u5927\u5f85\u3061\u6642\u9593\u306f\uff1f",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "ambiguous",
+    "query": "What changed?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "ambiguous",
+    "query": "Which policy?",
+    "ids": [
+      4,
+      7,
+      9
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "lexical",
+    "group": "ambiguous",
+    "query": "What is the limit?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "unrelated",
+    "query": "What is the wavelength of this telescope?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "unrelated",
+    "query": "Which orchard has ripe pears?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "unrelated",
+    "query": "When does the train to Madrid arrive?",
+    "ids": [
+      4,
+      2,
+      1,
+      8,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "unrelated",
+    "query": "What are the ocean salinity units?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "unrelated",
+    "query": "What is the capital of Canada?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "unrelated",
+    "query": "How many calories are in a banana?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "missing",
+    "query": "Who is the billing gateway account manager?",
+    "ids": [
+      4,
+      6,
+      3,
+      8,
+      1,
+      2
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "missing",
+    "query": "What is the monthly retry budget in dollars?",
+    "ids": [
+      4,
+      6,
+      7,
+      10,
+      9,
+      3,
+      1
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "missing",
+    "query": "What timezone does the delivery team work in?",
+    "ids": [
+      4,
+      8,
+      10,
+      3,
+      2,
+      1
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "missing",
+    "query": "Which PostgreSQL version stores webhook jobs?",
+    "ids": [
+      4,
+      3,
+      8,
+      1,
+      2
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "missing",
+    "query": "When is the next scheduled release?",
+    "ids": [
+      4,
+      10
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "missing",
+    "query": "How long do we keep diagnostic files?",
+    "ids": [
+      4,
+      9,
+      7,
+      1
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "paraphrase",
+    "query": "What is the maximum wait before another retry?",
+    "ids": [
+      4,
+      7,
+      9,
+      1,
+      6,
+      10,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "paraphrase",
+    "query": "\u0645\u0627 \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0642\u0628\u0644 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629\u061f",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "paraphrase",
+    "query": "\u00bfCu\u00e1nto tiempo como m\u00e1ximo se espera antes de reintentar?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "paraphrase",
+    "query": "Quel est le d\u00e9lai maximum avant une nouvelle tentative ?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "paraphrase",
+    "query": "Wie lange d\u00fcrfen wir vor dem n\u00e4chsten Versuch warten?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "paraphrase",
+    "query": "\u518d\u8a66\u884c\u306e\u6700\u5927\u5f85\u3061\u6642\u9593\u306f\uff1f",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "ambiguous",
+    "query": "What changed?",
+    "ids": [
+      4,
+      10
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "ambiguous",
+    "query": "Which policy?",
+    "ids": [
+      4,
+      7,
+      1,
+      9
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "mini",
+    "group": "ambiguous",
+    "query": "What is the limit?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "unrelated",
+    "query": "What is the wavelength of this telescope?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "unrelated",
+    "query": "Which orchard has ripe pears?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "unrelated",
+    "query": "When does the train to Madrid arrive?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "unrelated",
+    "query": "What are the ocean salinity units?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "unrelated",
+    "query": "What is the capital of Canada?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "unrelated",
+    "query": "How many calories are in a banana?",
+    "ids": [
+      4
+    ],
+    "empty_except_rules": true,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "missing",
+    "query": "Who is the billing gateway account manager?",
+    "ids": [
+      4,
+      6,
+      3,
+      8,
+      1,
+      2
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "missing",
+    "query": "What is the monthly retry budget in dollars?",
+    "ids": [
+      4,
+      7,
+      10,
+      6,
+      9,
+      3,
+      1
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "missing",
+    "query": "What timezone does the delivery team work in?",
+    "ids": [
+      4,
+      2,
+      8,
+      10,
+      3,
+      1,
+      9
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "missing",
+    "query": "Which PostgreSQL version stores webhook jobs?",
+    "ids": [
+      4,
+      3,
+      8,
+      1,
+      2
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "missing",
+    "query": "When is the next scheduled release?",
+    "ids": [
+      4,
+      10,
+      2,
+      1,
+      8,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "missing",
+    "query": "How long do we keep diagnostic files?",
+    "ids": [
+      4,
+      9,
+      10,
+      1,
+      7,
+      2,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "paraphrase",
+    "query": "What is the maximum wait before another retry?",
+    "ids": [
+      4,
+      9,
+      1,
+      7,
+      10,
+      2,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "paraphrase",
+    "query": "\u0645\u0627 \u0627\u0644\u062d\u062f \u0627\u0644\u0623\u0642\u0635\u0649 \u0644\u0644\u0627\u0646\u062a\u0638\u0627\u0631 \u0642\u0628\u0644 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629\u061f",
+    "ids": [
+      4,
+      9,
+      1,
+      10,
+      7,
+      2,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "paraphrase",
+    "query": "\u00bfCu\u00e1nto tiempo como m\u00e1ximo se espera antes de reintentar?",
+    "ids": [
+      4,
+      10,
+      9,
+      1,
+      7,
+      2,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "paraphrase",
+    "query": "Quel est le d\u00e9lai maximum avant une nouvelle tentative ?",
+    "ids": [
+      4,
+      9,
+      1,
+      10,
+      7,
+      2,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "paraphrase",
+    "query": "Wie lange d\u00fcrfen wir vor dem n\u00e4chsten Versuch warten?",
+    "ids": [
+      4,
+      9,
+      1,
+      10,
+      7,
+      2,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "paraphrase",
+    "query": "\u518d\u8a66\u884c\u306e\u6700\u5927\u5f85\u3061\u6642\u9593\u306f\uff1f",
+    "ids": [
+      4,
+      9,
+      10,
+      1,
+      7,
+      2,
+      3
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "ambiguous",
+    "query": "What changed?",
+    "ids": [
+      4,
+      6,
+      10
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": false,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "ambiguous",
+    "query": "Which policy?",
+    "ids": [
+      4,
+      7,
+      1,
+      9
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  },
+  {
+    "profile": "multi",
+    "group": "ambiguous",
+    "query": "What is the limit?",
+    "ids": [
+      4,
+      7,
+      9,
+      1,
+      3,
+      2
+    ],
+    "empty_except_rules": false,
+    "current_ceiling": true,
+    "obsolete": false,
+    "pinned": true
+  }
+]

@@ -1,5 +1,7 @@
 # What reached the next session?
 
+Historical v0.1.0 report. Use the [v0.1.0 tag](https://github.com/Mustafa-elsherif/splicairn/tree/v0.1.0) for its engine and the [current study](research.md) for the subsequent replay.
+
 [Preregistration](../bench/PREREGISTRATION.md) · [Model comparison](../bench/evidence/selection.jsonl) · [Development](../bench/evidence/development.json) · [CPU observations](../bench/evidence/test.jsonl) · [CUDA observations](../bench/evidence/gpu.jsonl) · [Reader outputs](../bench/evidence/reader.json)
 
 ## Primary study

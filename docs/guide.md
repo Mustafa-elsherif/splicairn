@@ -38,11 +38,13 @@ The viewer opens a private loopback link. Keep its terminal open. Press slash to
 
 | Command | Effect |
 |---|---|
+| `start`, `doctor` | Interactive onboarding or offline model, CUDA and workspace diagnostics. |
+| `timeline --scope api --limit 20` | Browse history newest first. Page with --before ID or restrict with --from-session LABEL. |
 | `--root PATH --session LABEL init` | Initialize an isolated store. Sessions are random by default. |
 | `index` | Atomically reconcile added, changed, removed and renamed source paths. |
-| `remember KIND TOPIC TEXT` | Append a decision, fact, instruction, task, event or checkpoint. Optional flags include --source, --confidence, --ttl in seconds, --anchor and --correct ID. |
+| `remember KIND TOPIC TEXT` | Append a decision, fact, requirement, test, bug, instruction, task, event or checkpoint. Optional flags include --source, --confidence, --ttl in seconds, --anchor and --correct ID. |
 | `history`, `evidence ID` | Inspect all versions or one record, even when no longer current. |
-| `search QUERY -k 8 --mode full` | Ranked records with individual retrieval signals. Filter using --kind. Modes include lexical, dense, hybrid and full. |
+| `search QUERY -k 8 --mode full` | Ranked records with individual retrieval signals. Filter using --kind or --scope. Use global --pretty for compact search or context output. Modes include lexical, dense, hybrid and full. |
 | `context QUERY --budget 512` | Generate a packet without reindexing. Text contains source labels and local IDs. The surrounding JSON and metadata are outside the budget. Pass only the text as context. |
 | `resume QUERY` | Reindex, purge expired records, retrieve, verify live citations and retry once on interruption. State and timings are written to last-run.json in private storage. |
 | `checkpoint DONE PENDING` | Append a structured session handoff. |
@@ -53,6 +55,18 @@ The viewer opens a private loopback link. Keep its terminal open. Press slash to
 | `mcp`, `ui --port 7864` | Serve a local client or loopback inspector. |
 
 An anchor is a workspace-relative file path with forward slashes. Anchor hashes invalidate memory automatically on change. Correct using the original topic and kind, for example `splicairn remember decision storage "Use Postgres." --correct 12` if 12 is the current ID. Independent incompatible bodies for a fact, instruction or decision sharing the same normalized topic cause a conflict. Both are suppressed until resolved. Delete the erroneous version or correct it to the agreed value. An unresolved or stale instruction blocks context. Tasks expire after seven days unless given a TTL. Events are explicitly curated. Nothing listens to terminal activity.
+
+### Upgrade and ordered revisions
+
+Before opening a 0.1 store, stop all writers and back up its entire state directory. The first open migrates the schema to version 2 in a write transaction. IDs are retained. Run status and index afterwards. Restore the backup to roll back. Keep the original project path.
+
+```sh
+splicairn remember decision api/retry "Allow two attempts" --source release --sequence 1
+splicairn remember decision api/retry "Allow three attempts" --source release --sequence 2 --importance 0.8
+splicairn timeline --scope api
+```
+
+Sequences must increase within a kind, topic and source. They supersede the previous ordered fact or decision for that source. Use --correct for manual revision instead. Importance ranges from 0 to 1. Competing active claims can enter conflict. The Timeline tab filters by session. Workspace shows diagnostics and refreshes the snapshot. The viewer loads up to 1,200 recent records.
 
 ### Python SDK
 
@@ -70,7 +84,9 @@ print(next_agent.search("retries", k=3, kind="decision"))
 print(resume(next_agent, "queue", 256)["context"]["text"])
 ```
 
-Engine(root, session=None, models="auto") accepts models=None for lexical only. search also supports session, since (Unix seconds), kind, mode, graph_on, temporal, rerank and consolidate. The last four are evaluation controls. Leave them enabled in normal operation. context(query, budget, compress=True) returns text, excerpts, ids, tokens, budget, unit, review, abstained and trust. Pass the query positionally or as q. Network data is available via network(). Read status(), history() and evidence(id). Mutations include remember(), checkpoint(), forget(), compact(), export() and transfer(path, trusted=True). Exceptions include ValueError for invalid content, OSError for file problems and sqlite3.Error for storage errors.
+Engine(root, session=None, models="auto") accepts models=None for lexical only. search also supports session, since (Unix seconds), kind, mode, graph_on, temporal, rerank and consolidate. The last four are evaluation controls. Leave them enabled in normal operation. context(query, budget, compress=True) returns text, excerpts, ids, tokens, budget, unit, review, abstained and trust. Pass the query positionally or as q. Use timeline(scope=None, session=None, limit=50, before=None) for up to 500 rows, network(limit=None) for graph data and search(q, scope='api') for a subtree. The packet includes reserved token cost and omissions with reasons. Read status(), history() and evidence(id). Mutations include remember(), checkpoint(), forget(), compact(), export() and transfer(path, trusted=True). Exceptions include ValueError for invalid content, OSError for file problems and sqlite3.Error for storage errors.
+
+Treat `abstained` as a check for an empty selection beyond mandatory instructions. A packet may contain related material without an answer. Check that the cited record directly supports each claim. See the [negative controls](research.md#questions-the-project-cannot-answer).
 
 ### MCP via stdio
 
@@ -87,27 +103,27 @@ Set the command to the absolute installed executable. A sample host configuratio
 }
 ```
 
-Use `memory_search(query, limit=6)`, `project_context(query, budget=512)`, and `evidence(id)`. Queries are 1–1000 characters. Limits are 1–20 and budgets 32–8192. Only append `--allow-checkpoint` for a client trusted to call `checkpoint(completed, pending)`. Resources include `splicairn://workspace/status` and `splicairn://workspace/evidence/{id}`. Server access includes history. Do not share a server across untrusted users. The automated test connects an MCP Python SDK client in a separate process, writes a checkpoint and recovers it via the Python API. No vendor-specific integration is implied.
+Use `memory_timeline(scope, limit=10)` for a topic subtree, including obsolete revisions (1 to 25 rows). Use `memory_search(query, limit=6)`, `project_context(query, budget=512)`, and `evidence(id)`. Queries are 1–1000 characters. Limits are 1–20 and budgets 32–8192. Only append `--allow-checkpoint` for a client trusted to call `checkpoint(completed, pending)`. Resources include `splicairn://workspace/status` and `splicairn://workspace/evidence/{id}`. Server access includes history. Do not share a server across untrusted users. The automated test connects an MCP Python SDK client in a separate process, writes a checkpoint and recovers it via the Python API. See the [tested client matrix](clients.md) for host-specific evidence.
 
 ### Desktop bundle
 
-The release includes `splicairn.mcpb` for MCPB 0.3 clients. It runs Python through `uv` on PATH. Install the CLI and index a reviewed project first. Select that absolute project directory when configuring the bundle. The client needs permission to run uv and download Python dependencies on first startup. It shares the default per-user state directory and exposes the three read tools only. The bundle includes the Python implementation. Model weights stay separate. The automated smoke test uses an unpacked bundle and an MCP SDK client. Desktop host installation flows vary.
+The release includes `splicairn.mcpb` for MCPB 0.3 clients. It runs Python through `uv` on PATH. Install the CLI and index a reviewed project first. Select that absolute project directory when configuring the bundle. The client needs permission to run uv and download Python dependencies on first startup. It shares the default per-user state directory and exposes the four read tools only. The bundle includes the Python implementation. Model weights stay separate. The automated smoke test uses an unpacked bundle and an MCP SDK client. Desktop host installation flows vary.
 
 ### Container
 
-The [public CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) targets Linux AMD64. Fetch by digest and give it the local name used in the examples.
+The [public CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) targets Linux AMD64. Fetch by version and give it the local name used in the examples.
 
 ```sh
-docker pull ghcr.io/mustafa-elsherif/splicairn@sha256:0c9e65d2c71e1b8d52e674e07bc5653312ebc048200217d5c0b848450553d1c1
-docker tag ghcr.io/mustafa-elsherif/splicairn@sha256:0c9e65d2c71e1b8d52e674e07bc5653312ebc048200217d5c0b848450553d1c1 splicairn:0.1.0
+docker pull ghcr.io/mustafa-elsherif/splicairn:0.2.0
+docker tag ghcr.io/mustafa-elsherif/splicairn:0.2.0 splicairn:0.2.0
 ```
 
-For a Linux CPU build, copy the verified release wheel into the repository root and run `docker build -t splicairn:0.1.0 .`. The process runs as UID 10001. Use a **different named volume per project**, because the container sees every checkout at /project. Give the container read access only to the intended worktree. These examples use a POSIX shell.
+For a Linux CPU build, copy the verified release wheel into the repository root and run `docker build -t splicairn:0.2.0 .`. The process runs as UID 10001. Use a **different named volume per project**, because the container sees every checkout at /project. Give the container read access only to the intended worktree. These examples use a POSIX shell.
 
 ```sh
-docker run --rm -v dispatch-memory:/state splicairn:0.1.0 models
-docker run --rm --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.1.0 index
-docker run --rm -i --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.1.0 mcp
+docker run --rm -v dispatch-memory:/state splicairn:0.2.0 models
+docker run --rm --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.2.0 index
+docker run --rm -i --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.2.0 mcp
 ```
 
 ### Transfer and disaster recovery
@@ -141,6 +157,6 @@ flowchart LR
   K --> L[CLI / SDK / MCP / inspector]
 ```
 
-The index handles Python, JavaScript, JSX, TypeScript, TSX, Go and heading-aware Markdown. Import and symbol edges are syntax heuristics. Short names can collide. Direct Git HEAD and loose branch refs provide commit provenance where available. Packed refs, worktree indirection and semantic type resolution are outside this release. Reindexing compares file digests and reparses only changed files. Renames discard old chunks. A location change requires reviewing dependent memories.
+The index handles Python, JavaScript, JSX, TypeScript, TSX, Go, Java, Rust and heading-aware Markdown. Import and symbol edges are syntax heuristics. Short names can collide. Direct Git HEAD, loose branch refs and packed refs provide commit provenance where available. Worktree indirection and semantic type resolution are outside this release. Reindexing compares file digests and reparses only changed files. Unambiguous identical symbol moves can attach moved_from provenance to a newly indexed chunk. A location change requires reviewing dependent memories.
 
 Full ranking combines weighted reciprocal ranks (offset 8), cosine similarity, one-hop graph evidence, confidence and age with a bounded cross-encoder logit contribution. One vector per chunk is cached at int8 precision. Exact cosine scoring scans all eligible vectors, targeting modest workspaces. Batch size and sequence lengths are bounded. Graph edges and file validity are recomputed at read time. The inspector lists the newest 1,200 records, with a focused 20-node graph. Compression reserves active rules, filters near duplicates by term overlap, selects matching lines and sentences in source order, and checks the final serialized text against a WordPiece budget. Token counts can differ from a target agent's tokenizer.

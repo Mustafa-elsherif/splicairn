@@ -1,7 +1,8 @@
-fetch('demo/results.json').then(r=>r.json()).then(({metrics})=>{
- for(const name of ['lexical','dense','hybrid','full']){
-  const row=document.createElement('div'),bar=document.createElement('progress'),m=metrics[name];
-  bar.max=1;bar.value=m.recall;bar.setAttribute('aria-label',name+' recall at five');
-  row.append(name,bar,(100*m.recall).toFixed(1)+'% Recall@5');document.getElementById('plot').append(row);
- }
-}).catch(()=>document.getElementById('plot').textContent='See the raw results in the repository.');
+const plot = document.getElementById('plot');
+for (const [name,hits] of [['v0.1',403],['Default',437],['Code',489]]) {
+  const row=document.createElement('div'),bar=document.createElement('progress');
+  bar.max=528;bar.value=hits;
+  bar.setAttribute('aria-label',name+' packets containing target identifier');
+  row.append(name,bar,hits+' / 528 packets');
+  plot.append(row);
+}
