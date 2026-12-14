@@ -1,0 +1,139 @@
+# Operator and API guide
+
+## Installation
+
+Use 64-bit Python 3.12 in a dedicated virtual environment. The package declares Python 3.11 or later. Platform support also depends on binary wheels for PyTorch, tokenizers and the syntax grammars. For a checkout, run these commands from its root.
+
+```sh
+python -m venv .venv
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+# Bash or zsh instead
+# source .venv/bin/activate
+python -m pip install .
+splicairn models
+```
+
+Linux users who want a smaller CPU installation can install a compatible CPU PyTorch wheel first from the official CPU wheel index. For GPU support use the [official PyTorch selector](https://pytorch.org/get-started/locally/) for a build satisfying the package constraints. Test with `python -c "import torch; print(torch.cuda.is_available())"`. Use `SPLICAIRN_DEVICE=cpu` to force CPU inference. Device selection otherwise checks CUDA and available memory. The experiment environment is documented separately.
+
+`splicairn models` fetches about 110 MB of encoder and cross-encoder weights, plus tokenizers and metadata. Resume by repeating the command. Completed, verified files are reused. The installer uses direct HTTPS to Hugging Face without saved account credentials. Transfer the complete verified model folders to an offline machine when necessary. Do not copy files from an untrusted source.
+
+## First session
+
+Run commands in a stable, reviewed project. Global options precede the command.
+
+```sh
+splicairn init
+splicairn index
+splicairn remember instruction privacy "Never store raw webhook bodies."
+splicairn remember decision storage "Use SQLite on the worker." --source ADR-14
+splicairn checkpoint "Migrated worker state" "Verify parallel retries"
+splicairn resume "worker retries" --budget 384
+splicairn ui
+```
+
+The viewer opens a private loopback link. Keep its terminal open. Press slash to focus search. Use the kind filter, follow a numbered citation, or use the graph to inspect related records. Evaluation shows the bundled experiment. Handoffs group entries by session. Use Tab and Enter throughout. Reload by reopening the full private link. Close with Ctrl+C.
+
+### Command reference
+
+| Command | Effect |
+|---|---|
+| `--root PATH --session LABEL init` | Initialize an isolated store. Sessions are random by default. |
+| `index` | Atomically reconcile added, changed, removed and renamed source paths. |
+| `remember KIND TOPIC TEXT` | Append a decision, fact, instruction, task, event or checkpoint. Optional flags include --source, --confidence, --ttl in seconds, --anchor and --correct ID. |
+| `history`, `evidence ID` | Inspect all versions or one record, even when no longer current. |
+| `search QUERY -k 8 --mode full` | Ranked records with individual retrieval signals. Filter using --kind. Modes include lexical, dense, hybrid and full. |
+| `context QUERY --budget 512` | Generate a packet without reindexing. Text contains source labels and local IDs. The surrounding JSON and metadata are outside the budget. Pass only the text as context. |
+| `resume QUERY` | Reindex, purge expired records, retrieve, verify live citations and retry once on interruption. State and timings are written to last-run.json in private storage. |
+| `checkpoint DONE PENDING` | Append a structured session handoff. |
+| `forget ID`, `compact` | Delete a selected memory or purge expired entries. Code is managed through source changes followed by index. |
+| `status` | SQLite quick check, indexed files and counts by validity. |
+| `export PATH`, `import PATH --trust` | Transfer current memory with anchor hashes. No file contents, vectors or old versions. Review before import. |
+| `--lexical search QUERY` | Explicit FTS-only operation. Missing models also cause automatic FTS fallback in full mode. Dense and hybrid requests fail if missing. |
+| `mcp`, `ui --port 7864` | Serve a local client or loopback inspector. |
+
+An anchor is a workspace-relative file path with forward slashes. Anchor hashes invalidate memory automatically on change. Correct using the original topic and kind, for example `splicairn remember decision storage "Use Postgres." --correct 12` if 12 is the current ID. Independent incompatible bodies for a fact, instruction or decision sharing the same normalized topic cause a conflict. Both are suppressed until resolved. Delete the erroneous version or correct it to the agreed value. An unresolved or stale instruction blocks context. Tasks expire after seven days unless given a TTL. Events are explicitly curated. Nothing listens to terminal activity.
+
+### Python SDK
+
+```python
+from splicairn import Engine
+from splicairn.workflow import resume
+
+engine = Engine(".", session="worker-review")
+engine.index()
+record = engine.remember("decision", "retries", "Retry twice.", source="ADR-2")
+engine.remember("decision", "retries", "Retry once.", correct=record["id"])
+engine.checkpoint("Reviewed the queue", "Confirm retry counts")
+next_agent = Engine(".", session="verification")
+print(next_agent.search("retries", k=3, kind="decision"))
+print(resume(next_agent, "queue", 256)["context"]["text"])
+```
+
+Engine(root, session=None, models="auto") accepts models=None for lexical only. search also supports session, since (Unix seconds), kind, mode, graph_on, temporal, rerank and consolidate. The last four are evaluation controls. Leave them enabled in normal operation. context(query, budget, compress=True) returns text, excerpts, ids, tokens, budget, unit, review, abstained and trust. Pass the query positionally or as q. Network data is available via network(). Read status(), history() and evidence(id). Mutations include remember(), checkpoint(), forget(), compact(), export() and transfer(path, trusted=True). Exceptions include ValueError for invalid content, OSError for file problems and sqlite3.Error for storage errors.
+
+### MCP via stdio
+
+Set the command to the absolute installed executable. A sample host configuration follows. Change the two paths for your system.
+
+```json
+{
+  "mcpServers": {
+    "splicairn": {
+      "command": "/opt/venv/bin/splicairn",
+      "args": ["--root", "/work/dispatch", "mcp"]
+    }
+  }
+}
+```
+
+Use `memory_search(query, limit=6)`, `project_context(query, budget=512)`, and `evidence(id)`. Queries are 1–1000 characters. Limits are 1–20 and budgets 32–8192. Only append `--allow-checkpoint` for a client trusted to call `checkpoint(completed, pending)`. Resources include `splicairn://workspace/status` and `splicairn://workspace/evidence/{id}`. Server access includes history. Do not share a server across untrusted users. The automated test connects an MCP Python SDK client in a separate process, writes a checkpoint and recovers it via the Python API. No vendor-specific integration is implied.
+
+### Desktop bundle
+
+The release includes `splicairn.mcpb` for MCPB 0.3 clients. It runs Python through `uv` on PATH. Install the CLI and index a reviewed project first. Select that absolute project directory when configuring the bundle. The client needs permission to run uv and download Python dependencies on first startup. It shares the default per-user state directory and exposes the three read tools only. The bundle includes the Python implementation. Model weights stay separate. The automated smoke test uses an unpacked bundle and an MCP SDK client. Desktop host installation flows vary.
+
+### Container
+
+For a Linux CPU build, copy the verified release wheel into the repository root and run `docker build -t splicairn:0.1.0 .`. The process runs as UID 10001. Use a **different named volume per project**, because the container sees every checkout at /project. Give the container read access only to the intended worktree. These examples use a POSIX shell.
+
+```sh
+docker run --rm -v dispatch-memory:/state splicairn:0.1.0 models
+docker run --rm --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.1.0 index
+docker run --rm -i --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.1.0 mcp
+```
+
+### Transfer and disaster recovery
+
+Same-root agents under the same OS user need no export. For a separate checkout export to a new file in a trusted directory outside the project, inspect its JSON, and run import there. The destination reissues IDs, rewrites references to earlier imported records, prefixes source names and assigns a fresh session. Anchored files must match byte for byte. Exports are plaintext. A trusted import can add mandatory instructions.
+
+SPLICAIRN_HOME defaults to ~/.splicairn, outside the project. Each canonical path has a SHA-256 subdirectory. SPLICAIRN_MODELS overrides the models subdirectory. To back up, stop all clients, then copy the entire state directory including SQLite sidecars to protected storage. To restore, stop clients and point SPLICAIRN_HOME to a separate verified backup tree, keeping the project at its original path. Run status before continuing. For a corrupt database, preserve the original and use a clean directory to reindex and import the last reviewed transfer. Code can be rebuilt from source. Lost notes cannot be reconstructed without a backup.
+
+### Troubleshooting
+
+* Empty results may indicate no index, stale files, filters, or a conflict. Inspect status and history. Re-run index or resume.
+* A hash error calls for a fresh models run. The model loader fails closed on corrupted files. A missing model may use lexical fallback, measured conservatively in UTF-8 bytes.
+* The first neural search builds and persists the embedding cache. Decrease workspace size if the 10,000-file or 100 MB corpus bound trips. A single input over 512,000 bytes is excluded.
+* After an upgrade rerun status and index. Never open newer schema versions with an older executable. Uninstall using `python -m pip uninstall splicairn`. Data and model caches remain under your control.
+
+## Data flow
+
+```mermaid
+flowchart LR
+  A[Reviewed workspace] --> B[Tree-sitter + hashes]
+  C[Curated session writes] --> D[(SQLite WAL)]
+  B --> D
+  D --> E{Validity and filters}
+  E --> F[FTS5 BM25]
+  E --> G[MiniLM + int8 cache]
+  F --> H[Weighted reciprocal ranks]
+  G --> H
+  H --> I[Graph neighbors + age]
+  I --> J[TinyBERT cross-encoder]
+  J --> K[Rule reservation + span selection]
+  K --> L[CLI / SDK / MCP / inspector]
+```
+
+The index handles Python, JavaScript, JSX, TypeScript, TSX, Go and heading-aware Markdown. Import and symbol edges are syntax heuristics. Short names can collide. Direct Git HEAD and loose branch refs provide commit provenance where available. Packed refs, worktree indirection and semantic type resolution are outside this release. Reindexing compares file digests and reparses only changed files. Renames discard old chunks. A location change requires reviewing dependent memories.
+
+Full ranking combines weighted reciprocal ranks (offset 8), cosine similarity, one-hop graph evidence, confidence and age with a bounded cross-encoder logit contribution. One vector per chunk is cached at int8 precision. Exact cosine scoring scans all eligible vectors, targeting modest workspaces. Batch size and sequence lengths are bounded. Graph edges and file validity are recomputed at read time. The inspector lists the newest 1,200 records, with a focused 20-node graph. Compression reserves active rules, filters near duplicates by term overlap, selects matching lines and sentences in source order, and checks the final serialized text against a WordPiece budget. Token counts can differ from a target agent's tokenizer.

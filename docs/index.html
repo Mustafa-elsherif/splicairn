@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Splicairn — Local memory for coding agents</title><meta name="description" content="Recover the decision behind the code. Search project memory, link sources and carry a budgeted context into another session.">
+<meta property="og:image" content="https://mustafa-elsherif.github.io/splicairn/social.png">
+<link rel="icon" href="demo/mark.svg"><link rel="stylesheet" href="home.css"></head><body>
+<header><a class="brand" href="./"><img src="demo/mark.svg" width="42" height="42" alt="">Splicairn</a><nav><a href="#install">Install</a><a href="#study">Evidence</a><a href="https://github.com/Mustafa-elsherif/splicairn">GitHub ↗</a></nav></header>
+<main><section class="hero"><div class="lead"><small>01 &nbsp; / &nbsp; LOCAL MEMORY FOR CODING AGENTS</small>
+<h1>Keep the <em>why</em><br>with the code.</h1>
+<p>Recover the decision behind a function, see what changed, and give the next agent a context that fits.</p>
+<div class="links"><a class="cta" href="demo/">Explore Dispatch ↗</a><a href="#install">Run locally ↓</a></div>
+<p class="caption">The browser demo uses keyword search on a static sample. Neural retrieval runs locally after installation.</p></div>
+<figure aria-label="A corrected decision connects a source file to a new session">
+<svg viewBox="0 0 520 540" role="img" aria-label="Linked decision trail">
+<defs><pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#aebeb5"/></pattern></defs>
+<rect width="520" height="540" fill="url(#grid)"/>
+<g fill="none" stroke="#bb451e" stroke-width="3"><path d="M112 82v120q0 45 45 45h207q45 0 45 45v145"/><path stroke-dasharray="5 8" d="M112 160h211q44 0 44-44V83M409 338H165q-45 0-45 45v54"/></g>
+<g fill="#153639"><rect x="42" y="52" width="144" height="56" rx="3"/><rect x="307" y="415" width="169" height="56" rx="3"/></g>
+<g fill="#fffdf5" font-family="monospace" font-size="15"><text x="66" y="85">backoff.py</text><text x="329" y="449">Session 02 →</text></g>
+<g fill="#bb451e"><circle cx="112" cy="160" r="8"/><circle cx="409" cy="338" r="8"/><circle cx="367" cy="83" r="8"/><circle cx="120" cy="437" r="8"/></g>
+<rect x="139" y="192" width="240" height="109" fill="#fffef6" stroke="#173739"/>
+<g font-family="monospace" font-size="14" fill="#153639"><text x="166" y="222" fill="#a23512">ADR-07 / CURRENT</text><text x="166" y="254">Exponential backoff</text><text x="166" y="275">30 s ceiling</text><text x="297" y="58">Supersedes #5</text><text x="55" y="465">Privacy rule</text></g></svg></figure></section>
+<section class="split" id="install"><div><small>02 / THE TWO-SESSION EXAMPLE</small><h2>Pick up a failed delivery.</h2><p>Dispatch once retried every failed webhook immediately. Search for “retry policy” and follow ADR-07 back to the source. Check which privacy rule survives a smaller budget.</p></div>
+<div><pre><code>python -m pip install "splicairn @ https://github.com/Mustafa-elsherif/splicairn/releases/download/v0.1.0/splicairn-0.1.0-py3-none-any.whl"
+splicairn models
+splicairn --root Dispatch sample
+splicairn --root Dispatch ui</code></pre><a href="https://github.com/Mustafa-elsherif/splicairn#readme">Installation and MCP guide ↗</a></div></section>
+<img class="screen" src="explorer.png" alt="Dispatch explorer showing the current retry policy with citations and a context budget">
+<section class="split"><div><small>03 / THE RETRIEVAL PATH</small><h2>Inspect every handoff.</h2><p>Tree-sitter extracts symbols. SQLite tracks revisions. MiniLM and full-text search retrieve candidates, then a graph and TinyBERT help rank them. The packet builder reserves space for mandatory rules.</p><a href="https://github.com/Mustafa-elsherif/splicairn/blob/main/docs/guide.md">SDK and architecture ↗</a></div>
+<video id="walkthrough" controls preload="none" poster="graph.png" aria-label="Walkthrough of the local inspector"><source src="walkthrough.mp4" type="video/mp4"><track label="English" kind="captions" srclang="en" src="captions.vtt" default></video></section>
+<section id="study"><small>04 / HELD-OUT RETRIEVAL</small><h2>What reached the agent?</h2><p>42 questions across three public code slices with synthetic histories. The task score measures exact evidence delivered under a 256-token budget. The sample is small and shares templates.</p><div id="plot"></div><a href="https://github.com/Mustafa-elsherif/splicairn/blob/main/docs/evaluation.md">Methods, raw data and limitations ↗</a></section>
+</main><footer>© 2026 Mustafa ElSherif &nbsp; / &nbsp; MIT <a href="https://github.com/Mustafa-elsherif/splicairn/blob/main/SECURITY.md">Security &amp; privacy</a></footer>
+<script src="study.js"></script></body></html>

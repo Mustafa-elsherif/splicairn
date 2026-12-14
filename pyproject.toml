@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.27"]
+requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -20,11 +20,16 @@ dependencies = [
 test = ["pytest>=8","pytest-asyncio","psutil","ruff"]
 [project.urls]
 Repository = "https://github.com/Mustafa-elsherif/splicairn"
+Homepage = "https://mustafa-elsherif.github.io/splicairn/"
+Documentation = "https://github.com/Mustafa-elsherif/splicairn/blob/main/docs/guide.md"
+Issues = "https://github.com/Mustafa-elsherif/splicairn/issues"
 [project.scripts]
 splicairn = "splicairn.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/splicairn"]
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/bench", "/docs/*.md", "/*.md", "/LICENSE", "/pyproject.toml"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope="function"

@@ -1,0 +1,82 @@
+name: Publish verified release
+on:
+  workflow_dispatch:
+    inputs:
+      destination:
+        required: true
+        type: choice
+        options: [mcp, container, pypi]
+permissions:
+  contents: read
+jobs:
+  mcp:
+    if: inputs.destination == 'mcp' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Verify the released bundle and publisher
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download v0.1.0 -R "$GITHUB_REPOSITORY" -p splicairn.mcpb -p server.json -p SHA256SUMS
+          sha256sum --check --ignore-missing SHA256SUMS
+          test "$(jq -r '.packages[0].fileSha256' server.json)" = "$(sha256sum splicairn.mcpb | cut -d' ' -f1)"
+          curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.31/mcp-publisher_linux_amd64.tar.gz -o publisher.tgz
+          echo 'ad97f2a32da996c6844e8c3d2b93973a6b1970cb5353cf902c94f7283877c88f  publisher.tgz' | sha256sum -c -
+          tar -xzf publisher.tgz mcp-publisher
+      - name: Publish with the repository identity
+        run: |
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
+  pypi:
+    if: inputs.destination == 'pypi' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: pypi
+    timeout-minutes: 8
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Verify Python distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.0 -R "$GITHUB_REPOSITORY" -p '*.whl' -p '*.tar.gz' -p SHA256SUMS
+          sha256sum --check --ignore-missing SHA256SUMS
+          mkdir dist
+          cp *.whl *.tar.gz dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+  container:
+    if: inputs.destination == 'container' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/mustafa-elsherif/splicairn:0.1.0
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Build from the released wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.0 -p '*.whl' -p SHA256SUMS
+          sha256sum --check --ignore-missing SHA256SUMS
+          docker build -t "$IMAGE" .
+          docker run --rm --network none "$IMAGE" --root /tmp/Dispatch sample
+          docker run --rm --network none --entrypoint python "$IMAGE" -m pip check
+      - name: Publish and verify digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+          docker pull "$IMAGE"
+          docker logout ghcr.io
