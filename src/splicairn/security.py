@@ -3,6 +3,7 @@
 import hashlib
 import os
 import re
+import stat
 import unicodedata
 from pathlib import Path
 
@@ -72,6 +73,40 @@ def safe_path(root: Path, rel: str) -> Path:
     ):
         raise ValueError("Ineligible file")
     return p
+
+
+def read_checked(path: Path, limit: int) -> bytes:
+    """Compare the open handle to the inspected file and cap the actual read."""
+    before = path.lstat()
+    if (
+        not stat.S_ISREG(before.st_mode)
+        or before.st_nlink != 1
+        or getattr(before, "st_file_attributes", 0) & 1024
+        or before.st_size > limit
+    ):
+        raise ValueError("Unsafe or oversized file")
+    with path.open("rb") as stream:
+        opened = os.fstat(stream.fileno())
+        if not os.path.samestat(before, opened) or opened.st_nlink != 1:
+            raise ValueError("File replaced during access")
+        data = stream.read(limit + 1)
+        after = os.fstat(stream.fileno())
+    if (
+        len(data) > limit
+        or len(data) != after.st_size
+        or opened.st_mtime_ns != after.st_mtime_ns
+        or not os.path.samestat(after, path.lstat())
+    ):
+        raise ValueError("File changed during access")
+    return data
+
+
+def source_bytes(root: Path, rel: str) -> bytes:
+    path = safe_path(root, rel)
+    data = read_checked(path, 512000)
+    if path.resolve() != path:
+        raise ValueError("Source path changed")
+    return data
 
 
 def storage(root: Path) -> Path:

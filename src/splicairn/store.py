@@ -1,7 +1,6 @@
 """One isolated SQLite database per canonical workspace."""
 
 import json
-import os
 import re
 import sqlite3
 import time
@@ -9,9 +8,11 @@ import uuid
 from contextlib import contextmanager
 from pathlib import Path
 
+from . import transfer as portable
 from .code import head, scan
+from .python_links import fingerprint
 from .relations import index_references, migrate
-from .security import clean, digest, label, safe_path, storage
+from .security import clean, digest, label, source_bytes, storage
 
 KINDS = {
     "decision": "semantic",
@@ -117,19 +118,34 @@ class Store:
         finally:
             db.close()
 
-    def index(self):
+    def index(self, *, rebuild=False):
         with self.db(True) as db:
             known = dict(db.execute("SELECT path,hash FROM files"))
+            if rebuild:
+                known = dict.fromkeys(known, "")
             changed, removed, skipped = scan(self.root, known)
             rev = head(self.root)
             prior = {}
+            previous_functions = {}
             for path in removed | changed.keys():
                 for row in db.execute(
                     "SELECT anchor,topic,body,line,rev FROM docs WHERE kind='code' AND anchor=?",
                     (path,),
                 ):
                     prior.setdefault(digest(row["body"].encode()), []).append(row)
+                    if path.endswith(".py"):
+                        signature = fingerprint(row["body"], row["topic"])
+                        if signature:
+                            previous_functions.setdefault(signature, []).append(row)
             moved = 0
+            renames = []
+            function_counts = {}
+            for filename, (_, units) in changed.items():
+                if filename.endswith(".py"):
+                    for _, _, symbol, text, _ in units:
+                        sig = fingerprint(text, symbol)
+                        if sig:
+                            function_counts[sig] = function_counts.get(sig, 0) + 1
             counts = {}
             for _, parts in changed.values():
                 for _, _, _, text, _ in parts:
@@ -161,6 +177,34 @@ class Store:
                     index_references(db, cursor.lastrowid, body, json.dumps(refs))
                     signature = digest(body.encode())
                     old = prior.get(signature, [])
+                    sig = fingerprint(body, key) if name.endswith(".py") else None
+                    if (
+                        sig
+                        and len(previous_functions.get(sig, []))
+                        == function_counts.get(sig)
+                        == 1
+                    ):
+                        candidate = previous_functions[sig][0]
+                        if candidate["topic"] != key:
+                            renames.append(
+                                {
+                                    "from": candidate["anchor"],
+                                    "old": candidate["topic"],
+                                    "to": name,
+                                    "new": key,
+                                    "line": a,
+                                    "id": cursor.lastrowid,
+                                }
+                            )
+                            db.execute(
+                                "INSERT INTO moves VALUES(?,?,?,?)",
+                                (
+                                    cursor.lastrowid,
+                                    candidate["anchor"],
+                                    candidate["line"],
+                                    candidate["rev"],
+                                ),
+                            )
                     if (
                         len(old) == counts[signature] == 1
                         and old[0]["anchor"] != name
@@ -183,6 +227,7 @@ class Store:
             "skipped": skipped,
             "revision": rev,
             "moved_symbols": moved,
+            "rename_candidates": renames,
         }
 
     def remember(
@@ -260,11 +305,7 @@ class Store:
         now = time.time()
         if kind == "task" and ttl is None:
             ttl = 604800
-        h = (
-            digest(safe_path(self.root, clean(anchor, 500)).read_bytes())
-            if anchor
-            else ""
-        )
+        h = digest(source_bytes(self.root, clean(anchor, 500))) if anchor else ""
         current = list(
             db.execute(
                 "SELECT * FROM docs WHERE kind=? AND topic=? AND active=1 AND (expires IS NULL OR expires>?) ORDER BY id DESC",
@@ -342,10 +383,12 @@ class Store:
             "state": "conflict" if conflict else "stored",
         }
 
-    def checkpoint(self, done: str, pending: str, source="owner"):
+    def checkpoint(self, done: str, pending: str, source="owner", *, cancelled=None):
         done, pending = clean(done, 3600), clean(pending, 3600)
         with self.db(True) as db:
-            return self._put(
+            if cancelled and cancelled.is_set():
+                raise RuntimeError("Checkpoint cancelled")
+            record = self._put(
                 db,
                 "checkpoint",
                 "handoff",
@@ -356,6 +399,9 @@ class Store:
                 "",
                 None,
             )
+            if cancelled and cancelled.is_set():
+                raise RuntimeError("Checkpoint cancelled")
+            return record
 
     def forget(self, ident: int):
         with self.db(True) as db:
@@ -412,7 +458,7 @@ class Store:
                 name = r["anchor"]
                 if name not in hashes:
                     try:
-                        hashes[name] = digest(safe_path(self.root, name).read_bytes())
+                        hashes[name] = digest(source_bytes(self.root, name))
                     except (OSError, ValueError):
                         hashes[name] = None
                 if hashes[name] != r["hash"]:
@@ -493,7 +539,7 @@ class Store:
                 "integrity": integrity,
             }
 
-    def export(self, path):
+    def export(self, path, *, key_file=None):
         rows = self.history()
         if any(
             r["kind"] == "instruction" and r["status"] in {"stale", "conflict"}
@@ -516,6 +562,7 @@ class Store:
                     "session",
                     "created",
                     "importance",
+                    "sequence",
                 )
             }
             for r in rows
@@ -526,20 +573,18 @@ class Store:
             raise ValueError(
                 "Transfer too large. Compact or reduce the live history first."
             )
-        with open(
-            path, "x", encoding="utf8", opener=lambda p, f: os.open(p, f, 0o600)
-        ) as out:
-            out.write(encoded)
+        portable.save(path, encoded.encode(), key_file)
         return {"exported": len(data)}
 
-    def transfer(self, path, *, trusted=False):
+    def transfer(self, path, *, trusted=False, key_file=None):
         if not trusted:
             raise ValueError(
                 "Review the export first and explicitly trust its contents"
             )
-        if Path(path).stat().st_size > 4000000:
-            raise ValueError("Transfer too large")
-        data = json.loads(Path(path).read_text("utf8"))
+        try:
+            data = json.loads(portable.load(path, key_file).decode("utf8"))
+        except RecursionError as exc:
+            raise ValueError("Transfer nesting limit exceeded") from exc
         if (
             not isinstance(data, dict)
             or type(data.get("format")) is not int
@@ -581,8 +626,7 @@ class Store:
                 anchor = r.get("anchor", "")
                 if (
                     anchor
-                    and digest(safe_path(self.root, clean(anchor, 500)).read_bytes())
-                    != r["hash"]
+                    and digest(source_bytes(self.root, clean(anchor, 500))) != r["hash"]
                 ):
                     raise ValueError(
                         "Source hash mismatch. Transfer requires the same code revision."
@@ -602,6 +646,7 @@ class Store:
                         anchor,
                         None,
                         importance=r.get("importance", 0.5),
+                        sequence=r.get("sequence"),
                     )
                 )
                 translated[r["id"]] = results[-1]["id"]

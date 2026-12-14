@@ -32,6 +32,18 @@ def test_local_inspector(engine, monkeypatch):
 
     try:
         assert request({"action": "load"}, "bad")[0] == 403
+        for route, status in [("/", 200), ("/unknown", 404), ("/app.js", 200)]:
+            client = HTTPConnection(srv.host, timeout=5)
+            client.request("GET", route)
+            response = client.getresponse()
+            assert response.status == status
+            if status == 200:
+                assert (
+                    "frame-ancestors 'none'"
+                    in response.headers["Content-Security-Policy"]
+                )
+                assert key.encode() not in response.read()
+            client.close()
         assert request([])[0] == 400
         assert request({"action": "search", "budget": True})[0] == 400
         assert request({"action": "load", "payload": "a" * 8192})[0] == 400
@@ -40,7 +52,11 @@ def test_local_inspector(engine, monkeypatch):
         search = {"action": "search", "q": "queue", "budget": 512}
         assert "Flush" in json.loads(request(search)[1])["context"]["text"]
 
-        def failure(*args):
+        assert request({**search, "mode": "bad"})[0] == 400
+        assert request({**search, "strict": "true"})[0] == 400
+        assert request({**search, "mode": "adaptive", "strict": True})[0] == 200
+
+        def failure(*args, **kwargs):
             raise RuntimeError("hidden workspace details")
 
         monkeypatch.setattr(engine, "search", failure)

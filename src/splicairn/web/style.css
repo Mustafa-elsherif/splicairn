@@ -25,3 +25,11 @@ nav button{white-space:nowrap}
 @media(max-width:600px){#packet{padding:18px}.cap select{max-width:58%}#connection{font-size:11px}nav{gap:19px}#other svg{min-width:650px}#other .jump{min-height:44px}#desk{display:block}#desk[hidden]{display:none}#detail dl{grid-template-columns:80px minmax(0,1fr)}#detail{scroll-margin-top:10px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media(forced-colors:active){.record[aria-pressed=true],nav button[aria-current=page]{border:2px solid Highlight}}
+#controls:not([hidden]){display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;padding:16px 0;border-bottom:1px solid var(--rule)}
+#controls label{gap:9px;font-size:14px;min-height:36px;margin:0;cursor:pointer}
+#controls input{width:18px;height:18px;accent-color:var(--ink);margin:0}
+#controls select{background:var(--paper);font:inherit;padding:5px 26px 5px 9px}
+#support{margin-left:auto;max-width:44ch;overflow-wrap:anywhere;font:13px/1.45 var(--mono)}
+#support.review{border-left:3px solid var(--rust);padding-left:12px;color:#8c2c11}
+.masked #support,.masked #message{filter:blur(8px)}
+@media(max-width:720px){nav{flex-wrap:wrap;gap:0 18px;padding:8px 4vw}nav button{min-height:42px;padding:6px 0}#controls:not([hidden]){gap:3px 16px}#controls label{width:100%}#support{margin:8px 0}#packet pre{max-height:52vh}}

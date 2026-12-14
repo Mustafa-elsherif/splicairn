@@ -3,6 +3,12 @@
 <nav aria-label="Sections"><button aria-current="page">Explorer</button><button>Graph</button><button>Handoffs</button><button>Evaluation</button><button>Privacy</button><button>Timeline</button><button>Workspace</button></nav>
 <main><section id="hero"><div><small id="folio">01 / PROJECT MEMORY</small><h1 id="title">Find the thread.</h1></div>
 <form id="search"><input type="search" id="q" aria-label="Search workspace" placeholder="Search a decision, file or symbol" maxlength="1000"><button type="submit">Retrieve ↗</button></form></section>
+<div id="controls" hidden>
+<label>Retrieval <select id="routing"><option value="full">Full</option><option value="adaptive">Adaptive</option><option value="lexical">Lexical</option><option value="dense">Dense</option></select></label>
+<label><input type="checkbox" id="strict"> Withhold uncertain matches</label>
+<label><input type="checkbox" id="compact"> Compact packet</label>
+<span id="support">Check citations before acting.</span>
+</div>
 <div role="status" id="message"></div>
 <div id="shortcuts" aria-label="Sample searches" hidden></div>
 <div id="desk"><aside><div class="cap"><h2>Records</h2><select aria-label="Filter records" id="kind"><option value="">All kinds</option></select></div><div id="records"></div></aside>

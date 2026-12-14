@@ -2,6 +2,7 @@
 
 import asyncio
 import sqlite3
+import threading
 from typing import Annotated
 
 from mcp.server.fastmcp import FastMCP
@@ -10,7 +11,7 @@ from pydantic import Field
 from .retrieve import Engine
 
 Query = Annotated[str, Field(min_length=1, max_length=1000, strict=True)]
-Ident = Annotated[int, Field(ge=1, strict=True)]
+Ident = Annotated[int, Field(ge=1, lt=2**63, strict=True)]
 
 
 class StrictServer(FastMCP):
@@ -32,7 +33,9 @@ class StrictServer(FastMCP):
             or any(
                 type(v)
                 is not (
-                    int if schema["properties"][k].get("type") == "integer" else str
+                    {"integer": int, "boolean": bool, "string": str}.get(
+                        schema["properties"][k].get("type")
+                    )
                 )
                 for k, v in arguments.items()
             )
@@ -76,10 +79,21 @@ def server(engine: Engine, write=False):
 
     @mcp.tool()
     async def project_context(
-        query: Query, budget: Annotated[int, Field(ge=32, le=8192, strict=True)] = 512
+        query: Query,
+        budget: Annotated[int, Field(ge=32, le=8192, strict=True)] = 512,
+        strict: bool = False,
+        compact: bool = False,
+        adaptive: bool = False,
     ) -> dict:
-        """Return budgeted evidence with mandatory constraints and review flags."""
-        return await invoke(engine.context, query, budget)
+        """Inspect support before using evidence. Strict withholds uncertain matches, compact reduces budget, adaptive routes by query."""
+        return await invoke(
+            engine.context,
+            query,
+            budget,
+            strict=strict,
+            compact=compact,
+            mode="adaptive" if adaptive else "full",
+        )
 
     @mcp.tool()
     async def evidence(id: Ident) -> dict:
@@ -109,6 +123,13 @@ def server(engine: Engine, write=False):
         @mcp.tool()
         async def checkpoint(completed: Query, pending: Query) -> dict:
             """Append an untrusted handoff. Cannot create or modify mandatory rules."""
-            return await invoke(engine.checkpoint, completed, pending, "mcp")
+            cancelled = threading.Event()
+            try:
+                return await invoke(
+                    engine.checkpoint, completed, pending, "mcp", cancelled=cancelled
+                )
+            except asyncio.CancelledError:
+                cancelled.set()
+                raise
 
     return mcp

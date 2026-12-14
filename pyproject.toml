@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "splicairn"
-version = "0.2.0"
+version = "0.3.0"
 authors = [{ name = "Mustafa ElSherif" }]
 description = "Local, evidence-linked context and persistent memory for coding agents"
 readme = "README.md"
@@ -18,9 +18,10 @@ dependencies = [
  "transformers>=5.27.1,<6", "torch>=2.15,<3", "numpy>=1.26", "requests>=2.32"
 ]
 [project.optional-dependencies]
+secure = ["cryptography>=46"]
 profiles = ["onnxruntime>=1.22,<2"]
-test = ["pytest>=8","pytest-asyncio","psutil","ruff","hypothesis","coverage"]
-research = ["onnxruntime>=1.22,<2","rank-bm25==0.2.2","psutil"]
+test = ["pytest>=8","pytest-asyncio","psutil","ruff","hypothesis","coverage","cryptography>=46"]
+research = ["onnxruntime>=1.22,<2","rank-bm25==0.2.2","psutil","duckdb==2.0.1"]
 [project.urls]
 Repository = "https://github.com/Mustafa-elsherif/splicairn"
 Homepage = "https://mustafa-elsherif.github.io/splicairn/"

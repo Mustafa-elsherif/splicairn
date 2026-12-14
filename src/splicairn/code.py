@@ -10,7 +10,8 @@ from pathlib import Path
 from pathspec import GitIgnoreSpec
 from tree_sitter import Language, Parser
 
-from .security import clean, digest, safe_path
+from .python_links import bindings
+from .security import clean, digest, read_checked, source_bytes
 
 LANG = {
     ".py": "python",
@@ -70,6 +71,7 @@ def chunks(name: str, data: bytes):
     lang = LANG.get(Path(name).suffix)
     text = data.decode("utf-8")
     lines = text.splitlines()
+    bound = bindings(name, text) if name.endswith(".py") else {}
     marks = {0: "module"}
     imports = set()
     calls: dict[int, set[str]] = {}
@@ -156,7 +158,14 @@ def chunks(name: str, data: bytes):
                     end,
                     marks[a],
                     body,
-                    sorted(imports - {"import", "from", "require"})[:30]
+                    sorted(
+                        {
+                            ref
+                            for line in range(start, end)
+                            for ref in bound.get(line, ())
+                        }
+                    )[:32]
+                    + sorted(imports - {"import", "from", "require"})[:30]
                     + sorted(
                         {c for line in range(start, end) for c in calls.get(line, ())}
                     )[:32],
@@ -231,7 +240,12 @@ def scan(root: Path, known: dict):
             ):
                 raise ValueError("Unsafe ignore file")
             local = local + [
-                (here, GitIgnoreSpec.from_lines(ignore.read_text("utf8").splitlines()))
+                (
+                    here,
+                    GitIgnoreSpec.from_lines(
+                        read_checked(ignore, 65536).decode("utf8").splitlines()
+                    ),
+                )
             ]
         rules[here] = local
 
@@ -266,7 +280,7 @@ def scan(root: Path, known: dict):
                     "secret|credential|private.key|password", f, re.IGNORECASE
                 ):
                     raise ValueError()
-                data = safe_path(root, rel).read_bytes()
+                data = source_bytes(root, rel)
                 total += len(data)
                 if total > 100_000_000 or len(seen) >= 10000:
                     raise RuntimeError(

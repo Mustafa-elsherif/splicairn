@@ -82,10 +82,21 @@ def create(engine, port):
                     budget = a.get("budget")
                     if type(budget) is not int or not 32 <= budget <= 32768:
                         raise ValueError("Invalid budget")
-                    hits = engine.search(q, 20)
+                    mode = a.get("mode", "full")
+                    strict = a.get("strict", False)
+                    compact = a.get("compact", False)
+                    if (
+                        mode not in ("full", "adaptive", "lexical", "dense")
+                        or type(strict) is not bool
+                        or type(compact) is not bool
+                    ):
+                        raise ValueError("Invalid retrieval controls")
+                    hits = engine.search(q, 20, mode=mode)
                     result = {
                         "hits": hits[:12],
-                        "context": engine._assemble(q, budget, hits),
+                        "context": engine._assemble(
+                            q, budget, hits, strict=strict, compact=compact
+                        ),
                     }
                     result["elapsed_ms"] = round(
                         (time.perf_counter() - start) * 1000, 1

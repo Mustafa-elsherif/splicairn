@@ -37,7 +37,19 @@ def parser():
         ("doctor", "check configuration, schema and neural model integrity offline"),
         ("start", "guide an interactive sample or project setup"),
     ]:
-        command(name, desc)
+        action = command(name, desc)
+        if name == "index":
+            action.add_argument(
+                "--rebuild",
+                action="store_true",
+                help="reparse all indexed sources after a grammar update",
+            )
+    command(
+        "keygen", "create an owner-controlled transfer key outside the workspace"
+    ).add_argument("path")
+    command("completion", "print Bash command completion").add_argument(
+        "shell", choices=["bash"]
+    )
     m = command("models", "download and verify local neural models")
     m.add_argument("names", nargs="*", default=list(DEFAULT), metavar="MODEL")
     r = command("remember", "record a memory or supersede a version")
@@ -94,11 +106,12 @@ def parser():
     h = command("checkpoint", "record a handoff")
     h.add_argument("completed")
     h.add_argument("pending")
-    command("export", "save current portable memories and anchor hashes").add_argument(
-        "path"
-    )
+    export = command("export", "save current portable memories and anchor hashes")
+    export.add_argument("path")
+    export.add_argument("--key-file")
     x = command("import", "load reviewed memories")
     x.add_argument("path")
+    x.add_argument("--key-file")
     x.add_argument("--trust", action="store_true", required=True)
     command("mcp", "serve the stdio protocol").add_argument(
         "--allow-checkpoint", action="store_true"
@@ -111,6 +124,25 @@ def parser():
 
 def execute(a):
     cmd = a.cmd
+    if cmd == "completion":
+        import argparse
+
+        sub = next(
+            action
+            for action in parser()._actions
+            if isinstance(action, argparse._SubParsersAction)
+        )
+        print("complete -W '" + " ".join(sub.choices) + "' splicairn")
+        return None
+    if cmd == "keygen":
+        from pathlib import Path
+
+        from .transfer import new_key
+
+        if Path(a.path).resolve().is_relative_to(Path(a.root).resolve()):
+            raise ValueError("Keep the key outside the workspace")
+        new_key(a.path)
+        return {"created": True}
     if cmd == "start":
         if not sys.stdin.isatty():
             raise ValueError("For unattended setup choose init or sample explicitly.")
@@ -140,7 +172,9 @@ def execute(a):
         )
     if cmd in {"init", "status"}:
         return e.status()
-    if cmd in {"index", "history", "compact"}:
+    if cmd == "index":
+        return e.index(rebuild=getattr(a, "rebuild", False))
+    if cmd in {"history", "compact"}:
         return getattr(e, cmd)()
     if cmd == "remember":
         return e.remember(
@@ -173,9 +207,9 @@ def execute(a):
         e.forget(a.id)
         return {"deleted": a.id}
     if cmd == "export":
-        return e.export(a.path)
+        return e.export(a.path, key_file=a.key_file)
     if cmd == "import":
-        return e.transfer(a.path, trusted=a.trust)
+        return e.transfer(a.path, trusted=a.trust, key_file=a.key_file)
     if cmd == "mcp":
         from .protocol import server
 

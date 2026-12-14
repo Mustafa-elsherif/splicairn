@@ -10,8 +10,13 @@ from pathlib import Path
 def hints(body: str, refs: str) -> list[tuple[str, str]]:
     explicit = [("cites", i) for i in re.findall(r"\[#(\d{1,12})\]", body)[:32]]
     syntax = [
-        ("calls", ref[5:]) if ref.startswith("call:") else ("imports", ref)
+        ("binding", ref[8:])
+        if ref.startswith("binding:")
+        else ("calls", ref[5:])
+        if ref.startswith("call:")
+        else ("imports", ref)
         for ref in json.loads(refs)
+        if not ref.startswith("defines:")
     ]
     mentions = [
         ("mentions", term)
@@ -57,9 +62,16 @@ def graph(
     files = defaultdict(list)
     modules = defaultdict(set)
     symbols = defaultdict(list)
+    declarations = defaultdict(list)
     edges = set()
     for i, r in rows.items():
         if r["kind"] == "code":
+            if (
+                r["anchor"].endswith(".py")
+                and r["status"] == "current"
+                and "defines:" + r["topic"] in json.loads(r["refs"])
+            ):
+                declarations[r["anchor"] + ":" + r["topic"]].append(i)
             if r["anchor"]:
                 files[r["anchor"]].append(i)
                 modules[Path(r["anchor"]).stem].add(r["anchor"])
@@ -95,6 +107,12 @@ def graph(
                 link(i, [int(key)], role)
             elif restricted:
                 continue  # Partial scope cannot prove a unique symbol.
+            elif (
+                role == "binding"
+                and len(declarations.get(key, ())) == 1
+                and r["status"] == "current"
+            ):
+                link(i, declarations[key], "imported call")
             elif role == "imports" and len(modules.get(key, ())) == 1:
                 link(i, files[next(iter(modules[key]))], "import candidate")
             elif (
