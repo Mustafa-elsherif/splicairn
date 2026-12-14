@@ -85,6 +85,9 @@ def verify():
             == accuracy
         )
     print("Phase 2 legacy, expanded, adaptation and reader results verified")
+    assert parameter_report(V3, scoped=True) == json.loads(
+        (V3 / "scoped.json").read_text()
+    )
     assert parameter_report(V3) == json.loads((V3 / "parameter.json").read_text())
     assert report() == json.loads((V3 / "summary.json").read_text())
     for name in ("replay", "gpu3", "cpu3"):

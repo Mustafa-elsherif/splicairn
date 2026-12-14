@@ -60,6 +60,18 @@ async def test_protocol(engine, writable):
         )
         result = await client.call_tool("project_context", {"query": "retries"})
         assert "HTTP" in str(result.content) and "payloads" in str(result.content)
+        narrowed = await client.call_tool(
+            "project_context", {"query": "retries", "scope": "other"}
+        )
+        assert not narrowed.isError
+        assert "HTTP" not in str(narrowed.content) and "payloads" in str(
+            narrowed.content
+        )
+        assert (
+            await client.call_tool(
+                "project_context", {"query": "retries", "scope": "x" * 161}
+            )
+        ).isError
         if writable:
             assert not (
                 await client.call_tool(

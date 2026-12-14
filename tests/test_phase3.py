@@ -233,3 +233,34 @@ def test_cli_transfer_and_completion(engine, tmp_path, capsys, monkeypatch):
 def test_source_fragment_fuzz(text):
     assert isinstance(bindings("pkg/lib.py", text), dict)
     assert fingerprint(text, "fn") is None or text.strip()
+
+
+def test_scoped_context_keeps_global_rules(engine, monkeypatch, capsys):
+    import json
+
+    from splicairn.cli import main
+
+    engine.remember("instruction", "security", "Keep records private.")
+    engine.remember("decision", "retention/blue", "Archive after seven days.")
+    engine.remember("decision", "other", "Archive after ten days.")
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "splicairn",
+            "--lexical",
+            "--root",
+            str(engine.root),
+            "context",
+            "archive",
+            "--scope",
+            "Retention",
+        ],
+    )
+    main()
+    packet = json.loads(capsys.readouterr().out)
+    assert (
+        "private" in packet["text"]
+        and "seven" in packet["text"]
+        and "ten days" not in packet["text"]
+    )
+    assert engine.context("archive", scope="unknown")["abstained"]

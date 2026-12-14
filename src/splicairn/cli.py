@@ -87,6 +87,9 @@ def parser():
     w.add_argument("--budget", type=int, default=512)
     c = command("context", "build a bounded evidence packet")
     c.add_argument("query")
+    c.add_argument(
+        "--scope", help="restrict optional evidence to this topic and its children"
+    )
     c.add_argument("--budget", type=int, default=512)
     c.add_argument(
         "--strict",
@@ -197,7 +200,12 @@ def execute(a):
         return resume(e, a.query, a.budget)
     if cmd == "context":
         return e.context(
-            a.query, a.budget, mode=a.mode, strict=a.strict, compact=a.compact
+            a.query,
+            a.budget,
+            mode=a.mode,
+            strict=a.strict,
+            compact=a.compact,
+            scope=a.scope,
         )
     if cmd == "checkpoint":
         return e.checkpoint(a.completed, a.pending)

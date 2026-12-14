@@ -84,13 +84,15 @@ def server(engine: Engine, write=False):
         strict: bool = False,
         compact: bool = False,
         adaptive: bool = False,
+        scope: Annotated[str, Field(max_length=160, strict=True)] = "",
     ) -> dict:
-        """Inspect support before using evidence. Strict withholds uncertain matches, compact reduces budget, adaptive routes by query."""
+        """Limit optional evidence to a known topic subtree with scope. Empty scope searches all topics. Mandatory rules always apply. Strict withholds uncertain matches, compact reduces budget, adaptive routes by query."""
         return await invoke(
             engine.context,
             query,
             budget,
             strict=strict,
+            scope=scope or None,
             compact=compact,
             mode="adaptive" if adaptive else "full",
         )

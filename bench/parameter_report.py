@@ -8,12 +8,19 @@ from statistics import mean
 from phase3_report import ROOT, interval
 
 
-def report(folder):
+def report(folder, scoped=False):
     rows = [
         json.loads(x) for x in (folder / "parameter.jsonl").read_text().splitlines()
     ]
     assert len(rows) == 500
     arms = ["none", "lexical", "dense", "code", "adaptive"]
+    if scoped:
+        extra = [
+            json.loads(x) for x in (folder / "scoped.jsonl").read_text().splitlines()
+        ]
+        assert len(extra) == 100 and all(x["arm"] == "scoped" for x in extra)
+        arms.append("scoped")
+        rows.extend(extra)
     records = {arm: {x["task"]: x for x in rows if x["arm"] == arm} for arm in arms}
     assert len({x["family"] for x in rows}) == 20
     result = {}
@@ -48,10 +55,18 @@ def report(folder):
                 for task, x in items.items()
             )
         result[arm] = summary
-    return result
+    return result["scoped"] if scoped else result
 
 
 if __name__ == "__main__":
     print(
-        json.dumps(report(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT), indent=2)
+        json.dumps(
+            report(
+                Path(sys.argv[1])
+                if len(sys.argv) > 1 and sys.argv[1] != "--scoped"
+                else ROOT,
+                scoped="--scoped" in sys.argv,
+            ),
+            indent=2,
+        )
     )
