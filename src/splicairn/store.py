@@ -135,7 +135,10 @@ class Store:
             from .project import Tracker
 
             tracker = Tracker(db, cancelled) if active else None
-            changed, removed, skipped = scan(self.root, known, tracker=tracker)
+            if tracker is None:
+                changed, removed, skipped = scan(self.root, known)
+            else:
+                changed, removed, skipped = scan(self.root, known, tracker=tracker)
             rev = head(self.root)
             prior = {}
             previous_functions = {}
