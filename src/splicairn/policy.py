@@ -70,7 +70,11 @@ def support(q, packet, rows, terms):
         "me",
         "about",
     }
-    included = [rows[k] for k in packet["ids"] if rows[k]["kind"] != "instruction"]
+    included = [
+        rows[k]
+        for k in packet["ids"]
+        if rows[k]["kind"] not in {"instruction", "constraint"}
+    ]
 
     def bag(r):
         return terms(r["topic"] + " " + packet["excerpts"][r["id"]])

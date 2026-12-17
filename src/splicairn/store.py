@@ -448,7 +448,7 @@ class Store:
             extra = ""
             if packet:
                 extra = """UNION SELECT id FROM docs
-                    WHERE active=1 AND kind IN ('fact','decision','requirement','instruction')
+                    WHERE active=1 AND kind IN ('fact','decision','requirement','instruction','constraint')
                     UNION SELECT id FROM docs WHERE active=1 AND kind!='code' AND anchor!=''"""
             records = db.execute(
                 f"""WITH selected(id) AS (SELECT value FROM json_each(?)),
@@ -566,7 +566,8 @@ class Store:
     def export(self, path, *, key_file=None):
         rows = self.history()
         if any(
-            r["kind"] == "instruction" and r["status"] in {"stale", "conflict"}
+            r["kind"] in {"instruction", "constraint"}
+            and r["status"] in {"stale", "conflict"}
             for r in rows
         ):
             raise ValueError("Resolve mandatory instructions before export")

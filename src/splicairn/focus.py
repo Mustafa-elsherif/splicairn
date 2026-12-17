@@ -14,7 +14,9 @@ def _select(engine, db, query, terms, scope):
     # Keep the instructions and candidate validity checks in one read snapshot.
     ids = [
         r[0]
-        for r in db.execute("SELECT id FROM docs WHERE active=1 AND kind='instruction'")
+        for r in db.execute(
+            "SELECT id FROM docs WHERE active=1 AND kind IN ('instruction','constraint')"
+        )
     ]
     keys = terms(query)
     reason = ""

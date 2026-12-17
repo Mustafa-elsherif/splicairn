@@ -130,9 +130,23 @@ def parser():
     x.add_argument("path")
     x.add_argument("--key-file")
     x.add_argument("--trust", action="store_true", required=True)
-    command("mcp", "serve the stdio protocol").add_argument(
-        "--allow-checkpoint", action="store_true"
+    g = command("guard", "check a proposed operation against confirmed rules")
+    g.add_argument("operation")
+    g.add_argument("target")
+    for event in ["handoff", "outcome"]:
+        command(event, "save a structured JSON record from stdin").add_argument(
+            "--ttl", type=int
+        )
+    command("latest", "read the latest structured handoff").add_argument(
+        "--from-session", default=""
     )
+    mcp = command("mcp", "serve the stdio protocol")
+    mcp.add_argument(
+        "--allow-events",
+        action="store_true",
+        help="allow structured handoffs and outcomes",
+    )
+    mcp.add_argument("--allow-checkpoint", action="store_true")
     command("ui", "serve read-only local inspector").add_argument(
         "--port", type=int, default=7864
     )
@@ -252,10 +266,18 @@ def execute(a):
         return e.export(a.path, key_file=a.key_file)
     if cmd == "import":
         return e.transfer(a.path, trusted=a.trust, key_file=a.key_file)
+    if cmd in {"guard", "handoff", "outcome", "latest"}:
+        from .continuity import append, guard, latest, parse_record
+
+        if cmd == "guard":
+            return guard(e, a.operation, a.target)
+        if cmd == "latest":
+            return latest(e, a.from_session)
+        return append(e, cmd, parse_record(sys.stdin.read(8001)), ttl=a.ttl)
     if cmd == "mcp":
         from .protocol import server
 
-        server(e, a.allow_checkpoint).run(transport="stdio")
+        server(e, a.allow_checkpoint, events=a.allow_events).run(transport="stdio")
     if cmd == "ui":
         from .browser import serve
 

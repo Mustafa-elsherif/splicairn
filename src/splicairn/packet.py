@@ -33,11 +33,11 @@ def excerpt(
 def build(rows, hits, q, budget, model, terms, compress=True, consolidate=True):
     count = model.tokens if model else lambda s: len(s.encode("utf8"))
     current = {r["id"]: r for r in rows if r["status"] == "current"}
-    pins = [r for r in current.values() if r["kind"] == "instruction"]
+    pins = [r for r in current.values() if r["kind"] in {"instruction", "constraint"}]
     issues = [
         r for r in rows if r["status"] in {"stale", "conflict"} and r["kind"] != "code"
     ]
-    if any(r["kind"] == "instruction" for r in issues):
+    if any(r["kind"] in {"instruction", "constraint"} for r in issues):
         raise ValueError(
             "Resolve conflicting or stale instructions before generating context"
         )

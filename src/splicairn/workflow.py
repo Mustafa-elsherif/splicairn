@@ -41,14 +41,19 @@ def resume(engine: "Engine", query: str, budget: int = 512):
             record("verifying", citations=len(packet["ids"]))
             history = engine.history()
             if any(
-                r["kind"] == "instruction" and r["status"] in {"conflict", "stale"}
+                r["kind"] in {"instruction", "constraint"}
+                and r["status"] in {"conflict", "stale"}
                 for r in history
             ):
                 raise ValueError(
                     "Resolve stale or conflicting instructions before resuming"
                 )
             current = {r["id"]: r for r in history if r["status"] == "current"}
-            required = {i for i, r in current.items() if r["kind"] == "instruction"}
+            required = {
+                i
+                for i, r in current.items()
+                if r["kind"] in {"instruction", "constraint"}
+            }
             if required.issubset(packet["ids"]) and set(packet["ids"]).issubset(
                 current
             ):

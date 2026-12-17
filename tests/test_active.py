@@ -114,3 +114,89 @@ def test_conflict_and_token_limits(engine):
         plan_task(engine, "test", scope="/")
     with pytest.raises(ValueError):
         plan_task(engine, "test", budget=True)
+
+
+from splicairn import Engine
+from splicairn.continuity import HANDOFF, append, guard, latest, ranking_preview
+
+
+def test_policy(engine):
+    i = engine.remember("constraint", "deny/install/requests", "Use standard library")[
+        "id"
+    ]
+    engine.remember("instruction", "allow/path/src", "Work under src only")
+    assert guard(engine, "install", "requests==2")["warnings"][0]["id"] == i
+    assert not guard(engine, "write", "src/x.py")["warnings"]
+    for op, target in [
+        ("read", "src/.env"),
+        ("delete", "src/a"),
+        ("write", "src2/a"),
+        ("read", "../a"),
+    ]:
+        assert guard(engine, op, target)["warnings"]
+    a = engine.remember("decision", "transport", "old")["id"]
+    engine.remember("decision", "transport", "tcp", correct=a)
+    assert guard(engine, "decision", "transport")["warnings"][0]["id"] == a
+    assert "standard library" in engine.context("transport", 512, mode="focus")["text"]
+
+
+def test_events(engine):
+    assert not latest(engine)["handoff"]
+    record = dict.fromkeys(HANDOFF, "none")
+    record["objective"] = "Restore dispatch"
+    a = append(engine, "handoff", record)["id"]
+    other = Engine(engine.root, "second", None)
+    assert latest(other, "first")["handoff"] == record
+    b = engine.remember("task", "dispatch", "Verify test")["id"]
+    event = {
+        "task": "dispatch retry",
+        "outcome": "success",
+        "tests": "passed",
+        "missing": "none",
+        "conflicts": "none",
+        "corrections": "none",
+        "selected": [a, b],
+        "used": [b],
+        "unnecessary": [a],
+        "incorrect": [],
+    }
+    append(other, "outcome", event)
+    assert ranking_preview(engine, "dispatch", [a, b]) == [b, a]
+    assert ranking_preview(engine, "different", [a, b]) == [a, b]
+    for bad in [
+        {"used": [a]},
+        {"selected": [a, 9999], "used": []},
+        {"used": [True]},
+        {"outcome": "great"},
+    ]:
+        with pytest.raises(ValueError):
+            append(engine, "outcome", event | bad)
+    with pytest.raises(ValueError):
+        append(engine, "handoff", record | {"files": "password=abcd123"})
+    stop = threading.Event()
+    stop.set()
+    with pytest.raises(RuntimeError):
+        append(other, "handoff", record, cancelled=stop)
+    assert latest(other)["session"] == "first"
+    engine.forget(a)
+    assert latest(other)["handoff"] is None
+
+
+@pytest.mark.asyncio
+async def test_agent_tools(engine):
+    import json
+
+    from splicairn.protocol import server
+
+    read = server(engine, True)
+    assert "record_event" not in {t.name for t in await read.list_tools()}
+    write = server(engine, events=True)
+    await write.call_tool(
+        "record_event",
+        {"kind": "handoff", "record": json.dumps(dict.fromkeys(HANDOFF, "abc"))},
+    )
+    assert "abc" in str(await read.call_tool("latest_handoff", {}))
+    assert "abstained" in str(await read.call_tool("task_plan", {"query": "missing"}))
+    assert "Risky" in str(
+        await read.call_tool("action_guard", {"operation": "run", "target": "test"})
+    )
