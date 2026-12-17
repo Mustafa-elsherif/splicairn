@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="340" height="170" viewBox="0 0 340 170" fill="none">
+<defs><pattern id="d" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#678ccc" opacity=".38"/></pattern>
+<path id="tile" d="M94 52L169 15Q174 13 180 15L256 52Q260 55 256 58L180 95Q174 97 169 95L94 58Q90 55 94 52Z"/></defs>
+<rect width="340" height="170" fill="url(#d)"/>
+<g stroke="#739dec" stroke-width="1.4"><path d="M5 112h55l55-27m124 0 48-24h45M38 36h22l62 31m113 40 38 19h37" stroke-dasharray="4 5"/>
+<use href="#tile" y="52" fill="#234796" fill-opacity=".22"/><use href="#tile" y="27" fill="#325ab2" fill-opacity=".52"/>
+<use href="#tile" fill="#295fc8" stroke="#95bcff"/><path d="m110 55 64-31 65 31-65 31Z" stroke="#92b8ff" stroke-opacity=".65"/>
+<path d="M94 55v52m162-52v52m-82-11v50" stroke-dasharray="3 4"/>
+<path d="m150 50 32-15m-21 21 32-16m-40 26 52-25m-40 31 32-16" stroke="white" stroke-width="3" stroke-linecap="round"/>
+<g fill="#83afff"><circle cx="5" cy="112" r="3"/><circle cx="332" cy="61" r="3"/><circle cx="38" cy="36" r="3"/><circle cx="310" cy="126" r="3"/></g></g></svg>

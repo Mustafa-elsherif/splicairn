@@ -1,142 +1,210 @@
-"""Exercise a real Chromium browser and capture the local sample. Install Playwright first."""
+"""Run the bilingual visual regression matrix with local Chrome and a disposable store."""
 
 import json
 import os
-import shutil
 import sys
+import tempfile
 import threading
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
 
 from splicairn import Engine
-from splicairn.browser import ASSETS, create
+from splicairn.browser import create
 from splicairn.sample import seed
+from splicairn.workspace import Workspace
 
-DOC = Path(__file__).resolve().parents[1] / "docs"
-
-
-def run(folder):
-    root = folder / "Dispatch"
+out = Path(sys.argv[1]).resolve()
+out.mkdir(exist_ok=True, parents=True)
+with tempfile.TemporaryDirectory() as td, sync_playwright() as pw:
+    os.environ["SPLICAIRN_HOME"] = str(Path(td) / "state")
+    root = Path(td) / "Dispatch"
     seed(root)
-    e = Engine(root, "review", models=None if os.getenv("LEXICAL_CAPTURE") else "auto")
-    demo = DOC / "demo"
-    demo.mkdir(exist_ok=True)
-    for item in ASSETS.iterdir():
-        if item.is_file():
-            shutil.copyfile(item, demo / item.name)
-    index = demo / "index.html"
-    index.write_text(
-        index.read_text(encoding="utf8").replace("<body>", "<body data-demo>"),
-        encoding="utf8",
+    engine = Engine(root, "review", None)
+    engine.index(active=True)
+    other = Path(td) / "Atlas"
+    other.mkdir()
+    (other / "AGENTS.md").write_text("Decision[delivery]: Keep a retry log.")
+    (other / "main.py").write_text("def deliver(): return 3")
+    (other / "tests").mkdir()
+    (other / "tests/test_delivery.py").write_text("def test_delivery(): pass")
+    (other / "requirements.txt").write_text("flask==2")
+    srv, url = create(
+        None,
+        0,
+        manage=True,
+        workspace=Workspace([Engine(other, models=None), engine], root),
     )
-    (demo / "sample.json").write_text(
-        json.dumps({"status": e.status(), "rows": e.history(), "graph": e.network()})
-    )
-    srv, url = create(e, 0)
-    t = threading.Thread(target=srv.serve_forever, daemon=True)
-    t.start()
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
-        with sync_playwright() as pw:
-            browser = pw.chromium.launch(channel="chrome", headless=True)
-            ctx = browser.new_context(
-                viewport={"width": 1440, "height": 960},
-                record_video_dir=str(folder),
-                record_video_size={"width": 1440, "height": 960},
-                locale="en-US",
-                timezone_id="UTC",
+        b = pw.chromium.launch(
+            channel="chrome",
+            headless=True,
+            args=[
+                "--disable-background-networking",
+                "--disable-component-update",
+                "--disable-sync",
+                "--no-first-run",
+                "--disable-default-apps",
+                "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+                "--proxy-server=http://127.0.0.1:1",
+            ],
+        )
+        ctx = b.new_context(
+            viewport={"width": 1440, "height": 900},
+            service_workers="block",
+            color_scheme="dark",
+        )
+        ctx.route(
+            "**/*",
+            lambda route: (
+                route.continue_()
+                if route.request.url.startswith(url.split("#")[0])
+                else route.abort()
+            ),
+        )
+        page = ctx.new_page()
+        page.set_default_timeout(12000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on(
+            "console",
+            lambda e: (
+                errors.append(e.text[:200])
+                if e.type == "error" and "400" not in e.text
+                else None
+            ),
+        )
+
+        def click(name):
+            (
+                page.locator("dialog") if page.locator("dialog[open]").count() else page
+            ).get_by_role("button", name=name, exact=True).first.click()
+
+        def wait(text):
+            page.get_by_text(text, exact=False).first.wait_for()
+
+        def shot(name):
+            page.wait_for_timeout(175)
+            page.screenshot(path=out / (name + ".png"))
+
+        def fill(key, value):
+            page.locator('[name="' + key + '"]:visible').last.fill(value)
+
+        def nav(key):
+            if page.viewport_size["width"] <= 900:
+                page.locator("#bar button").first.click()
+            page.locator('[data-nav="' + key + '"]').click()
+
+        page.goto(url)
+        wait("Welcome")
+        import itertools
+
+        page.emulate_media(reduced_motion="reduce")
+        sizes = [
+            (1920, 1080),
+            (1440, 900),
+            (1366, 768),
+            (1024, 768),
+            (390, 844),
+            (360, 800),
+        ]
+        log = []
+
+        def fit(name):
+            dims = page.evaluate(
+                """()=>[innerWidth,document.documentElement.scrollWidth,...[...document.querySelectorAll('button,select,input,textarea,pre,section,header,main')].filter(e=>e.offsetWidth&&e.getBoundingClientRect().right>innerWidth+1).map(e=>e.outerHTML.slice(0,55))]"""
             )
-            page = ctx.new_page()
-            errors = []
-            page.on("pageerror", lambda err: errors.append(str(err)))
-            page.set_default_timeout(90000)
+            if dims[0] != dims[1] or len(dims) > 2:
+                errors.append([name, dims])
+
+        def contrast():
+            return page.evaluate("""()=>{const s=getComputedStyle(document.documentElement),get=k=>s.getPropertyValue('--'+k).trim();
+   const L=x=>x.slice(1).match(/../g).map(n=>parseInt(n,16)/255).map(v=>v<.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+   const ratio=(x,y)=>(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+   return [...['ink','muted','link','warn','ok','bad'].map(k=>Math.min(...['bg','panel','up','rail'].map(a=>ratio(L(get(k)),L(get(a)))))),ratio(L(get('action')),1),ratio(L(get('link')),L(get('tint')))]}""")
+
+        for language, theme in itertools.product(["en", "ar"], ["dark", "light"]):
+            page.evaluate(
+                "([l,t])=>{localStorage.setItem('splicairn.language',l);localStorage.setItem('splicairn.theme',t)}",
+                [language, theme],
+            )
+            page.goto("about:blank")
             page.goto(url)
-            page.wait_for_selector(".record")
-            page.get_by_role("searchbox").fill("retry policy")
-            page.keyboard.press("Enter")
-            page.wait_for_selector("#citations button")
-            assert "immediately" not in page.inner_text("#text")
-            assert "Never log" in page.inner_text("#text")
-            page.locator("#kind").select_option("decision")
-            page.locator(".record").first.click()
-            page.wait_for_timeout(800)
-            page.screenshot(path=str(DOC / "explorer.png"), full_page=True)
-            page.locator("#budget").focus()
-            page.keyboard.press("ArrowLeft")
-            page.wait_for_selector("#citations button")
-            assert "480" in page.inner_text("#measure")
-            assert page.locator("#usage").evaluate(
-                "m => m.value > 0 && m.value <= m.max"
+            page.wait_for_selector(".welcome")
+            assert page.locator("html").get_attribute("lang") == language
+            assert page.locator("html").get_attribute("dir") == (
+                "rtl" if language == "ar" else "ltr"
             )
-            assert page.locator("#kind").input_value() == "decision"
-            page.wait_for_timeout(1400)
-            page.locator("#routing").select_option("adaptive")
-            page.wait_for_selector("#citations button")
-            page.locator("#compact").check()
-            page.locator("#measure").filter(has_text="compact limit").wait_for()
-            page.locator("#compact").uncheck()
-            page.wait_for_selector("#citations button")
-            page.locator("#strict").check()
-            page.get_by_role("searchbox").fill("retry policy price")
-            page.keyboard.press("Enter")
-            page.locator("#support").filter(has_text="price").wait_for()
-            assert "30 second" not in page.inner_text("#text")
-            page.wait_for_timeout(1200)
-            page.screenshot(path=str(DOC / "review.png"), full_page=True)
-            page.locator("#strict").uncheck()
-            page.get_by_role("searchbox").fill("retry policy")
-            page.keyboard.press("Enter")
-            page.wait_for_selector("#citations button")
-            page.get_by_text("Graph", exact=True).click()
-            page.wait_for_selector("svg g")
-            page.screenshot(path=str(DOC / "graph.png"), full_page=True)
-            page.get_by_label("Center graph on a record").select_option(index=1)
-            page.wait_for_timeout(1700)
-            page.locator("svg g").first.focus()
-            page.keyboard.press("Enter")
-            page.wait_for_selector("#detail")
-            page.get_by_text("Handoffs", exact=True).click()
-            assert "dispatch-01" in page.inner_text("#other")
-            page.wait_for_timeout(1500)
-            page.get_by_text("Timeline", exact=True).click()
-            page.get_by_label("Session history").select_option("dispatch-01")
-            page.wait_for_selector(".timeline .record")
-            page.screenshot(path=str(DOC / "timeline.png"), full_page=True)
-            page.wait_for_timeout(1500)
-            page.get_by_text("Workspace", exact=True).click()
-            assert "SQLite check ok" in page.inner_text("#other")
-            page.wait_for_timeout(1200)
-            page.get_by_text("Evaluation", exact=True).click()
-            if (ASSETS / "results.json").is_file():
-                page.wait_for_selector("table")
-            page.wait_for_timeout(1300)
-            page.get_by_text("Privacy", exact=True).click()
-            page.get_by_role("checkbox").check()
-            page.get_by_role("checkbox").uncheck()
-            page.wait_for_timeout(1000)
-            page.get_by_text("Explorer", exact=True).click()
-            page.set_viewport_size({"width": 390, "height": 844})
-            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
-            page.screenshot(path=str(DOC / "mobile.png"), full_page=True)
-            page.set_viewport_size({"width": 320, "height": 640})
-            page.emulate_media(reduced_motion="reduce")
-            for section in ("Explorer", "Graph", "Timeline", "Workspace", "Evaluation"):
-                page.get_by_text(section, exact=True).click()
-                assert page.evaluate(
-                    "document.documentElement.scrollWidth<=innerWidth"
-                ), section
-            assert not errors, errors
-            video = page.video
-            ctx.close()
-            video.save_as(str(Path(sys.argv[1]) / "walkthrough.webm"))
-            print("Chrome", browser.version, "desktop + mobile OK")
-            browser.close()
+            assert page.locator("html").get_attribute("data-theme") == theme
+            print(language, theme, "contrast", contrast(), flush=True)
+            assert min(contrast()) >= 4.5
+            page.set_viewport_size({"width": 1440, "height": 900})
+            shot(f"welcome-{language}-{theme}")
+            page.locator(".welcome .hero button").last.click()
+            page.wait_for_selector("[data-nav=home]", state="attached")
+            for width, height in sizes:
+                page.set_viewport_size({"width": width, "height": height})
+                tag = f"{language}-{theme}-{width}"
+                fit(tag)
+                shot("home-" + tag)
+                if width in (1440, 360):
+                    page.locator("#page .head .primary").click()
+                    page.wait_for_selector("#output pre")
+                    shot("studio-" + tag)
+                    fit("studio-" + tag)
+                    nav("home")
+                log.append(tag)
+            for dest in [
+                "projects",
+                "memory",
+                "graph",
+                "agents",
+                "studio",
+                "sessions",
+                "activity",
+                "analytics",
+                "settings",
+            ]:
+                nav(dest)
+                if dest == "agents":
+                    page.wait_for_selector("pre")
+                fit(dest + tag)
+                if dest in ["agents", "graph", "settings"]:
+                    shot(dest + "-" + tag)
+            page.set_viewport_size({"width": 1366, "height": 768})
+            for dest in ["graph", "memory", "agents", "activity", "settings"]:
+                nav(dest)
+                if dest == "agents":
+                    page.wait_for_selector("pre")
+                fit(dest + language + theme)
+                if dest in ["graph", "agents"]:
+                    shot(dest + "-" + language + "-" + theme + "-1366")
+            page.keyboard.press("Control+k")
+            page.locator("[name=palette]").fill("retry")
+            page.keyboard.press("ArrowDown")
+            page.keyboard.press("Escape")
+            assert not page.locator("dialog").is_visible()
+            page.locator("#bar button").first.click()
+            assert "mini" in page.locator("#shell").get_attribute("class")
+            page.locator("#bar button").first.click()
+            nav("studio")
+            fill("query", "")
+            page.locator("#brief button").click()
+            page.wait_for_selector("#toast")
+            shot("validation-" + language + "-" + theme)
+        page.set_viewport_size({"width": 320, "height": 640})
+        nav("home")
+        fit("320")
+        print("matrix", len(log), log, flush=True)
+        (out / "matrix.json").write_text(
+            json.dumps({"conditions": log, "errors": errors}, ensure_ascii=False),
+            encoding="utf8",
+        )
+        assert not errors, errors
+        print("PASS", b.version)
     finally:
+        print("errors", errors[:5])
+        b.close()
         srv.shutdown()
         srv.server_close()
-
-
-if __name__ == "__main__":
-    with TemporaryDirectory() as temp:
-        run(Path(temp))
