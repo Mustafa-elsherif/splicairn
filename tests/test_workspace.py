@@ -154,3 +154,107 @@ def test_feedback_influences_selection_only_with_consent_and_history(engine):
     assert not plan_task(engine, "unrelated", learning=True)["learning"]["scores"]
     engine.forget(third)
     assert plan()["ids"] == [pin, b]
+
+
+def test_native_registration_requires_explicit_local_choice(
+    engine, tmp_path, monkeypatch
+):
+    with pytest.raises(ValueError):
+        Workspace().choose()
+    reg = Workspace([engine], picker=True, models=None)
+    monkeypatch.setattr("splicairn.workspace.choose_directory", lambda _: "")
+    assert reg.choose() is None
+    monkeypatch.setattr(
+        "splicairn.workspace.choose_directory", lambda _: "//remote/folder"
+    )
+    with pytest.raises(ValueError):
+        reg.choose()
+    folder = tmp_path / "approved"
+    folder.mkdir()
+    monkeypatch.setattr("splicairn.workspace.choose_directory", lambda _: str(folder))
+    key = reg.choose()
+    assert reg.resolve(key).root == folder and reg.choose() == key
+    assert reg.resolve(key).history() == []
+
+
+def test_locale_and_offline_demo():
+    import re
+    from pathlib import Path
+
+    from splicairn.browser import ASSETS
+
+    strings = (ASSETS / "locale.js").read_text(encoding="utf8")
+    keys = set()
+    for line in strings.splitlines():
+        if re.match(r"^\w+\|", line):
+            key, en, ar = line.split("|")
+            assert key not in keys and en.strip() and re.search("[\u0600-\u06ff]", ar)
+            keys.add(key)
+    for name in [
+        "views.js",
+        "app.js",
+        "icons.js",
+        "tokens.css",
+        "style.css",
+        "locale.js",
+        "layers.svg",
+    ]:
+        assert (ASSETS / name).read_bytes() == (Path("docs/demo") / name).read_bytes()
+    for name in ["app.js", "views.js"]:
+        code = (ASSETS / name).read_text(encoding="utf8")
+        assert (
+            set(
+                re.findall(
+                    r"\b(?:t|act|tool|label|head|section|empty)\('([a-zA-Z]+)'", code
+                )
+            )
+            <= keys
+        )
+        assert ".innerHTML" not in code
+
+
+def test_workspace_launcher(tmp_path, monkeypatch):
+    from splicairn.cli import execute, parser
+
+    launches = []
+    monkeypatch.setattr(
+        "splicairn.browser.serve",
+        lambda _, port, **kwargs: launches.append((port, kwargs)),
+    )
+    sample = str(tmp_path / "Dispatch")
+    other = tmp_path / "Other"
+    other.mkdir()
+
+    def launch(*flags):
+        return execute(
+            parser().parse_args(["--lexical", "workspace", "--sample", sample, *flags])
+        )
+
+    launch(
+        "--project",
+        str(other),
+        "--manage",
+        "--allow-picker",
+        "--no-browser",
+        "--port",
+        "7822",
+    )
+    port, opts = launches.pop()
+    assert port == 7822 and opts["manage"] and not opts["open_browser"]
+    registry = opts["workspace"]
+    assert registry.picker
+    assert {(row["name"], row["sample"]) for row in registry.listing()} == {
+        ("Dispatch", True),
+        ("Other", False),
+    }
+    launch()
+    _, opts = launches.pop()
+    assert not opts["manage"] and not opts["workspace"].picker
+    with pytest.raises(ValueError, match="separate"):
+        launch("--project", sample)
+    with pytest.raises(ValueError, match="16"):
+        launch(*(["--project", str(other)] * 17))
+    (other / "existing").touch()
+    with pytest.raises(ValueError, match="empty sample"):
+        execute(parser().parse_args(["workspace", "--sample", str(other)]))
+    assert not launches

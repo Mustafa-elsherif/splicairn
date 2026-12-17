@@ -170,6 +170,11 @@ def parser():
     w = command("workspace", "open authorized projects in a private workspace")
     w.add_argument("--project", action="append", default=[], metavar="DIR")
     w.add_argument("--sample", metavar="EMPTY_DIR")
+    w.add_argument(
+        "--allow-picker",
+        action="store_true",
+        help="allow a local user to authorize folders through the OS dialog",
+    )
     w.add_argument("--manage", action="store_true")
     w.add_argument("--no-browser", action="store_true")
     w.add_argument("--port", type=int, default=7864)

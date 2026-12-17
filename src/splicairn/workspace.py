@@ -5,6 +5,7 @@ import os
 import secrets
 import shutil
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -39,8 +40,30 @@ def preview(engine):
     }
 
 
+def choose_directory(arabic=False):
+    """Invoked only from a launcher that explicitly enabled the OS picker."""
+    from tkinter import Tk, filedialog
+
+    window = Tk()
+    window.withdraw()
+    try:
+        return filedialog.askdirectory(
+            parent=window,
+            mustexist=True,
+            initialdir=str(Path.cwd()),
+            title="اختر مجلد مشروع محلي للسماح بالوصول إليه"
+            if arabic
+            else "Authorize a local project folder for Splicairn",
+        )
+    finally:
+        window.destroy()
+
+
 class Workspace:
-    def __init__(self, engines=(), sample=None):
+    def __init__(self, engines=(), sample=None, *, picker=False, models="auto"):
+        self.picker = picker
+        self.models = models
+        self.lock = threading.Lock()
         self.items = {}
         self.sample = sample
         self.identity = {}
@@ -49,6 +72,31 @@ class Workspace:
                 raise ValueError("Duplicate project")
             self.items[secrets.token_hex(12)] = engine
             self.identity[engine.root] = engine.root.stat()
+
+    def choose(self, arabic=False):
+        if not self.picker or not self.lock.acquire(False):
+            raise ValueError("Picker unavailable")
+        try:
+            if len(self.items) >= 17:
+                raise ValueError("Project limit reached")
+            folder = choose_directory(arabic)
+            if not folder:
+                return None
+            if folder.startswith(("//", chr(92) * 2)):
+                raise ValueError("Use a local folder")
+            path = Path(folder).absolute()
+            if path.parent == path or path.resolve(strict=True) != path:
+                raise ValueError("Choose a link-free project directory")
+            for key, e in self.items.items():
+                if e.root == path:
+                    return key
+            engine = Engine(path, models=self.models)
+            key = secrets.token_hex(12)
+            self.identity[path] = path.stat()
+            self.items[key] = engine
+            return key
+        finally:
+            self.lock.release()
 
     def resolve(self, key):
         if not isinstance(key, str) or key not in self.items:
@@ -62,7 +110,7 @@ class Workspace:
 
     def listing(self):
         projects = []
-        for key, engine in self.items.items():
+        for key, engine in list(self.items.items()):
             with engine.db() as db:
                 meta = metadata(db)
             projects.append(
@@ -121,7 +169,7 @@ def launch(args):
         args.port,
         manage=args.manage,
         open_browser=not args.no_browser,
-        workspace=Workspace(engines, sample),
+        workspace=Workspace(engines, sample, picker=args.allow_picker, models=models),
     )
 
 

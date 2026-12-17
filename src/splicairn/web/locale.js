@@ -83,6 +83,9 @@ allowed|Authorized projects|المشاريع المصرّح بها
 open|Open project|فتح المشروع
 inspect|Inspect project|معاينة المشروع
 authorize|Authorize a folder in the terminal|السماح بالوصول إلى مجلد من الطرفية
+choose|Choose a folder on this device|اختيار مجلد على هذا الجهاز
+pickerHelp|Choose the project in the system dialog on the launcher computer. Access lasts until the server stops.|اختر المشروع من نافذة النظام على جهاز التشغيل. ينتهي الإذن عند إيقاف الخادم.
+pickerError|The folder picker is unavailable. Use the terminal command below.|نافذة اختيار المجلد غير متاحة. استخدم الأمر أدناه في الطرفية.
 grant|Run this from your trusted environment with an absolute project path. Repeat --project for each folder. Open the new private link.|شغّل الأمر في بيئتك الموثوقة مع المسار الكامل للمشروع. كرّر ‎--project لكل مجلد، ثم افتح الرابط الخاص الجديد.
 boundary|Only folders selected in the launcher are available. The browser cannot grant access to another path.|لا تتوفر إلا المجلدات التي اخترتها عند التشغيل. لا يستطيع المتصفح منح صلاحية الوصول إلى مسار آخر.
 sampleInfo|A fictional webhook service with a retry decision and a pending task. It stays separate from your projects.|خدمة تجريبية لإرسال الإشعارات، فيها قرار بشأن إعادة المحاولة ومهمة معلّقة. بياناتها منفصلة عن مشاريعك.
@@ -208,6 +211,8 @@ match|Topic match|تطابق الموضوع
 path|Symbol or path|رمز أو مسار
 state|Task status|حالة المهمة
 terms|Matching terms|كلمات متطابقة
+unratedEntry|Not yet reviewed|لم تتم مراجعته بعد
+unknown|Unknown|غير معروف
 scopeMiss|Outside scope|خارج النطاق
 uncertain|Uncertain relevance|الصلة غير مؤكدة
 limit|Selection limit|حدّ الاختيار

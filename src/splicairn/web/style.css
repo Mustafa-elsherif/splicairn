@@ -81,7 +81,16 @@ body>#toast{position:fixed;inset-inline-end:3vw;bottom:20px;z-index:7}
 progress{width:100%;accent-color:var(--action)}
 details summary{cursor:pointer;color:var(--link);font-weight:550}
 details[open] summary{margin-bottom:14px}
-.blur #page,.blur #modal{filter:blur(7px)}
+body.blur:not([data-route=settings]) #page,.blur #modal,.blur .projectBtn,.blur .crumb{filter:blur(7px)}
+#output,.section{scroll-margin-block-start:80px}
+#page .section .stack:empty{display:none}
+@media(max-width:900px){
+ #page:has(#brief) .columns{display:flex;flex-direction:column;align-items:stretch}
+ #page:has(#brief) .columns>div:first-child{display:contents}
+ #page:has(#brief) .columns>div:first-child>.section{order:2}
+ #brief textarea{min-height:94px}
+ #brief{margin:0}
+}
 #rail .mobileClose{display:none}
 @media(min-width:901px){
  #shell.mini{grid-template-columns:70px minmax(0,1fr)}
@@ -149,3 +158,9 @@ details[open] summary{margin-bottom:14px}
  .row time{font-size:13px}
 }
 
+
+.map{position:relative;width:100%;max-width:570px;aspect-ratio:360/235;margin-inline:auto}
+.map svg{position:absolute;width:100%;height:100%;color:var(--muted)}
+.map button{position:absolute;transform:translate(-50%,-50%);width:30%;font-size:var(--small);padding:5px}
+.map button:active{transform:translate(-50%,-50%)}
+@media(max-width:420px){.map button{min-height:32px}}

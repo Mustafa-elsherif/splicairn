@@ -165,6 +165,14 @@ def create(engine, port, *, manage=False, workspace=None):
                 a = json.loads(self.rfile.read(length))
                 if not isinstance(a, dict) or not a.get("action"):
                     raise ValueError("Unknown request")
+                if a["action"] == "choose":
+                    if not manage or set(a) - {"action", "project", "language"}:
+                        raise ValueError("No browser path registration")
+                    return self.send(
+                        json.dumps(
+                            {"key": registry.choose(a.get("language") == "ar")}
+                        ).encode()
+                    )
                 if a["action"] == "projects":
                     return self.send(
                         json.dumps(
@@ -172,6 +180,7 @@ def create(engine, port, *, manage=False, workspace=None):
                                 "projects": registry.listing(),
                                 "manage": manage,
                                 "default": default,
+                                "picker": manage and registry.picker,
                             }
                         ).encode()
                     )

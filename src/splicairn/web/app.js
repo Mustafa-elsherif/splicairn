@@ -3,6 +3,7 @@ const $=id=>document.getElementById(id), demo=document.body.hasAttribute('data-d
 const secret=location.hash.slice(1);
 if(!demo)history.replaceState(null,'',location.pathname);
 const pages=['home','projects','memory','agents','studio','graph','sessions','activity','analytics','settings'];
+let picker=false,connected=false;
 let route='projects',projects=[],current=null,data=null,info=null,manage=false,packet=null,monitor=null,busy=false,lastSearch='',filter='',expiry='',sessionDraft=null;
 const writable=()=>manage&&!demo;
 const live=()=>data.rows.filter(r=>r.status==='current');
@@ -102,8 +103,12 @@ async function api(action,args={},key=current?.key){
  const obj=await res.json();if(obj.error)throw Error(obj.error);return obj;
 }
 function connection(ok){
+ connected=ok;
  const status=$('connection');if(status)status.replaceChildren(h('span','dot'+(ok?'':' off')),small(t(demo?'static':ok?'online':'offline')));
 }
+document.addEventListener('pointerdown',e=>{
+ if($('shell').classList.contains('open')&&!$('rail').contains(e.target)&&!modal.open)setMenu(false);
+});
 function setMenu(open){
  $('shell').classList.toggle('open',open);
  $('stage').inert=open;
@@ -133,7 +138,7 @@ function nav(){
   if(key==='memory'&&info&&(issues().length+info.pending.length))b.append(badge(issues().length+info.pending.length,'warn'));
   menu.append(b)
  }
- const status=h('footer','');status.id='connection';rail.replaceChildren(logo,project,menu,status);connection(true);
+ const status=h('footer','');status.id='connection';rail.replaceChildren(logo,project,menu,status);connection(connected||demo);
  const crumb=div('crumb',h('span','clip muted',current?raw(current.name):'Splicairn'),icon('next',14),h('strong','',t(route)));
  const finder=act('search',palette,'search','search');finder.setAttribute('aria-label',t('palette'));finder.append(h('kbd','','Ctrl K'));
  const language=btn(lang==='ar'?'English':'العربية',()=>{lang=lang==='ar'?'en':'ar';rememberPref('language',lang);applyLocale();packet=null;draw()},'lang','ghost lang');
@@ -145,7 +150,7 @@ function nav(){
 }
 function setTheme(v){theme=v;rememberPref('theme',v);applyLocale();draw()}
 function draw(){
- nav();page.replaceChildren();
+ document.body.dataset.route=route;nav();page.replaceChildren();
  views[route]();
 }
 function palette(){
@@ -180,7 +185,14 @@ function monitoring(enabled){
  if(enabled&&writable())monitor=setInterval(()=>{if(!document.hidden&&!busy&&!modal.open)run(async()=>{
    const key=current.key;const r=await api('refresh');
    if(current.key!==key)return;
-   if(r.indexed+r.removed){packet=null;notify(t('ready'));await reload();if(['home','projects','activity'].includes(route))draw()}
+   if(info)info.refreshed=Date.now()/1000;
+   if(r.indexed+r.removed){
+    packet=null;planTicket++;notify(t('ready'));
+    if($('output'))$('output').replaceChildren(para(t('retryLoad')));
+    if($('matches'))$('matches').replaceChildren(para(t('retryLoad')));
+    await reload();
+    if(key===current?.key&&['home','projects','activity','graph','analytics'].includes(route))draw()
+   }
  })},30000);
 }
 async function reload(){
@@ -216,7 +228,7 @@ async function init(){
  $('shell').classList.toggle('mini',pref('mini','0')==='1');
  page.replaceChildren(empty('loading'));
  try{
-  const res=await api('projects');projects=res.projects;manage=res.manage;
+  const res=await api('projects');connected=true;projects=res.projects;manage=res.manage;picker=!!res.picker;
   if(res.default)await switchProject(projects.find(p=>p.key===res.default));else draw();
  }catch{nav();connection(false);page.replaceChildren(head('offline'),para(t('reconnect')),act('retry',init,'refresh'))}
 }

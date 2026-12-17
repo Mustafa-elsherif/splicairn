@@ -7,7 +7,7 @@ from collections import defaultdict
 from .retrieve import words
 
 
-def signals(db, session, query, ids):
+def signals(db, session: str, query: str, ids: set[int]) -> dict[int, float]:
     """Score repeated evidence usage from other local sessions, one vote per session."""
     terms = words(query)
     if not terms:

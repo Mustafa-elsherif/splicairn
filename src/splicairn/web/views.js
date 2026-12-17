@@ -12,7 +12,15 @@ function hero(children){
 }
 function addProject(){
  const cmd='python -m splicairn workspace --manage --no-browser --project "D:\\Projects\\YourProject"';
- dialog('authorize',stack(para(t('grant')),h('pre','',cmd),copyBtn(cmd),div('note',t('boundary'))))
+ const choose=act('choose',async()=>{
+  try{
+   const result=await api('choose',{language:lang});
+   if(!result.key)return;
+   projects=(await api('projects')).projects;
+   await switchProject(projects.find(p=>p.key===result.key))
+  }catch{notify(t('pickerError'),true)}
+ },'projects','primary');
+ dialog('add',stack(picker&&para(t('pickerHelp')),picker&&choose,h('h3','',t('authorize')),para(t('grant')),h('pre','',cmd),copyBtn(cmd),div('note',t('boundary'))))
 }
 function projectPage(){
  const candidates=projects.filter(p=>!p.sample),sample=projects.find(p=>p.sample);
@@ -188,7 +196,7 @@ async function compilePlan(){
  try{
   const result=await api('plan',{query:d.query,scope:d.scope.trim(),budget:Number(d.budget),bytes:Number(d.bytes),strict:!!d.strict,learning:!!d.learning});
   if(!f.isConnected||ticket!==planTicket)return;
-  packet=result;showPacket(packet)
+  packet=result;showPacket(packet);if(innerWidth<=900)$('output').parentElement.scrollIntoView({block:'start'})
  }catch(e){if(f.isConnected&&ticket===planTicket)$('output').replaceChildren(empty(errorKey(e.message)));throw e}
 }
 function studio(){
@@ -267,6 +275,25 @@ function analytics(){
  for(const r of feedback){try{const k=JSON.parse(r.body).outcome;if(['success','partial','failed'].includes(k)){const key=k==='partial'?'partialResult':k==='failed'?'failedResult':k;counts[key]=(counts[key]||0)+1}}catch{}}
  page.append(head('analytics'),cols([section('stats',stack(para(t('observed')),distribution(kinds))),section('status',distribution(data.status.counts))],[section('outcomes',stack(para(t('feedbackHelp')),distribution(counts),records(feedback)),null,feedback.length)]))
 }
+function neighbors(center,links,nodes,selectNode){
+ const others=[...new Set(links.map(([a,b])=>a===center.id?b:a))].slice(0,6).map(i=>nodes.get(i)).filter(Boolean);
+ const map=div('map');
+ if(!others.length)return null;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 235');svg.setAttribute('aria-hidden','true');
+ map.append(svg);
+ function node(n,x,y,cls){
+  const b=btn('',()=>selectNode(n),null,cls);b.append(raw(n.name,'clip'));b.title=n.name;
+  b.style.left=x/3.6+'%';b.style.top=y/2.35+'%';map.append(b);
+ }
+ others.forEach((n,i)=>{
+  const angle=Math.PI*2*i/others.length-Math.PI/2;
+  const x=180+123*Math.sin(angle),y=117+92*Math.cos(angle);
+  const edge=document.createElementNS(svg.namespaceURI,'line');
+  for(const [k,v] of Object.entries({x1:180,y1:117,x2:x,y2:y,stroke:'currentColor'}))edge.setAttribute(k,v);
+  svg.append(edge);node(n,x,y,'');
+ });
+ node(center,180,117,'primary');return map;
+}
 function graph(){
  const nodes=new Map(data.graph.nodes.map(n=>[n.id,n])),edges=data.graph.edges;
  const roles={'bound to':'bound','belongs to':'belongs','import candidate':'imports','call candidate':'calls','imported call':'calls'};
@@ -274,6 +301,7 @@ function graph(){
  function drawNode(n){
   const links=edges.filter(([a,b])=>a===n.id||b===n.id);
   right.replaceChildren(div('sheet',stack(flex(icon('graph'),raw(n.name)),small(local(n.kind)),typeof n.id==='number'?act('details',async()=>inspect(await api('inspect',{id:n.id})),'file'):'')));
+  const map=neighbors(n,links,nodes,drawNode);if(map)right.append(map);
   const group=links.map(([a,b,role])=>{
     const other=nodes.get(a===n.id?b:a);
     return other&&row(kindIcon(other.kind),raw(other.name),local(roles[role]||role),()=>drawNode(other),icon('arrow',15),'blue')
@@ -298,7 +326,11 @@ async function agentPanel(slot){
  const flags=()=>({events:events.querySelector('input').checked,checkpoint:checkpoint.querySelector('input').checked});
  async function show(){
   const config=(await api('agents',flags())).config;
-  const key=client.value;const cfg=JSON.stringify({[key==='VS Code'?'servers':'mcpServers']:{splicairn:config}},null,2);
+  const key=client.value;
+  const cfg=key==='Codex'?[
+   '[mcp_servers.splicairn]','command = '+JSON.stringify(config.command),'args = '+JSON.stringify(config.args),'',
+   '[mcp_servers.splicairn.env]',...Object.entries(config.env).map(([k,v])=>k+' = '+JSON.stringify(v))
+  ].join('\n'):JSON.stringify({[key==='VS Code'?'servers':'mcpServers']:{splicairn:config}},null,2);
   out.replaceChildren(pair('client',settings.hosts[key]?badge(t('available')):badge(t('untested'))),para(t('genericHint')),h('pre','',cfg),copyBtn(cfg),para(t('configHint')));
   tools.replaceChildren()
  }
@@ -319,7 +351,7 @@ function agents(){
 }
 function settings(){
  const choices=stack(label('language',select('language',[['en','English'],['ar','العربية']],lang,v=>{lang=v;rememberPref('language',v);applyLocale();packet=null;draw()})),label('theme',select('theme',['system','light','dark'],theme,setTheme)));
- const privacy=stack(para(t(demo?'demoInfo':'privacyDetail')));
+ const privacy=stack(para(t(demo?'demoInfo':'privacyDetail')),check('mask',document.body.classList.contains('blur'),v=>document.body.classList.toggle('blur',v)));
  if(writable()){
   privacy.append(check('monitor',!!monitor,monitoring),small(t('monitorInfo')),
   form([label('retention',input('retention',expiry))],'save',d=>{
