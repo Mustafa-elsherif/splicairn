@@ -10,7 +10,19 @@ Use the CLI, Python SDK or a local MCP client. No account, API key or hosted inf
 
 ![The Dispatch decision, its source hash, neural scores and cited context in the local inspector](https://raw.githubusercontent.com/Mustafa-elsherif/splicairn/main/docs/explorer.png)
 
-## Active project memory · source preview
+## Bilingual workspace · source preview
+
+Open a local project, preview what will be indexed and review suggested decisions. Prepare a cited packet in Context Studio, check a proposed action and resume a handoff. Choose English or العربية in the header. The screenshot above and the published walkthrough show the earlier release.
+
+With the development checkout's src directory on PYTHONPATH and existing dependencies, try the fictional sample in a new directory.
+
+```sh
+python -m splicairn --lexical workspace --sample Dispatch --manage --no-browser
+```
+
+Open the printed private link. See the [workspace guide](docs/workspace.md) for real projects and [action validation results](docs/phase45.md) for the limits of the experimental controls.
+
+### Single-project commands
 
 The development checkout adds a review queue, task planning, advisory policy checks and structured agent handoffs. Try them with a prepared local environment and the sample below. The published 0.3.0 packages predate these commands.
 

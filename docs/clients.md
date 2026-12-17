@@ -2,6 +2,12 @@
 
 Run `splicairn --root /work/dispatch index` before connecting and after changing source files. Substitute an absolute reviewed checkout and the full path to your installed executable. Follow the [stdio example](guide.md#mcp-via-stdio). Keep a separate configuration per workspace. Do not add server settings from untrusted repositories. A connected host can read history, including obsolete content.
 
+## Workspace integration center
+
+In [Agents](workspace.md), choose a host and review the generated snippet. Codex uses TOML, VS Code uses a servers object and generic clients get an mcpServers object. Verify the schema with your installed host before using it. The command and arguments are local and per project. Only enable event or checkpoint writes for trusted integrations. No host configuration is edited.
+
+Available means a command name was found on PATH. Untested means no host verification was made. A successful server test verifies initialization and tool discovery via the local MCP SDK. Blocked means that probe failed. None of these establishes a live session, host configuration or host compatibility.
+
 ## Source preview · Phase 4
 
 For a host with a trusted local stdio configuration, point the command at the existing Python interpreter. Set PYTHONPATH to the absolute src directory of this checkout. Keep the host's offline flags in the child process environment.
