@@ -1,4 +1,4 @@
-"""Loopback-only browser. No cross-origin access, writes, file serving or remote assets."""
+"""Loopback-only browser. No cross-origin access, file serving or remote assets."""
 
 import json
 import secrets
@@ -11,6 +11,8 @@ from pathlib import Path
 ASSETS = Path(__file__).with_name("web")
 MIME = {
     "index.html": "text/html",
+    "activity.js": "text/javascript",
+    "activity.css": "text/css",
     "app.js": "text/javascript",
     "style.css": "text/css",
     "mark.svg": "image/svg+xml",
@@ -18,7 +20,71 @@ MIME = {
 }
 
 
-def create(engine, port):
+def activity(engine, a, manage):
+    from .continuity import append, guard, latest
+    from .planner import plan_task
+    from .project import overview, review
+
+    action = a.get("action")
+    if action == "inspect":
+        return engine.evidence(a.get("id"))
+    if action == "overview":
+        return {
+            **overview(engine),
+            "latest": latest(engine),
+            "manage": manage,
+            "lexical": engine.models is None,
+        }
+    if action == "plan":
+        return plan_task(
+            engine,
+            a.get("query"),
+            scope=a.get("scope", ""),
+            budget=a.get("budget", 1024),
+            byte_limit=a.get("bytes", 8192),
+        )
+    if action == "guard":
+        return guard(engine, a.get("operation"), a.get("target"))
+    if not manage:
+        raise ValueError("Start ui --manage for changes")
+    if action == "refresh":
+        return engine.index(active=True)
+    if action == "review":
+        return review(engine, a.get("id"), a.get("approve"))
+    if action in ("handoff", "outcome"):
+        return append(
+            engine, action, a.get("record"), source="fieldbook", ttl=a.get("ttl")
+        )
+    if action == "forget":
+        engine.evidence(a.get("id"))
+        engine.forget(a["id"])
+        return {"deleted": a["id"]}
+    if action == "compact":
+        return engine.compact()
+    if action == "save" and a.get("kind") in (
+        "task",
+        "decision",
+        "constraint",
+        "instruction",
+        "failure",
+        "completed",
+        "requirement",
+        "question",
+        "preference",
+        "architecture",
+    ):
+        return engine.remember(
+            a["kind"],
+            a.get("topic"),
+            a.get("body"),
+            correct=a.get("correct"),
+            ttl=a.get("ttl"),
+            source="fieldbook",
+        )
+    raise ValueError("Unknown request")
+
+
+def create(engine, port, *, manage=False):
     secret = secrets.token_urlsafe(32)
     guard = threading.BoundedSemaphore(2)
 
@@ -68,11 +134,14 @@ def create(engine, port):
                 if not 0 < length < 8192:
                     raise ValueError("Bad request size")
                 a = json.loads(self.rfile.read(length))
-                if not isinstance(a, dict) or a.get("action") not in ("load", "search"):
+                if not isinstance(a, dict) or not a.get("action"):
                     raise ValueError("Unknown request")
-                if a["action"] == "load":
+                if a.get("action") not in ("load", "search"):
+                    result = activity(engine, a, manage)
+                elif a["action"] == "load":
                     result = {
                         "status": engine.status(),
+                        "manage": manage,
                         "rows": engine.history()[:1200],
                         "graph": engine.network(limit=1200),
                     }
@@ -118,9 +187,10 @@ def create(engine, port):
     return srv, "http://" + srv.host + "/#" + secret
 
 
-def serve(engine, port):
-    srv, url = create(engine, port)
+def serve(engine, port, *, manage=False, open_browser=True):
+    srv, url = create(engine, port, manage=manage)
     print("Private viewer link (keep local)", url, flush=True)
-    threading.Timer(0.3, lambda: webbrowser.open(url)).start()
+    if open_browser:
+        threading.Timer(0.3, lambda: webbrowser.open(url)).start()
     with srv:
         srv.serve_forever()

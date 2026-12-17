@@ -5,6 +5,7 @@ history.replaceState(null,'',location.pathname);
 const demo=document.body.hasAttribute('data-demo');
 let state, hits, selected, tab=0, ticket=0;
 const titles=['Find the thread.','Follow the evidence.','Resume the work.','Measure recall.','Control visibility.','Trace the changes.','Inspect the workspace.'];
+titles.push("Plan the next change.");
 const nav=[...document.querySelectorAll('nav button')];
 function el(tag,text,cls){
  const n=document.createElement(tag);
@@ -98,13 +99,14 @@ async function page(i){
  $('shortcuts').hidden=!demo||i!==0;
  $('controls').hidden=demo||i!==0;
  const o=$('other');o.hidden=i===0;o.replaceChildren();
+ if(i===7)activity(o);
  if(i===0)list();
  if(i===1)chart(o);
  if(i===2){
   for(const session of new Set(state.rows.map(r=>r.session))){
    const entries=state.rows.filter(r=>r.session===session);
    o.append(el('h2',session+' / '+entries.length+' records'));
-   for(const r of entries.filter(r=>['checkpoint','task','decision','event'].includes(r.kind)))o.append(record(r));
+   for(const r of entries.filter(r=>['checkpoint','task','decision','event','handoff','outcome'].includes(r.kind)))o.append(record(r));
   }
  }
  if(i===3){
@@ -123,7 +125,7 @@ async function page(i){
   }catch{if(tab===3)o.append(el('p','No evaluation file installed.'))}
  }
  if(i===4){
-  o.append(el('h2',demo?'Static sample only':'Read-only loopback session'),el('p','No telemetry. Visibility controls apply only to this tab. The database remains on disk. Delete memories with splicairn forget ID. Remove indexed files at source and reindex. Exports and backups require separate removal.'));
+  o.append(el('h2',demo?'Static sample only':state.manage?'Local editing enabled':'Read-only loopback session'),el('p','No telemetry. Visibility controls apply only to this tab. The database remains on disk. Delete memories with splicairn forget ID. Remove indexed files at source and reindex. Exports and backups require separate removal.'));
   const mask=el('input');mask.type='checkbox';mask.checked=document.body.classList.contains('masked');
   mask.onchange=()=>document.body.classList.toggle('masked',mask.checked);
   const label=el('label','Blur record text when screen sharing');label.append(mask);o.append(label);
@@ -220,7 +222,7 @@ function sample(q,budget){
   $('budget').oninput=()=>$('amount').value=$('budget').value;
   $('budget').onchange=search;
   $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').textContent);$('message').textContent='Copied context.'}catch{$('message').textContent='Select the text and copy manually.'}};
-  document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();page(0);$('q').focus()}});
-  page(0);if(demo){$('q').value='retry policy';search()}
+  document.addEventListener('keydown',e=>{if(e.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();page(0);$('q').focus()}});
+  if(demo)$('active').hidden=true;page(state.manage?7:0);if(demo){$('q').value='retry policy';search()}
  }catch(e){$('message').textContent=e.message}
 })();

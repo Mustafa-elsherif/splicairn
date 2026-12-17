@@ -200,3 +200,32 @@ async def test_agent_tools(engine):
     assert "Risky" in str(
         await read.call_tool("action_guard", {"operation": "run", "target": "test"})
     )
+
+
+def test_manage_gate_and_controls(engine):
+    from splicairn.browser import activity
+
+    def call(action, **args):
+        return activity(engine, {"action": action, **args}, True)
+
+    for action in (
+        "forget",
+        "save",
+        "handoff",
+        "refresh",
+        "outcome",
+        "review",
+        "compact",
+    ):
+        with pytest.raises(ValueError):
+            activity(engine, {"action": action}, False)
+    assert call("refresh")["indexed"] == 0
+    assert call("overview")["manage"]
+    a = call("save", topic="email", kind="task", body="check email")["id"]
+    assert call("inspect", id=a)["topic"] == "email"
+    assert call("plan", query="email")["ids"] == [a]
+    assert call("guard", operation="run", target="test")["advisory"]
+    assert call("forget", id=a)["deleted"] == a
+    assert call("compact")["expired_removed"] == 0
+    with pytest.raises(ValueError):
+        call("save", kind="code")

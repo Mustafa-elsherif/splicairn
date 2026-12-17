@@ -147,9 +147,12 @@ def parser():
         help="allow structured handoffs and outcomes",
     )
     mcp.add_argument("--allow-checkpoint", action="store_true")
-    command("ui", "serve read-only local inspector").add_argument(
-        "--port", type=int, default=7864
+    ui = command("ui", "serve local Fieldbook (read-only by default)")
+    ui.add_argument(
+        "--manage", action="store_true", help="enable local project and memory changes"
     )
+    ui.add_argument("--no-browser", action="store_true")
+    ui.add_argument("--port", type=int, default=7864)
     return p
 
 
@@ -281,7 +284,7 @@ def execute(a):
     if cmd == "ui":
         from .browser import serve
 
-        serve(e, a.port)
+        serve(e, a.port, manage=a.manage, open_browser=not a.no_browser)
 
 
 def main():
