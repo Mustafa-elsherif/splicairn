@@ -229,3 +229,180 @@ def test_manage_gate_and_controls(engine):
     assert call("compact")["expired_removed"] == 0
     with pytest.raises(ValueError):
         call("save", kind="code")
+
+
+def test_manifests_and_ignored_changes(engine):
+    from splicairn.project import dependencies
+
+    assert dependencies(
+        "pyproject.toml", b'[project]\ndependencies=["numpy>=1","requests"]'
+    ) == ["numpy", "requests"]
+    assert dependencies("go.mod", b"require example.org/lib v1.0") == [
+        "example.org/lib"
+    ]
+    assert dependencies("Cargo.toml", b'[dependencies]\nserde="1"') == ["serde"]
+    assert dependencies("requirements.txt", b"flask==2\nhttps://example.org/file") == [
+        "flask"
+    ]
+    assert dependencies("package.json", b"oops") == []
+    with pytest.raises(ValueError):
+        review(engine, 1, True)
+    with pytest.raises(ValueError):
+        review(engine, True, True)
+    root = engine.root
+    doc = root / "guide.md"
+    doc.write_text("Decision[alpha]: choose one")
+    engine.index(active=True)
+    import os
+
+    os.utime(doc, (1000000000, 1000000000))
+    assert engine.index(active=True)["indexed"] == 0
+    assert len(overview(engine)["pending"]) == 1
+    (root / ".gitignore").write_text("guide.md")
+    assert engine.index(active=True)["removed"] == 1
+    assert not overview(engine)["pending"] and not engine.history()
+
+
+def test_concurrent_approval_and_isolation(engine, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    (engine.root / "notes.md").write_text("Requirement[api]: Return 204")
+    engine.index(active=True)
+    item = overview(engine)["pending"][0]
+
+    def approve(_):
+        try:
+            return review(engine, item["id"], True)["state"]
+        except ValueError:
+            return "rejected"
+
+    with ThreadPoolExecutor(4) as pool:
+        assert sorted(pool.map(approve, range(4))) == ["rejected"] * 3 + ["stored"]
+    other = tmp_path / "other"
+    other.mkdir()
+    isolated = Engine(other, models=None)
+    assert plan_task(isolated, "api")["abstained"]
+    assert "204" in plan_task(engine, "api")["text"]
+    assert not overview(isolated)["recent"]
+
+
+def test_typed_transfer(engine, tmp_path):
+    import json
+
+    from splicairn.continuity import parse_record
+
+    with pytest.raises(ValueError):
+        engine.remember("handoff", "h", "untyped")
+    with pytest.raises(ValueError):
+        parse_record("[]garbage")
+    with pytest.raises(ValueError):
+        append(engine, "unknown", {})
+    with pytest.raises(ValueError):
+        append(engine, "handoff", {})
+    with pytest.raises(ValueError):
+        append(engine, "outcome", {})
+    report = dict.fromkeys(HANDOFF, "no outstanding issues")
+    append(engine, "handoff", report)
+    dest = tmp_path / "handoff.json"
+    engine.export(dest)
+    data = json.loads(dest.read_text())
+    root = tmp_path / "new"
+    root.mkdir()
+    fresh = Engine(root, models=None)
+    fresh.transfer(dest, trusted=True)
+    assert latest(fresh)["handoff"] == report
+    for kind in ["outcome", "handoff"]:
+        data["records"][0].update(kind=kind, body="{}")
+        dest.write_text(json.dumps(data))
+        with pytest.raises(ValueError):
+            fresh.transfer(dest, trusted=True)
+
+
+def test_active_commands(engine, monkeypatch, capsys):
+    import io
+    import json
+
+    from splicairn.cli import main
+
+    def run(*args):
+        monkeypatch.setattr(
+            "sys.argv", ["splicairn", "--root", str(engine.root), "--lexical", *args]
+        )
+        main()
+        return capsys.readouterr().out
+
+    (engine.root / "decisions.md").write_text("Decision[retry]: wait 2s")
+    assert json.loads(run("refresh"))["indexed"] == 1
+    i = json.loads(run("project"))["pending"][0]["id"]
+    assert "stored" in run("review", str(i), "approve")
+    assert "wait 2s" in run("--pretty", "plan", "retry")
+    assert "advisory" in run("guard", "write", "src/demo")
+    monkeypatch.setattr(
+        "sys.stdin", io.StringIO(json.dumps(dict.fromkeys(HANDOFF, "abc")))
+    )
+    assert "stored" in run("handoff")
+    assert "abc" in run("latest")
+
+
+@pytest.mark.asyncio
+async def test_events_stdio(engine):
+    import json
+    import os
+    import sys
+
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+
+    keys = (
+        "PYTHONPATH",
+        "SPLICAIRN_HOME",
+        "TEMP",
+        "TMP",
+        "PYTHONUTF8",
+        "PYTHONDONTWRITEBYTECODE",
+        "PIP_NO_INDEX",
+        "PIP_DISABLE_PIP_VERSION_CHECK",
+        "GIT_ALLOW_PROTOCOL",
+        "GIT_LFS_SKIP_SMUDGE",
+        "GIT_NO_LAZY_FETCH",
+        "HF_HUB_OFFLINE",
+        "HF_DATASETS_OFFLINE",
+        "TRANSFORMERS_OFFLINE",
+        "UV_OFFLINE",
+        "UV_PYTHON_DOWNLOADS",
+        "UV_NO_SYNC",
+    )
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=[
+            "-m",
+            "splicairn",
+            "--lexical",
+            "--root",
+            str(engine.root),
+            "mcp",
+            "--allow-events",
+        ],
+        env={k: os.environ[k] for k in keys if k in os.environ},
+    )
+    engine.remember("decision", "queue", "Drain jobs")
+    async with stdio_client(params) as streams, ClientSession(*streams) as client:
+        await client.initialize()
+        assert "Drain jobs" in str(
+            (await client.call_tool("task_plan", {"query": "queue"})).content
+        )
+        assert not (
+            await client.call_tool(
+                "record_event",
+                {
+                    "kind": "handoff",
+                    "record": json.dumps(dict.fromkeys(HANDOFF, "jobs")),
+                },
+            )
+        ).isError
+        assert (
+            await client.call_tool(
+                "record_event", {"kind": "instruction", "record": "{}"}
+            )
+        ).isError
+    assert latest(engine)["handoff"]["objective"] == "jobs"

@@ -23,7 +23,8 @@ def clean(value: str, limit: int = 8000) -> str:
         or not value.strip()
         or len(value) > limit
         or re.search(
-            r"[\x00-\x08\x0b-\x1f\u202a-\u202e\u2066-\u2069]", value.replace("\r", "")
+            r"[\x00-\x08\x0b-\x1f\u202a-\u202e\u2066-\u2069\ud800-\udfff]",
+            value.replace("\r", ""),
         )
     ):
         raise ValueError(

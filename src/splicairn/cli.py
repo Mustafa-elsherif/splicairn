@@ -61,7 +61,7 @@ def parser():
     m = command("models", "download and verify local neural models")
     m.add_argument("names", nargs="*", default=list(DEFAULT), metavar="MODEL")
     r = command("remember", "record a memory or supersede a version")
-    r.add_argument("kind", choices=sorted(KINDS))
+    r.add_argument("kind", choices=sorted(KINDS.keys() - {"outcome", "handoff"}))
     r.add_argument("topic")
     r.add_argument("body")
     r.add_argument("--source", default="owner")

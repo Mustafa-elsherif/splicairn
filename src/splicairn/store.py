@@ -259,6 +259,8 @@ class Store:
         sequence: int | None = None,
         importance: float = 0.5,
     ):
+        if kind in {"outcome", "handoff"}:
+            raise ValueError("Use the structured handoff or outcome interface")
         with self.db(True) as db:
             return self._put(
                 db,
@@ -591,7 +593,7 @@ class Store:
                 )
             }
             for r in rows
-            if r["kind"] != "code" and r["status"] == "current"
+            if r["kind"] not in {"code", "outcome"} and r["status"] == "current"
         ]
         encoded = json.dumps({"format": 1, "records": data}, ensure_ascii=False)
         if len(data) > 1000 or len(encoded.encode()) > 4000000:
@@ -634,6 +636,12 @@ class Store:
                 or (r["expires"] is not None and type(r["expires"]) not in (int, float))
             ):
                 raise ValueError("Malformed or duplicate handoff record")
+            if r["kind"] == "outcome":
+                raise ValueError("Outcome references are project-local")
+            if r["kind"] == "handoff":
+                from .continuity import HANDOFF, fields, parse_record
+
+                fields(parse_record(r["body"]), HANDOFF)
             ids.add(r["id"])
         results = []
         translated = {}

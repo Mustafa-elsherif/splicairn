@@ -191,6 +191,10 @@ def review(engine, ident, approve):
     if type(ident) is not int or not 0 < ident < 2**63 or type(approve) is not bool:
         raise ValueError("Invalid review")
     with engine.db(True) as db:
+        if not db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='suggestions'"
+        ).fetchone():
+            raise ValueError("Run refresh before reviewing suggestions")
         item = db.execute(
             "SELECT s.*,i.hash FROM suggestions s JOIN inventory i USING(path) WHERE id=? AND state='pending'",
             (ident,),

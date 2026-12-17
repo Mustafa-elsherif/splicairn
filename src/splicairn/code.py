@@ -239,7 +239,13 @@ def scan(root: Path, known: dict, *, tracker=None):
     def fail(e):
         raise e
 
+    visited = 0
     for folder, dirs, files in os.walk(root, onerror=fail):
+        if tracker:
+            tracker.check()
+        visited += len(dirs) + len(files)
+        if visited > 200000:
+            raise RuntimeError("Too many directory entries. Narrow your project root.")
         here = Path(folder)
         local = rules.get(here.parent, [])
         ignore = here / ".gitignore"
@@ -295,6 +301,8 @@ def scan(root: Path, known: dict, *, tracker=None):
                 ):
                     raise ValueError()
                 st = (here / f).lstat()
+                if st.st_size > 512000:
+                    raise ValueError("Oversized source")
                 total += st.st_size
                 if total > 100_000_000 or len(seen) >= 10000:
                     raise RuntimeError(

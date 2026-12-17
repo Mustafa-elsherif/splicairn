@@ -79,7 +79,7 @@ def _candidates(engine, db, keys, scope):
     return rows, recent, len(matches) > LIMIT
 
 
-def _compile(rows, ranked, excluded, warnings, counter, budget, byte_limit):
+def _compile(ranked, excluded, warnings, counter, budget, byte_limit):
     text = ""
     citations = []
     count = counter.tokens if counter else lambda s: len(s.encode())
@@ -215,7 +215,6 @@ def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192):
         warnings.add("No reliable evidence for this request")
     counter = neural.focus_counter() if engine.models == "auto" else engine.models
     packet = _compile(
-        rows,
         pins + [(r, why) for _, r, why in choices],
         excluded,
         warnings,
