@@ -10,6 +10,18 @@ Use the CLI, Python SDK or a local MCP client. No account, API key or hosted inf
 
 ![The Dispatch decision, its source hash, neural scores and cited context in the local inspector](https://raw.githubusercontent.com/Mustafa-elsherif/splicairn/main/docs/explorer.png)
 
+## Active project memory · source preview
+
+The development checkout adds a review queue, task planning, advisory policy checks and structured agent handoffs. Try them with a prepared local environment and the sample below. The published 0.3.0 packages predate these commands.
+
+```sh
+python -m splicairn --root Dispatch --lexical refresh
+python -m splicairn --root Dispatch --lexical plan "retry policy"
+python -m splicairn --root Dispatch --lexical ui --manage
+```
+
+Set PYTHONPATH to this checkout's src directory and create Dispatch first. See [offline setup and daily workflow](docs/active.md), [MCP permissions](docs/clients.md) and [the two-parameter editing study](docs/active-evaluation.md). The new planner preserved mandatory instructions in those trials. It did not improve editing success.
+
 ## Recover a decision in two sessions
 
 **Already installed?** Start with a new, empty Dispatch directory. This example works offline without model weights.

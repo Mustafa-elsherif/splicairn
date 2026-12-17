@@ -2,6 +2,14 @@
 
 Use GitHub private vulnerability reporting on this repository for coordinated disclosure. If unavailable, ask the maintainer for a private channel without sharing sensitive details. Include version, operating system and a synthetic reproducer. Never post a database, credential, private code snippet or inspector link in a public issue.
 
+## Active memory in the source checkout
+
+Fieldbook stays read-only by default. Anyone holding the private link for a process launched with **ui --manage** can change or delete memory, approve rules, purge expired records and refresh the selected root. Never share that URL. Handoff JSON from the browser is plaintext. Check every imported field. The CLI's trusted transfer path can import rules. A successful integrity check or decryption cannot establish that their contents are safe.
+
+A watcher enumerates the selected root and reads eligible content after detected changes. Metadata reuse can miss timestamp-preserving edits. Use **refresh --verify** on a stable tree. Source hashes are checked again for cited records. Path change history can retain removed filenames. Suggestions from Markdown stay separate from confirmed rules. Reviewed claims remain anchored to their source. Ignore rules do not erase earlier history, backups or manually captured memories. A trusted owner must review these separately.
+
+The optional MCP **--allow-events** flag permits reported handoffs and outcomes. Cancellation is best effort before commit. Unverified reports can contain false claims. The action guard only matches specific rule topics and risk patterns. No operation is intercepted. Agents still need explicit permissions, independent checks and their own sandbox.
+
 ## Trust boundaries
 
 * Run under a dedicated user where practical. Store state on an encrypted volume with owner-only permissions. The trust boundary is your OS user and trusted local client. SQLite, embeddings, WAL, default transfers and backups are unencrypted. A project root is isolated by a digest of its canonical path. A different checkout at the same path inherits memory. Use a fresh state directory for a different trust domain.

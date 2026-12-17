@@ -2,6 +2,24 @@
 
 Run `splicairn --root /work/dispatch index` before connecting and after changing source files. Substitute an absolute reviewed checkout and the full path to your installed executable. Follow the [stdio example](guide.md#mcp-via-stdio). Keep a separate configuration per workspace. Do not add server settings from untrusted repositories. A connected host can read history, including obsolete content.
 
+## Source preview · Phase 4
+
+For a host with a trusted local stdio configuration, point the command at the existing Python interpreter. Set PYTHONPATH to the absolute src directory of this checkout. Keep the host's offline flags in the child process environment.
+
+```json
+{
+  "command": "/absolute/path/to/python",
+  "args": ["-m", "splicairn", "--root", "/work/dispatch", "--lexical", "mcp"],
+  "env": {"PYTHONPATH": "/work/splicairn/src", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "HF_DATASETS_OFFLINE": "1"}
+}
+```
+
+Run refresh locally first. Use latest_handoff, task_plan, evidence and action_guard for a review loop. strict=true on task_plan retains only mandatory rules when the packet needs review. In neural mode suggest_topics can propose possible scopes. An MCP check cannot intercept arbitrary actions.
+
+Add --allow-events after mcp only for a trusted client that should append explicit handoffs or outcomes using record_event. Its record argument is a JSON string [in the documented format](active.md). The older --allow-checkpoint flag is separate. Neither switch exposes policy approval, indexing, deletion or arbitrary file reads. A host can still read previously indexed content and influence future handoffs. Configure the host to keep data local.
+
+The Python MCP SDK exercised the new planning and handoff tools over real stdio on Windows. External agent hosts remain pending verification for these tools. The earlier results below describe their respective older interfaces.
+
 ## Evidence from Windows
 
 The following checks used an isolated Dispatch project and lexical retrieval. They did not require a paid inference call. Host registration, connection, tool execution and answer quality are different checks.
