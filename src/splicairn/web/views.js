@@ -165,11 +165,12 @@ function warning(s){
 function showPacket(p){
  const body=stack(flex(badge(p.topic?raw(p.topic):t('all')),small(p.bytes+' '+t('bytes')),p.tokens!=null&&small(p.tokens+' '+t('tokens'))));
  const warnings=[...new Set(p.warnings.map(warning))];
+ if(p.learning?.requested)body.append(div('note',t(p.learning.reordered.length?'learnUsed':'learnNone')));
  if(p.abstained)warnings.push(t('abstained'));
  if(warnings.length)body.append(div('note warn',warnings.join(' ')));
  if(p.missing.length)body.append(pair('missing',raw(p.missing.join(', '))));
  body.append(para(t('trust')));
- if(p.text)body.append(h('pre','',p.text),actions(copyBtn([t('trust'),...warnings,p.text].join('\n'),'copyPacket'),writable()&&act('feedback',()=>report(p),'analytics')));
+ if(p.text)body.append(h('pre','',p.text),actions(copyBtn([t('trust'),...warnings,p.text].join('\n'),'copyPacket'),writable()&&!p.learning?.reordered.length&&act('feedback',()=>report(p),'analytics')));
  const citation=c=>row(kindIcon(c.kind),raw(c.topic),flex(t(reasons[c.reason]||'terms'),code(c.anchor||c.source)),async()=>inspect(await api('inspect',{id:c.id})));
  body.append(section('reasons',list(p.citations.map(citation)),null,p.citations.length));
  if(p.excluded.length){

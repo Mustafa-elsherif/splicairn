@@ -77,3 +77,80 @@ def test_tools(engine):
     names = asyncio.run(discover(engine, True))["tools"]
     assert {"task_plan", "action_guard", "record_event"} <= set(names)
     assert "checkpoint" not in names
+
+
+from splicairn.continuity import append
+from splicairn.mapping import parameters, validate_action
+from splicairn.planner import plan_task
+
+
+def test_mapping_requires_complete_live_claim():
+    fields = {"start": (0, 9), "step": (1, 9)}
+    row = {
+        "kind": "decision",
+        "topic": "samples",
+        "status": "current",
+        "body": "samples; start=3; step=2",
+    }
+    contract = parameters([row], "samples", fields)
+    assert validate_action({"start": 3, "step": 2}, contract)
+    for proposal in [None, {}, {"start": 3, "step": True}, {"start": 2, "step": 3}]:
+        assert not validate_action(proposal, contract)
+    for bad in [
+        "samples; start=3; step=0",
+        "samples; start=3; step=2; cost=3",
+        "samples; step=2; start=3",
+        "samples; start=3; step=foo",
+    ]:
+        assert not parameters([row | {"body": bad}], "samples", fields)
+    assert not parameters([row, row], "samples", fields)
+    assert not parameters([row | {"status": "conflict"}], "samples", fields)
+
+
+def test_feedback_influences_selection_only_with_consent_and_history(engine):
+    pin = engine.remember("instruction", "stability", "Keep the API")["id"]
+    a, b = [
+        engine.remember("decision", name, "Cache retry " + name)["id"]
+        for name in ["alpha", "bravo"]
+    ]
+
+    def plan(learn=True):
+        return plan_task(engine, "cache retry", learning=learn, budget=96)
+
+    assert plan()["ids"] == [pin, b]
+
+    def vote(session, source="owner", value="ok"):
+        return append(
+            Engine(engine.root, session, None),
+            "outcome",
+            {
+                "task": "cache retry tests",
+                "outcome": "success",
+                "tests": value,
+                "missing": "none",
+                "corrections": "none",
+                "conflicts": "none",
+                "used": [a],
+                "selected": [a, b],
+                "incorrect": [],
+                "unnecessary": [b],
+            },
+            source=source,
+        )["id"]
+
+    for i in range(4):
+        vote("repeat", value=str(i))
+        vote("agent" + str(i), "mcp")
+    vote("first")
+    vote("two")
+    assert not plan()["learning"]["scores"]
+    third = vote("three")
+    assert plan()["ids"] == [pin, a]
+    assert plan(False)["ids"] == [pin, b]
+    assert plan_task(engine, "cache retry", scope="bravo", learning=True)["ids"] == [
+        pin,
+        b,
+    ]
+    assert not plan_task(engine, "unrelated", learning=True)["learning"]["scores"]
+    engine.forget(third)
+    assert plan()["ids"] == [pin, b]

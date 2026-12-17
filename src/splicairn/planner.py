@@ -165,10 +165,20 @@ def suggest_topics(engine, query: str) -> dict:
     }
 
 
-def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192, strict=False):
+def plan_task(
+    engine,
+    query,
+    *,
+    scope="",
+    budget=1024,
+    byte_limit=8192,
+    strict=False,
+    learning=False,
+):
     query = clean(query, 1000)
     if (
-        type(strict) is not bool
+        type(learning) is not bool
+        or type(strict) is not bool
         or type(budget) is not int
         or not 32 <= budget <= 32768
         or type(byte_limit) is not int
@@ -186,6 +196,20 @@ def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192, strict=F
         raise ValueError("Use at most 40 distinct task terms")
     with engine.db() as db:
         rows, recent, limited = _candidates(engine, db, keys or title_terms, scope)
+        scores = {}
+        if learning:
+            from .learning import signals
+
+            scores = signals(
+                db,
+                engine.session,
+                query,
+                {
+                    i
+                    for i, r in rows.items()
+                    if r["kind"] in CLAIM | WORK | {"code"} and r["status"] == "current"
+                },
+            )
     warnings = set()
     if limited:
         warnings.add("Candidate window limited")
@@ -249,6 +273,17 @@ def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192, strict=F
             )
             choices.append((score, r, reason))
     choices.sort(reverse=True, key=lambda item: item[0])
+    changed = []
+    if scores:
+        from .learning import prioritize
+
+        updated = prioritize(choices, scores)
+        changed = [
+            b[1]["id"]
+            for a, b in zip(choices, updated, strict=True)
+            if a[1]["id"] != b[1]["id"]
+        ]
+        choices = updated
     if not choices:
         warnings.add("No reliable evidence for this request")
     counter = neural.focus_counter() if engine.models == "auto" else engine.models
@@ -291,6 +326,15 @@ def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192, strict=F
         packet = _compile(pins, excluded, warnings, counter, budget, byte_limit)
     return {
         **packet,
+        "learning": {
+            "requested": learning,
+            "scores": {
+                i: round(scores[i], 3)
+                for _, r, _why in choices
+                if (i := r["id"]) in scores
+            },
+            "reordered": changed,
+        },
         "query": query,
         "intent": intent,
         "topic": topic,

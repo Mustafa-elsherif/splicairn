@@ -233,6 +233,8 @@ unrated|Not rated|دون تقييم
 corrections|Corrections|التصحيحات
 feedbackHelp|Optional local reports. Delete individual reports in Memory. Automatic learning is off by default.|تقارير محلية اختيارية. يمكنك حذف أي تقرير من الذاكرة. التعلّم التلقائي معطّل افتراضيًا.
 learning|Experimental ranking from reviewed outcomes|ترتيب تجريبي بناءً على النتائج المراجعة
+learnUsed|Earlier local feedback changed the order. Reporting is disabled for this packet.|تغيّر الترتيب بناءً على تقييمات محلية سابقة. لا يمكن تقييم هذه الحزمة منعًا لتكرار التأثير.
+learnNone|No eligible feedback changed this order.|لم تؤثّر التقييمات المؤهلة في هذا الترتيب.
 learnHelp|Only repeated local feedback can reorder comparable optional evidence. Rules and scope stay fixed.|لا يتغيّر ترتيب الأدلة الإضافية المتقاربة إلا بتكرار التقييم المحلي. تبقى القواعد والنطاق ثابتين.
 objective|Objective|الهدف
 pending|Pending work|العمل المتبقي

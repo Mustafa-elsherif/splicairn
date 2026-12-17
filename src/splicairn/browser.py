@@ -63,6 +63,7 @@ def activity(engine, a, manage):
             scope=a.get("scope", ""),
             budget=a.get("budget", 1024),
             byte_limit=a.get("bytes", 8192),
+            learning=a.get("learning", False),
             strict=a.get("strict", False),
         )
     if action == "guard":

@@ -103,6 +103,11 @@ def parser():
     ).add_argument("query")
     task.add_argument("query")
     task.add_argument(
+        "--learning",
+        action="store_true",
+        help="experimental outcome tie-breaking from prior sessions",
+    )
+    task.add_argument(
         "--strict",
         action="store_true",
         help="retain only mandatory rules if review is required",
@@ -283,6 +288,7 @@ def execute(a):
             scope=a.scope,
             budget=a.budget,
             byte_limit=a.bytes,
+            learning=a.learning,
             strict=a.strict,
         )
     if cmd == "context":
