@@ -50,6 +50,14 @@ def parser():
     command("completion", "print Bash command completion").add_argument(
         "shell", choices=["bash"]
     )
+    command("refresh", "update project inventory and review queue")
+    command("project", "inspect files, recent changes and suggestions")
+    command("watch", "monitor this root until Ctrl+C").add_argument(
+        "--interval", type=int, default=10
+    )
+    v = command("review", "approve or reject a repository suggestion")
+    v.add_argument("id", type=int)
+    v.add_argument("decision", choices=["approve", "reject"])
     m = command("models", "download and verify local neural models")
     m.add_argument("names", nargs="*", default=list(DEFAULT), metavar="MODEL")
     r = command("remember", "record a memory or supersede a version")
@@ -166,6 +174,22 @@ def execute(a):
 
         return seed(a.root)
     e = Engine(a.root, a.session, None if a.lexical else "auto")
+    if cmd in {"refresh", "project", "watch", "review"}:
+        import threading
+
+        from .project import overview, review, watch
+
+        if cmd == "refresh":
+            return e.index(active=True)
+        if cmd == "project":
+            return overview(e)
+        if cmd == "review":
+            return review(e, a.id, a.decision == "approve")
+        try:
+            for update in watch(e, threading.Event(), a.interval):
+                print(json.dumps(update), flush=True)
+        except KeyboardInterrupt:
+            return {"stopped": True}
     if cmd == "doctor":
         from .neural import diagnostics
 

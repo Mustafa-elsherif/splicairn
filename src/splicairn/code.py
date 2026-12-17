@@ -217,7 +217,19 @@ def head(root):
     return ""
 
 
-def scan(root: Path, known: dict):
+CONFIG = {
+    "pyproject.toml",
+    "package.json",
+    "requirements.txt",
+    "Cargo.toml",
+    "go.mod",
+    "tsconfig.json",
+    "pytest.ini",
+    "ruff.toml",
+}
+
+
+def scan(root: Path, known: dict, *, tracker=None):
     changes = {}
     seen: set[str] = set()
     skipped = 0
@@ -269,7 +281,9 @@ def scan(root: Path, known: dict):
             if d.lower() not in SKIP and allowed(d) and not (here / d / ".git").exists()
         )
         for f in sorted(files):
-            if Path(f).suffix not in (*LANG, ".md") or not allowed(f):
+            if (
+                Path(f).suffix not in (*LANG, ".md") and not (tracker and f in CONFIG)
+            ) or not allowed(f):
                 continue
             rel = (here / f).relative_to(root).as_posix()
             try:
@@ -277,20 +291,26 @@ def scan(root: Path, known: dict):
                 if any(c in rel for c in "\n\r\t"):
                     raise ValueError("Unsafe filename")
                 if re.search(
-                    "secret|credential|private.key|password", f, re.IGNORECASE
+                    "secret|credential|private.key|password", rel, re.IGNORECASE
                 ):
                     raise ValueError()
-                data = source_bytes(root, rel)
-                total += len(data)
+                st = (here / f).lstat()
+                total += st.st_size
                 if total > 100_000_000 or len(seen) >= 10000:
                     raise RuntimeError(
                         "Index limit exceeded. Narrow your project root."
                     )
+                if tracker and tracker.unchanged(rel, st, known.get(rel)):
+                    seen.add(rel)
+                    continue
+                data = source_bytes(root, rel)
                 h = digest(data)
                 if known.get(rel) != h:
                     clean(data.decode(), 512000)
-                    parts = list(chunks(rel, data))
+                    parts = [] if f in CONFIG else list(chunks(rel, data))
                     changes[rel] = (h, parts)
+                if tracker:
+                    tracker.record(rel, st, data, h)
                 seen.add(rel)
             except (ValueError, UnicodeError):
                 skipped += 1

@@ -23,6 +23,15 @@ KINDS = {
     "task": "working",
     "requirement": "procedural",
     "bug": "working",
+    "preference": "semantic",
+    "constraint": "procedural",
+    "completed": "episodic",
+    "failure": "episodic",
+    "correction": "episodic",
+    "architecture": "semantic",
+    "question": "working",
+    "handoff": "episodic",
+    "outcome": "episodic",
     "test": "semantic",
 }
 DDL = """
@@ -118,12 +127,15 @@ class Store:
         finally:
             db.close()
 
-    def index(self, *, rebuild=False):
+    def index(self, *, rebuild=False, active=False, cancelled=None):
         with self.db(True) as db:
             known = dict(db.execute("SELECT path,hash FROM files"))
             if rebuild:
                 known = dict.fromkeys(known, "")
-            changed, removed, skipped = scan(self.root, known)
+            from .project import Tracker
+
+            tracker = Tracker(db, cancelled) if active else None
+            changed, removed, skipped = scan(self.root, known, tracker=tracker)
             rev = head(self.root)
             prior = {}
             previous_functions = {}
@@ -221,7 +233,10 @@ class Store:
                             ),
                         )
                         moved += 1
+            if tracker:
+                tracker.finish(changed, removed, known, rev, self.session)
         return {
+            **({"reused": tracker.reused} if tracker else {}),
             "indexed": len(changed),
             "removed": len(removed),
             "skipped": skipped,
