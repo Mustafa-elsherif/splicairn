@@ -75,7 +75,8 @@ def role(path):
 
 
 class Tracker:
-    def __init__(self, db, cancelled):
+    def __init__(self, db, cancelled, verify):
+        self.verify = verify
         self.db = db
         self.cancelled = cancelled
         for sql in SCHEMA:
@@ -92,7 +93,12 @@ class Tracker:
 
     def unchanged(self, path, st, known):
         self.check()
-        if known and st.st_nlink == 1 and self.cache.get(path) == (stamp(st), known):
+        if (
+            not self.verify
+            and known
+            and st.st_nlink == 1
+            and self.cache.get(path) == (stamp(st), known)
+        ):
             self.reused += 1
             return True
         return False

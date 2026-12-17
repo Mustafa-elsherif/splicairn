@@ -75,7 +75,7 @@ async function activity(o) {
  if(section==='Project'){
    const a=group(left,state.status.project,data.total+' files in the active inventory · '+data.pending.length+' suggestions shown');
    if(!data.total)a.append(el('p','Refresh to discover source files, packages and reviewable Markdown decisions. Only this project root is scanned.'));
-   if(manage)a.append(action('Refresh project',()=>change({action:'refresh'})));
+   if(manage)a.append(action('Refresh project',()=>change({action:'refresh'})),action('Recheck all file hashes',()=>change({action:'verify'})));
    const review=group(left,'Review queue','Repository suggestions stay unconfirmed until approved. Check the source before promoting a rule.');
    if(!data.pending.length)review.append(el('p','Nothing awaiting review.'));
    for(const s of data.pending){

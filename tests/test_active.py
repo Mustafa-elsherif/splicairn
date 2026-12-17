@@ -480,3 +480,67 @@ def test_local_suggestions(engine):
     assert [t["topic"] for t in result["topics"]] == ["transport", "produce"]
     assert suggest_topics(engine, "electric vehicle") == result
     assert plan_task(engine, "electric vehicle")["topic"] is None
+
+
+def test_snapshot_hides_partial_graph_and_validates_conflicts(engine):
+    engine.remember("decision", "limits", "10")
+    with engine.db(True) as db:
+        db.executemany(
+            "INSERT INTO docs(kind,topic,body,source,session,created,confidence) VALUES('event',?,'test','sample','a',1,1)",
+            [(str(i),) for i in range(1200)],
+        )
+    last = engine.remember("decision", "limits", "20")
+    snapshot = engine.fieldbook()
+    assert snapshot["status"]["partial"] and len(snapshot["rows"]) == 1200
+    assert snapshot["rows"][0]["id"] == last["id"]
+    assert snapshot["rows"][0]["status"] == "conflict"
+    assert snapshot["status"]["counts"] == {"current": 1199, "conflict": 1}
+    assert snapshot["graph"] == engine.network(limit=1200)
+
+
+def test_verify_and_event_api(engine):
+    from splicairn.browser import activity
+
+    (engine.root / "file.md").write_text("Decision[transport]: use webhook")
+
+    def request(action, **params):
+        return activity(engine, {"action": action, **params}, True)
+
+    request("refresh")
+    assert request("refresh")["reused"] == 1
+    assert request("verify")["reused"] == 0
+    ident = request("overview")["pending"][0]["id"]
+    assert request("review", id=ident, approve=True)["state"] == "stored"
+    assert (
+        request("handoff", record=dict.fromkeys(HANDOFF, "no change"))["state"]
+        == "stored"
+    )
+    with pytest.raises(ValueError):
+        request("topics", query="transport")
+    with pytest.raises(ValueError):
+        activity(engine, {"action": "verify"}, False)
+
+
+def test_cli_finish_watch_and_topics(engine, monkeypatch, capsys):
+    import sys
+
+    from splicairn.cli import main
+
+    def cli(*args):
+        monkeypatch.setattr(
+            sys, "argv", ["splicairn", "--root", str(engine.root), "--lexical", *args]
+        )
+        main()
+        return capsys.readouterr().out
+
+    assert "topics" in cli("topics", "shipping")
+    t = engine.remember("task", "cache", "clear cache")
+    assert "stored" in cli("finish", str(t["id"]), "cleared")
+
+    def stop(*args):
+        yield {"indexed": 0}
+        raise KeyboardInterrupt()
+
+    monkeypatch.setattr("splicairn.project.watch", stop)
+    result = cli("watch")
+    assert "indexed" in result and "stopped" in result

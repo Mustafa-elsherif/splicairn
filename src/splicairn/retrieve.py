@@ -66,13 +66,45 @@ class Engine(Store):
     def network(self, *, limit: int | None = None):
         if limit is not None and (type(limit) is not int or limit < 1):
             raise ValueError("Invalid graph limit")
-        rows = {r["id"]: r for r in self.history()[:limit]}
+        with self.db() as db:
+            rows, partial = self._window(db, limit)
+            return self._network(db, rows, partial)
+
+    def _window(self, db, limit):
+        if limit is None:
+            return self.rows(db), False
+        ids = [
+            i
+            for (i,) in db.execute(
+                "SELECT id FROM docs ORDER BY id DESC LIMIT ?",
+                (min(limit + 1, 2**63 - 1),),
+            )
+        ]
+        # Revalidate competing claims even when their peers are off-screen.
+        subset = ids[:limit]
+        valid = self.rows(db, subset)
+        return {i: valid[i] for i in subset}, len(ids) > limit
+
+    def fieldbook(self):
+        """One coherent read snapshot. Bound display work and label partial graphs."""
+        with self.db() as db:
+            rows, partial = self._window(db, 1200)
+            return {
+                "status": {**self._status(db, rows), "partial": partial},
+                "rows": list(rows.values()),
+                "graph": self._network(db, rows, partial),
+            }
+
+    @staticmethod
+    def _network(db, rows: dict, partial: bool) -> dict:
+
         nodes = [
             {"id": i, "name": r["topic"], "kind": r["kind"], "status": r["status"]}
             for i, r in rows.items()
         ]
-        with self.db() as db:
-            edges: list[tuple[int | str, int | str, str]] = list(graph(rows, db))
+        edges: list[tuple[int | str, int | str, str]] = list(
+            graph(rows, db, restricted=partial)
+        )
         extra = set()
         for i, r in rows.items():
             if r["kind"] != "code" and "/" in r["topic"]:

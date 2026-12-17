@@ -152,6 +152,7 @@ async function page(i){
  if(i===6){
   const s=state.status;
   o.append(el('h2',s.project),el('p',s.files+' indexed files · SQLite check '+s.integrity));
+  if(s.partial)o.append(el('p','Counts and graph cover the newest 1,200 records. Symbol links requiring a complete index are hidden. Search covers the full project.'));
   const statuses=el('dl');
   for(const [name,n] of Object.entries(s.counts))statuses.append(el('dt',name),el('dd',n));
   o.append(statuses,el('h2','Last retrieval'),el('p',$('telemetry').textContent||'Search to inspect this session.'));

@@ -52,8 +52,8 @@ def activity(engine, a, manage):
         return guard(engine, a.get("operation"), a.get("target"))
     if not manage:
         raise ValueError("Start ui --manage for changes")
-    if action == "refresh":
-        return engine.index(active=True)
+    if action in ("refresh", "verify"):
+        return engine.index(active=True, verify=action == "verify")
     if action == "review":
         return review(engine, a.get("id"), a.get("approve"))
     if action in ("handoff", "outcome"):
@@ -146,12 +146,7 @@ def create(engine, port, *, manage=False):
                 if a.get("action") not in ("load", "search"):
                     result = activity(engine, a, manage)
                 elif a["action"] == "load":
-                    result = {
-                        "status": engine.status(),
-                        "manage": manage,
-                        "rows": engine.history()[:1200],
-                        "graph": engine.network(limit=1200),
-                    }
+                    result = {**engine.fieldbook(), "manage": manage}
                 else:
                     start = time.perf_counter()
                     q = a.get("q")

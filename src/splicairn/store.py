@@ -127,14 +127,14 @@ class Store:
         finally:
             db.close()
 
-    def index(self, *, rebuild=False, active=False, cancelled=None):
+    def index(self, *, rebuild=False, active=False, cancelled=None, verify=False):
         with self.db(True) as db:
             known = dict(db.execute("SELECT path,hash FROM files"))
             if rebuild:
                 known = dict.fromkeys(known, "")
             from .project import Tracker
 
-            tracker = Tracker(db, cancelled) if active else None
+            tracker = Tracker(db, cancelled, verify) if active else None
             if tracker is None:
                 changed, removed, skipped = scan(self.root, known)
             else:
@@ -578,18 +578,20 @@ class Store:
 
     def status(self):
         with self.db() as db:
-            integrity = db.execute("PRAGMA quick_check").fetchone()[0]
-            rows = self.rows(db)
-            counts = {}
-            for r in rows.values():
-                counts[r["status"]] = counts.get(r["status"], 0) + 1
-            return {
-                "project": self.root.name,
-                "session": self.session,
-                "files": db.execute("SELECT count(*) FROM files").fetchone()[0],
-                "counts": counts,
-                "integrity": integrity,
-            }
+            return self._status(db, self.rows(db))
+
+    def _status(self, db, rows):
+        integrity = db.execute("PRAGMA quick_check").fetchone()[0]
+        counts = {}
+        for r in rows.values():
+            counts[r["status"]] = counts.get(r["status"], 0) + 1
+        return {
+            "project": self.root.name,
+            "session": self.session,
+            "files": db.execute("SELECT count(*) FROM files").fetchone()[0],
+            "counts": counts,
+            "integrity": integrity,
+        }
 
     def export(self, path, *, key_file=None):
         rows = self.history()

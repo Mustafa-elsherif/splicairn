@@ -50,7 +50,11 @@ def parser():
     command("completion", "print Bash command completion").add_argument(
         "shell", choices=["bash"]
     )
-    command("refresh", "update project inventory and review queue")
+    command("refresh", "update project inventory and review queue").add_argument(
+        "--verify",
+        action="store_true",
+        help="rehash all eligible files even when metadata matches",
+    )
     command("project", "inspect files, recent changes and suggestions")
     command("watch", "monitor this root until Ctrl+C").add_argument(
         "--interval", type=int, default=10
@@ -213,7 +217,7 @@ def execute(a):
         from .project import overview, review, watch
 
         if cmd == "refresh":
-            return e.index(active=True)
+            return e.index(active=True, verify=a.verify)
         if cmd == "project":
             return overview(e)
         if cmd == "review":
