@@ -101,6 +101,20 @@ def server(engine: Engine, write=False):
         )
 
     @mcp.tool()
+    async def task_plan(
+        query: Query,
+        scope: Annotated[str, Field(max_length=160, strict=True)] = "",
+        budget: Annotated[int, Field(ge=32, le=8192, strict=True)] = 1024,
+        byte_limit: Annotated[int, Field(ge=32, le=32768, strict=True)] = 8192,
+    ) -> dict:
+        """Plan a task with intact citations, mandatory constraints and uncertainty. Review exclusions before editing."""
+        from .planner import plan_task
+
+        return await invoke(
+            plan_task, engine, query, scope=scope, budget=budget, byte_limit=byte_limit
+        )
+
+    @mcp.tool()
     async def evidence(id: Ident) -> dict:
         """Retrieve an evidence record by ID including its validity."""
         return await invoke(engine.evidence, id)

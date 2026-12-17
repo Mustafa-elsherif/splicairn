@@ -389,9 +389,15 @@ class Store:
             (sequence, importance, cursor.lastrowid),
         )
         index_references(db, cursor.lastrowid, body)
-        conflict = kind in ("instruction", "decision", "fact", "requirement") and any(
-            r["id"] != correct and r["body"] != body for r in current
-        )
+        conflict = kind in (
+            "constraint",
+            "architecture",
+            "preference",
+            "instruction",
+            "decision",
+            "fact",
+            "requirement",
+        ) and any(r["id"] != correct and r["body"] != body for r in current)
         return {
             "id": cursor.lastrowid,
             "version": version,
@@ -452,7 +458,7 @@ class Store:
                     JOIN docs original USING(id)
                     JOIN docs other ON original.kind=other.kind AND original.topic=other.topic
                      AND other.active=1
-                    WHERE original.kind IN ('fact','decision','requirement','instruction')
+                    WHERE original.kind IN ('fact','decision','requirement','instruction','constraint','architecture','preference')
                     {extra}
                 ) SELECT * FROM docs WHERE id IN eligible ORDER BY id DESC""",
                 (json.dumps(list(candidates)),),
@@ -481,6 +487,9 @@ class Store:
             r["status"] = status
             rows[r["id"]] = r
             if status == "current" and r["kind"] in {
+                "constraint",
+                "architecture",
+                "preference",
                 "fact",
                 "decision",
                 "instruction",

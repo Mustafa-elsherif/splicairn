@@ -93,6 +93,11 @@ def parser():
     w = command("resume", "refresh, consolidate, retrieve and verify live evidence")
     w.add_argument("query")
     w.add_argument("--budget", type=int, default=512)
+    task = command("plan", "compile an intact, cited task packet")
+    task.add_argument("query")
+    task.add_argument("--scope", default="")
+    task.add_argument("--budget", type=int, default=1024)
+    task.add_argument("--bytes", type=int, default=8192)
     c = command("context", "build a bounded evidence packet")
     c.add_argument("query")
     c.add_argument(
@@ -223,6 +228,10 @@ def execute(a):
         from .workflow import resume
 
         return resume(e, a.query, a.budget)
+    if cmd == "plan":
+        from .planner import plan_task
+
+        return plan_task(e, a.query, scope=a.scope, budget=a.budget, byte_limit=a.bytes)
     if cmd == "context":
         return e.context(
             a.query,
@@ -257,6 +266,10 @@ def main():
     try:
         args = parser().parse_args()
         result = execute(args)
+        if args.pretty and args.cmd == "plan":
+            print(result["trust"], *result["warnings"], sep="\n", file=sys.stderr)
+            print(result["text"])
+            return
         if args.pretty and args.cmd in {"resume", "context"}:
             packet = result.get("context", result)
             print(packet["trust"], file=sys.stderr)

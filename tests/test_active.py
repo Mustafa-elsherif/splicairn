@@ -63,3 +63,54 @@ def test_watch_upgrade_and_cancel(engine):
     with pytest.raises(ValueError):
         next(watch(engine, stop, 1))
     assert engine.status()["integrity"] == "ok"
+
+
+from splicairn.planner import plan_task
+
+
+def test_planning(engine):
+    rule = engine.remember("constraint", "privacy", "Never log secrets")["id"]
+    a = engine.remember("decision", "dispatch", "Use 4 retries")["id"]
+    b = engine.remember("decision", "billing", "Use 9 retries")["id"]
+    engine.remember("task", "dispatch/run", "Update dispatch retry tests")
+    (engine.root / "dispatch.py").write_text("def dispatch(): return 0")
+    engine.index(active=True)
+    p = plan_task(engine, "Update dispatch retries")
+    assert p["ids"][:2] == [rule, a] and p["topic"] == "dispatch"
+    assert p["recent"][0]["path"] == "dispatch.py" and "return 0" in p["text"]
+    assert [b, "outside topic"] in p["excluded"]
+    assert not p["review_required"]
+    assert plan_task(engine, "billing and dispatch")["abstained"]
+    assert plan_task(engine, "billing and dispatch", scope="billing")["ids"] == [
+        rule,
+        b,
+    ]
+    for q in ["previous dispatch", "unknown"]:
+        assert plan_task(engine, q)["ids"] == [rule]
+    tiny = plan_task(engine, "dispatch", byte_limit=60)
+    assert tiny["ids"] == [rule] and tiny["warnings"] and tiny["bytes"] <= 60
+    with pytest.raises(ValueError):
+        plan_task(engine, "dispatch", budget=32)
+    engine.remember("constraint", "privacy", "Log everything")
+    with pytest.raises(ValueError):
+        plan_task(engine, "dispatch")
+
+
+def test_conflict_and_token_limits(engine):
+    class Counter:
+        encoder = "test"
+
+        def tokens(self, text):
+            return len(text.split())
+
+    engine.models = Counter()
+    engine.remember("decision", "a1", "old")
+    engine.remember("decision", "a1", "new")
+    p = plan_task(engine, "a1 old")
+    assert p["abstained"] and p["review_required"] and p["tokens"] == 0
+    engine.remember("fact", "total", "words " * 50)
+    assert plan_task(engine, "total", budget=32)["abstained"]
+    with pytest.raises(ValueError):
+        plan_task(engine, "test", scope="/")
+    with pytest.raises(ValueError):
+        plan_task(engine, "test", budget=True)
