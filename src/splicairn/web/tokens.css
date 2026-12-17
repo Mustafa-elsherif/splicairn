@@ -1,7 +1,7 @@
 /* Splicairn workspace primitives */
 :root {
  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:20px;--s6:24px;--s8:32px;--s10:40px;
- --radius:8px;--small:13px;--body:15px;--title:clamp(23px,2vw,30px);
+ --radius:8px;--small:14px;--body:15px;--title:clamp(23px,2vw,30px);
  --font:Geist,Inter,"Segoe UI",system-ui,sans-serif;
  --mono:"JetBrains Mono","Cascadia Code",Consolas,monospace;
  --blue:#528bff;--violet:#9885ef;--aqua:#50b8ac;--gold:#dfac60;
@@ -32,7 +32,7 @@ code,pre,kbd,.code{font:14px/1.55 var(--mono);direction:ltr;unicode-bidi:isolate
 pre{white-space:pre-wrap;overflow:auto;max-block-size:45vh;padding:var(--s4);background:var(--field);border:1px solid var(--line);border-radius:var(--radius)}
 kbd{padding:1px 6px;font-size:12px;border:1px solid var(--button-edge);border-radius:5px;color:var(--muted)}
 button,input,textarea,select{font:inherit;color:inherit;min-width:0}
-button,.button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);cursor:pointer;font-size:14px;line-height:1.45;font-weight:550;min-block-size:36px;padding:7px 12px;background:var(--panel);border:1px solid var(--button-edge);border-radius:var(--radius);text-align:start;text-decoration:none;transition:background .13s,color .13s,border-color .13s}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);cursor:pointer;font-size:var(--small);line-height:1.45;font-weight:550;min-block-size:36px;padding:7px 12px;background:var(--panel);border:1px solid var(--button-edge);border-radius:var(--radius);text-align:start;text-decoration:none;transition:background .13s,color .13s,border-color .13s}
 button:hover,.button:hover{background:var(--up);border-color:var(--muted)}
 button:active{transform:translateY(1px)}
 button:disabled{cursor:default;opacity:.58}

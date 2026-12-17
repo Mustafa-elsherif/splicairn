@@ -16,8 +16,6 @@ MIME = {
     "views.js": "text/javascript",
     "tokens.css": "text/css",
     "layers.svg": "image/svg+xml",
-    "activity.js": "text/javascript",
-    "activity.css": "text/css",
     "app.js": "text/javascript",
     "style.css": "text/css",
     "mark.svg": "image/svg+xml",
