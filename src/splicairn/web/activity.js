@@ -84,7 +84,11 @@ async function activity(o) {
    }
    const inventory=group(left,'Inventory','Up to 500 paths, grouped by role. See Graph for relationships.');
    for(const f of data.inventory)line(inventory,f.role+' / '+f.language+' · '+f.symbols+' symbol chunks',f.path+(f.dependencies.length?' — '+f.dependencies.join(', '):''));
-   items(group(right,'Active tasks'),rows.filter(r=>r.kind==='task'),'Capture your first task in Memory.');
+   const tasks=group(right,'Active tasks');
+   const open=rows.filter(r=>r.kind==='task');
+   items(tasks,open,'Capture your first task in Memory.');
+   if(manage&&open.length)form(tasks,'Finish task',['id','summary'],{id:String(open[0].id)},d=>change({action:'finish',id:Number(d.id),summary:d.summary}),{id:open.map(r=>String(r.id))});
+   if(rows.some(r=>r.kind==='completed'))items(group(right,'Completed'),rows.filter(r=>r.kind==='completed'),'');
    const recent=group(right,'Recent changes');
    if(!data.recent.length)recent.append(el('p','Refresh this project to start its change log.'));
    for(const e of data.recent)line(recent,e.operation+' · '+new Date(e.created*1000).toLocaleString(),e.path);
@@ -107,9 +111,20 @@ async function activity(o) {
    }
    const f=form(a,'Compile packet',['query','scope','budget','bytes'],{query:lastPlan?.query,scope:lastPlan?.routing==='explicit'?lastPlan.topic:'',budget:ceiling,bytes:byteCap},async d=>{
       result.replaceChildren();lastPlan=null;
-      const p=await api({action:'plan',...d,budget:Number(d.budget),bytes:Number(d.bytes)});
+      const p=await api({action:'plan',...d,strict:strict.checked,budget:Number(d.budget),bytes:Number(d.bytes)});
       if(f.isConnected){lastPlan=p;show(p)}
    });
+   const strict=field(a,'Withhold uncertain evidence');strict.type='checkbox';
+   if(!data.lexical){
+     const suggestions=el('div');
+     a.append(action('Suggest topics locally',async()=>{
+       suggestions.replaceChildren();
+       const reply=await api({action:'topics',query:f.elements.query.value});
+       suggestions.append(el('p',reply.topics.length?'Choose a scope, then compile again. Similarity does not confirm a match.':'No current claims available.'));
+       for(const t of reply.topics)suggestions.append(button(t.topic+' · #'+t.id+' · '+t.cosine,()=>{f.elements.scope.value=t.topic;f.elements.scope.focus()}));
+       if(reply.limited)suggestions.append(el('p','Only the newest 128 claims were considered.'));
+     }),suggestions);
+   }
    if(lastPlan)show(lastPlan);
    items(group(left,'Current decisions'),rows.filter(r=>r.kind==='decision'),'No decisions recorded.');
  }

@@ -229,6 +229,45 @@ CONFIG = {
 }
 
 
+def ignore_rules(here, local):
+    ignore = here / ".gitignore"
+    if ignore.exists():
+        if (
+            ignore.resolve() != ignore
+            or not ignore.is_file()
+            or ignore.stat().st_nlink != 1
+            or ignore.stat().st_size > 65536
+        ):
+            raise ValueError("Unsafe ignore file")
+        local = local + [
+            (
+                here,
+                GitIgnoreSpec.from_lines(
+                    read_checked(ignore, 65536).decode("utf8").splitlines()
+                ),
+            )
+        ]
+    return local
+
+
+def check_visible(root, rel):
+    """Recheck inherited excludes on the path to a previously indexed suggestion."""
+    from .security import safe_path
+
+    path = safe_path(root, rel)
+    here = root
+    rules = []
+    for part in path.relative_to(root).parts:
+        rules = ignore_rules(here, rules)
+        here = here / part
+        folder = here != path
+        if (folder and (part.lower() in SKIP or (here / ".git").exists())) or any(
+            spec.match_file(here.relative_to(base).as_posix() + ("/" if folder else ""))
+            for base, spec in rules
+        ):
+            raise ValueError("Source is now excluded. Refresh project.")
+
+
 def scan(root: Path, known: dict, *, tracker=None):
     changes = {}
     seen: set[str] = set()
@@ -248,23 +287,7 @@ def scan(root: Path, known: dict, *, tracker=None):
             raise RuntimeError("Too many directory entries. Narrow your project root.")
         here = Path(folder)
         local = rules.get(here.parent, [])
-        ignore = here / ".gitignore"
-        if ignore.exists():
-            if (
-                ignore.resolve() != ignore
-                or not ignore.is_file()
-                or ignore.stat().st_nlink != 1
-                or ignore.stat().st_size > 65536
-            ):
-                raise ValueError("Unsafe ignore file")
-            local = local + [
-                (
-                    here,
-                    GitIgnoreSpec.from_lines(
-                        read_checked(ignore, 65536).decode("utf8").splitlines()
-                    ),
-                )
-            ]
+        local = ignore_rules(here, local)
         rules[here] = local
 
         def allowed(f, here=here, local=local):

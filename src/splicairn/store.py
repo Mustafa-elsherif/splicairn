@@ -429,6 +429,29 @@ class Store:
                 raise RuntimeError("Checkpoint cancelled")
             return record
 
+    def finish_task(self, ident: int, summary: str):
+        """Close one current task and persist its completion atomically."""
+        if type(ident) is not int or not 0 < ident < 2**63:
+            raise ValueError("Invalid task ID")
+        with self.db(True) as db:
+            task = self.rows(db, [ident]).get(ident)
+            if not task or task["kind"] != "task" or task["status"] != "current":
+                raise ValueError("Select an active task")
+            result = self._put(
+                db,
+                "completed",
+                task["topic"],
+                f"[#{ident}] " + clean(summary, 3600),
+                "owner",
+                1,
+                None,
+                "",
+                None,
+            )
+            db.execute("UPDATE docs SET active=0 WHERE id=?", (ident,))
+            db.execute("UPDATE docs SET previous=? WHERE id=?", (ident, result["id"]))
+            return result
+
     def forget(self, ident: int):
         with self.db(True) as db:
             if not db.execute(

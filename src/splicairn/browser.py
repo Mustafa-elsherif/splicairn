@@ -35,6 +35,10 @@ def activity(engine, a, manage):
             "manage": manage,
             "lexical": engine.models is None,
         }
+    if action == "topics":
+        from .planner import suggest_topics
+
+        return suggest_topics(engine, a.get("query"))
     if action == "plan":
         return plan_task(
             engine,
@@ -42,6 +46,7 @@ def activity(engine, a, manage):
             scope=a.get("scope", ""),
             budget=a.get("budget", 1024),
             byte_limit=a.get("bytes", 8192),
+            strict=a.get("strict", False),
         )
     if action == "guard":
         return guard(engine, a.get("operation"), a.get("target"))
@@ -55,6 +60,8 @@ def activity(engine, a, manage):
         return append(
             engine, action, a.get("record"), source="fieldbook", ttl=a.get("ttl")
         )
+    if action == "finish":
+        return engine.finish_task(a.get("id"), a.get("summary"))
     if action == "forget":
         engine.evidence(a.get("id"))
         engine.forget(a["id"])

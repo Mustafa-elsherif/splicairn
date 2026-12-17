@@ -94,7 +94,15 @@ def parser():
     w.add_argument("query")
     w.add_argument("--budget", type=int, default=512)
     task = command("plan", "compile an intact, cited task packet")
+    command(
+        "topics", "suggest possible topics using verified local embeddings"
+    ).add_argument("query")
     task.add_argument("query")
+    task.add_argument(
+        "--strict",
+        action="store_true",
+        help="retain only mandatory rules if review is required",
+    )
     task.add_argument("--scope", default="")
     task.add_argument("--budget", type=int, default=1024)
     task.add_argument("--bytes", type=int, default=8192)
@@ -130,6 +138,9 @@ def parser():
     x.add_argument("path")
     x.add_argument("--key-file")
     x.add_argument("--trust", action="store_true", required=True)
+    done = command("finish", "close an active task with a completion record")
+    done.add_argument("id", type=int)
+    done.add_argument("summary")
     g = command("guard", "check a proposed operation against confirmed rules")
     g.add_argument("operation")
     g.add_argument("target")
@@ -245,10 +256,21 @@ def execute(a):
         from .workflow import resume
 
         return resume(e, a.query, a.budget)
+    if cmd == "topics":
+        from .planner import suggest_topics
+
+        return suggest_topics(e, a.query)
     if cmd == "plan":
         from .planner import plan_task
 
-        return plan_task(e, a.query, scope=a.scope, budget=a.budget, byte_limit=a.bytes)
+        return plan_task(
+            e,
+            a.query,
+            scope=a.scope,
+            budget=a.budget,
+            byte_limit=a.bytes,
+            strict=a.strict,
+        )
     if cmd == "context":
         return e.context(
             a.query,
@@ -269,6 +291,8 @@ def execute(a):
         return e.export(a.path, key_file=a.key_file)
     if cmd == "import":
         return e.transfer(a.path, trusted=a.trust, key_file=a.key_file)
+    if cmd == "finish":
+        return e.finish_task(a.id, a.summary)
     if cmd in {"guard", "handoff", "outcome", "latest"}:
         from .continuity import append, guard, latest, parse_record
 

@@ -6,7 +6,7 @@ import time
 import tomllib
 from pathlib import PurePosixPath
 
-from .code import CONFIG, LANG
+from .code import CONFIG, LANG, check_visible
 from .security import digest, label, source_bytes
 
 SCHEMA = (
@@ -203,6 +203,7 @@ def review(engine, ident, approve):
             raise ValueError("Suggestion unavailable. Refresh project.")
         result = {"state": "rejected"}
         if approve:
+            check_visible(engine.root, item["path"])
             if digest(source_bytes(engine.root, item["path"])) != item["hash"]:
                 raise ValueError("Source changed. Refresh project.")
             result = engine._put(
@@ -224,8 +225,8 @@ def review(engine, ident, approve):
             ):
                 raise ValueError("Source changed during review")
         db.execute(
-            "UPDATE suggestions SET state=? WHERE id=?",
-            ("approved" if approve else "rejected", ident),
+            "DELETE FROM suggestions WHERE id=?",
+            (ident,),
         )
         return result
 

@@ -101,17 +101,31 @@ def server(engine: Engine, write=False, *, events=False):
         )
 
     @mcp.tool()
+    async def suggest_topics(query: Query) -> dict:
+        """Suggest up to three candidate scopes using local embeddings. Confirm before use."""
+        from .planner import suggest_topics as suggest
+
+        return await invoke(suggest, engine, query)
+
+    @mcp.tool()
     async def task_plan(
         query: Query,
         scope: Annotated[str, Field(max_length=160, strict=True)] = "",
         budget: Annotated[int, Field(ge=32, le=8192, strict=True)] = 1024,
         byte_limit: Annotated[int, Field(ge=32, le=32768, strict=True)] = 8192,
+        strict: bool = False,
     ) -> dict:
         """Plan a task with intact citations, mandatory constraints and uncertainty. Review exclusions before editing."""
         from .planner import plan_task
 
         return await invoke(
-            plan_task, engine, query, scope=scope, budget=budget, byte_limit=byte_limit
+            plan_task,
+            engine,
+            query,
+            scope=scope,
+            budget=budget,
+            byte_limit=byte_limit,
+            strict=strict,
         )
 
     @mcp.tool()

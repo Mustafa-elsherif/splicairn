@@ -132,10 +132,44 @@ def _compile(ranked, excluded, warnings, counter, budget, byte_limit):
     }
 
 
-def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192):
+def suggest_topics(engine, query: str) -> dict:
+    """Show possible scopes only. A similarity score cannot establish support."""
+    query = clean(query, 1000)
+    with engine.db() as db:
+        ids = [
+            r[0]
+            for r in db.execute("""SELECT id FROM docs WHERE active=1
+        AND kind IN ('decision','requirement','fact','architecture','preference')
+        ORDER BY id DESC LIMIT 129""")
+        ]
+        rows = engine.rows(db, ids[:128])
+    candidates = [rows[i] for i in ids[:128] if rows[i]["status"] == "current"]
+    if not candidates:
+        return {"topics": [], "limited": len(ids) > 128}
+    model = engine.model()
+    if model is None:
+        raise ValueError(
+            "Topic suggestions require verified local models and neural mode"
+        )
+    scores = engine._dense(model, query, {r["id"]: r for r in candidates})
+    topics: dict[str, dict] = {}
+    for r in sorted(candidates, key=lambda r: scores[r["id"]], reverse=True):
+        topics.setdefault(
+            r["topic"],
+            {"topic": r["topic"], "id": r["id"], "cosine": round(scores[r["id"]], 4)},
+        )
+    return {
+        "topics": list(topics.values())[:3],
+        "limited": len(ids) > 128,
+        "encoder": model.encoder,
+    }
+
+
+def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192, strict=False):
     query = clean(query, 1000)
     if (
-        type(budget) is not int
+        type(strict) is not bool
+        or type(budget) is not int
         or not 32 <= budget <= 32768
         or type(byte_limit) is not int
         or not 32 <= byte_limit <= 131072
@@ -233,6 +267,23 @@ def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192):
         warnings.add("Some task terms lack supporting evidence")
     if not topic and not packet["abstained"]:
         warnings.add("No unique topic. Verify broad matches.")
+    if (
+        strict
+        and choices
+        and not any(
+            keys and keys <= words(rows[i]["topic"] + " " + rows[i]["body"])
+            for i in packet["ids"]
+            if rows[i]["kind"] not in PIN
+        )
+    ):
+        warnings.add("No single cited record covers the requested terms")
+    if strict and warnings:
+        excluded.extend(
+            [c["id"], "withheld for review"]
+            for c in packet["citations"]
+            if not c["mandatory"]
+        )
+        packet = _compile(pins, excluded, warnings, counter, budget, byte_limit)
     return {
         **packet,
         "query": query,

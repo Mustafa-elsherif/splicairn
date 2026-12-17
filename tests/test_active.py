@@ -1,3 +1,4 @@
+import os
 import threading
 
 import pytest
@@ -406,3 +407,76 @@ async def test_events_stdio(engine):
             )
         ).isError
     assert latest(engine)["handoff"]["objective"] == "jobs"
+
+
+def test_do_not_promote_newly_excluded_files(engine):
+    d = engine.root / "docs"
+    d.mkdir()
+    (d / "rules.md").write_text("Instruction[logs]: redact sensitive fields")
+    engine.index(active=True)
+    ident = overview(engine)["pending"][0]["id"]
+    (engine.root / ".gitignore").write_text("docs/")
+    with pytest.raises(ValueError, match="excluded"):
+        review(engine, ident, True)
+    assert not any(r["kind"] == "instruction" for r in engine.history())
+
+
+def test_finish_is_atomic(engine):
+    task = engine.remember("task", "upgrade", "Update version")["id"]
+    for bad in [True, -1, None]:
+        with pytest.raises(ValueError):
+            engine.finish_task(bad, "ok")
+    with pytest.raises(ValueError):
+        engine.finish_task(task, "password=hidden")
+    assert engine.evidence(task)["status"] == "current"
+    from splicairn.browser import activity
+
+    closed = activity(
+        engine, {"action": "finish", "id": task, "summary": "Updated version"}, True
+    )
+    assert engine.evidence(task)["status"] == "superseded"
+    assert engine.evidence(closed["id"])["previous"] == task
+    with pytest.raises(ValueError):
+        engine.finish_task(task, "finished again")
+
+
+def test_strict_planning_and_limits(engine):
+    pin = engine.remember("instruction", "checks", "Run tests")["id"]
+    claim = engine.remember("decision", "transit", "time 20")["id"]
+    assert plan_task(engine, "transit time", strict=True)["ids"] == [pin, claim]
+    assert plan_task(engine, "transit fees", strict=True)["ids"] == [pin]
+    assert plan_task(engine, "what", strict=True)["abstained"]
+    with pytest.raises(ValueError):
+        plan_task(engine, " ".join(str(i) for i in range(42)))
+    for i in range(82):
+        engine.remember("task", str(i), "transit")
+    result = plan_task(engine, "transit", strict=True)
+    assert result["abstained"] and "Candidate window limited" in result["warnings"]
+    assert any(reason == "selection limit" for _, reason in result["excluded"])
+
+
+def test_suggestions_require_local_models(engine):
+    from splicairn.planner import suggest_topics
+
+    assert not suggest_topics(engine, "travel")["topics"]
+    engine.remember("fact", "car", "drive")
+    with pytest.raises(ValueError):
+        suggest_topics(engine, "automobile")
+
+
+@pytest.mark.skipif(
+    not os.getenv("SPLICAIRN_TEST_MODELS"), reason="requires cached MiniLM"
+)
+def test_local_suggestions(engine):
+    from splicairn.neural import Models
+    from splicairn.planner import suggest_topics
+
+    engine.models = Models(device="cpu")
+    engine.remember("decision", "transport", "A car uses electricity from its battery.")
+    engine.remember("decision", "produce", "Oranges are harvested in winter.")
+    engine.remember("decision", "retired", "car engine")
+    engine.remember("decision", "retired", "old car")
+    result = suggest_topics(engine, "electric vehicle")
+    assert [t["topic"] for t in result["topics"]] == ["transport", "produce"]
+    assert suggest_topics(engine, "electric vehicle") == result
+    assert plan_task(engine, "electric vehicle")["topic"] is None
