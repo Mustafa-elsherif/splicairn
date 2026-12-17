@@ -1,0 +1,154 @@
+[
+  {
+    "area": "cache",
+    "misleading": false,
+    "gold": 1,
+    "predictions": {
+      "static": 1,
+      "lexical": 2,
+      "feedback": 1,
+      "topic": 2,
+      "learned": 1
+    },
+    "hits": {
+      "static": true,
+      "lexical": false,
+      "feedback": true,
+      "topic": false,
+      "learned": true
+    }
+  },
+  {
+    "area": "queue",
+    "misleading": false,
+    "gold": 2,
+    "predictions": {
+      "static": 1,
+      "lexical": 2,
+      "feedback": 2,
+      "topic": 2,
+      "learned": 2
+    },
+    "hits": {
+      "static": false,
+      "lexical": true,
+      "feedback": true,
+      "topic": true,
+      "learned": true
+    }
+  },
+  {
+    "area": "broker",
+    "misleading": false,
+    "gold": 1,
+    "predictions": {
+      "static": 1,
+      "lexical": 2,
+      "feedback": 1,
+      "topic": 2,
+      "learned": 1
+    },
+    "hits": {
+      "static": true,
+      "lexical": false,
+      "feedback": true,
+      "topic": false,
+      "learned": true
+    }
+  },
+  {
+    "area": "archive",
+    "misleading": false,
+    "gold": 2,
+    "predictions": {
+      "static": 1,
+      "lexical": 2,
+      "feedback": 2,
+      "topic": 2,
+      "learned": 2
+    },
+    "hits": {
+      "static": false,
+      "lexical": true,
+      "feedback": true,
+      "topic": true,
+      "learned": true
+    }
+  },
+  {
+    "area": "router",
+    "misleading": false,
+    "gold": 1,
+    "predictions": {
+      "static": 1,
+      "lexical": 2,
+      "feedback": 1,
+      "topic": 2,
+      "learned": 1
+    },
+    "hits": {
+      "static": true,
+      "lexical": false,
+      "feedback": true,
+      "topic": false,
+      "learned": true
+    }
+  },
+  {
+    "area": "device",
+    "misleading": false,
+    "gold": 2,
+    "predictions": {
+      "static": 1,
+      "lexical": 2,
+      "feedback": 2,
+      "topic": 2,
+      "learned": 2
+    },
+    "hits": {
+      "static": false,
+      "lexical": true,
+      "feedback": true,
+      "topic": true,
+      "learned": true
+    }
+  },
+  {
+    "area": "session",
+    "misleading": true,
+    "gold": 1,
+    "predictions": {
+      "static": 1,
+      "lexical": 2,
+      "feedback": 2,
+      "topic": 2,
+      "learned": 2
+    },
+    "hits": {
+      "static": true,
+      "lexical": false,
+      "feedback": false,
+      "topic": false,
+      "learned": false
+    }
+  },
+  {
+    "area": "receipt",
+    "misleading": true,
+    "gold": 2,
+    "predictions": {
+      "static": 1,
+      "lexical": 2,
+      "feedback": 1,
+      "topic": 2,
+      "learned": 1
+    },
+    "hits": {
+      "static": false,
+      "lexical": true,
+      "feedback": false,
+      "topic": true,
+      "learned": false
+    }
+  }
+]
