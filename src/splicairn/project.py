@@ -74,6 +74,13 @@ def role(path):
     return "source"
 
 
+def mark_time(db, name, stamp):
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS project_times(name TEXT PRIMARY KEY,stamp REAL)"
+    )
+    db.execute("INSERT OR REPLACE INTO project_times VALUES(?,?)", (name, stamp))
+
+
 class Tracker:
     def __init__(self, db, cancelled, verify):
         self.verify = verify
@@ -159,16 +166,26 @@ class Tracker:
                 ),
             )
         db.execute("DELETE FROM changes WHERE id <= (SELECT max(id)-500 FROM changes)")
+        mark_time(db, "refreshed", time.time())
         self.check()
 
 
 def overview(engine):
+    from .workspace import metadata
+
     with engine.db() as db:
+        times = metadata(db)
         if not db.execute(
             "SELECT 1 FROM sqlite_master WHERE name='inventory'"
         ).fetchone():
-            return {"inventory": [], "recent": [], "pending": [], "total": 0}
+            return {**times, "inventory": [], "recent": [], "pending": [], "total": 0}
         return {
+            **times,
+            "languages": dict(
+                db.execute(
+                    "SELECT language,count(*) FROM inventory GROUP BY language ORDER BY count(*) DESC"
+                )
+            ),
             "total": db.execute("SELECT count(*) FROM inventory").fetchone()[0],
             "inventory": [
                 {

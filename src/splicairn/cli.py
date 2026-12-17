@@ -162,7 +162,13 @@ def parser():
         help="allow structured handoffs and outcomes",
     )
     mcp.add_argument("--allow-checkpoint", action="store_true")
-    ui = command("ui", "serve local Fieldbook (read-only by default)")
+    w = command("workspace", "open authorized projects in a private workspace")
+    w.add_argument("--project", action="append", default=[], metavar="DIR")
+    w.add_argument("--sample", metavar="EMPTY_DIR")
+    w.add_argument("--manage", action="store_true")
+    w.add_argument("--no-browser", action="store_true")
+    w.add_argument("--port", type=int, default=7864)
+    ui = command("ui", "serve local workspace (read-only by default)")
     ui.add_argument(
         "--manage", action="store_true", help="enable local project and memory changes"
     )
@@ -173,6 +179,10 @@ def parser():
 
 def execute(a):
     cmd = a.cmd
+    if cmd == "workspace":
+        from .workspace import launch
+
+        return launch(a)
     if cmd == "completion":
         import argparse
 

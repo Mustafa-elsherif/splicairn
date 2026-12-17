@@ -11,6 +11,11 @@ from pathlib import Path
 ASSETS = Path(__file__).with_name("web")
 MIME = {
     "index.html": "text/html",
+    "locale.js": "text/javascript",
+    "icons.js": "text/javascript",
+    "views.js": "text/javascript",
+    "tokens.css": "text/css",
+    "layers.svg": "image/svg+xml",
     "activity.js": "text/javascript",
     "activity.css": "text/css",
     "app.js": "text/javascript",
@@ -24,8 +29,22 @@ def activity(engine, a, manage):
     from .continuity import append, guard, latest
     from .planner import plan_task
     from .project import overview, review
+    from .workspace import configuration, discover, opened, preview
 
     action = a.get("action")
+    if action == "preview":
+        return preview(engine)
+    if action == "open":
+        if manage:
+            opened(engine)
+        return {"opened": True}
+    if action in ("agents", "diagnose"):
+        flags = (a.get("events", False), a.get("checkpoint", False))
+        if action == "agents":
+            return configuration(engine, *flags)
+        import asyncio
+
+        return asyncio.run(discover(engine, *flags))
     if action == "inspect":
         return engine.evidence(a.get("id"))
     if action == "overview":
@@ -91,7 +110,11 @@ def activity(engine, a, manage):
     raise ValueError("Unknown request")
 
 
-def create(engine, port, *, manage=False):
+def create(engine, port, *, manage=False, workspace=None):
+    from .workspace import Workspace
+
+    registry = workspace or Workspace([engine])
+    default = next(iter(registry.items)) if workspace is None else None
     secret = secrets.token_urlsafe(32)
     guard = threading.BoundedSemaphore(2)
 
@@ -143,6 +166,17 @@ def create(engine, port, *, manage=False):
                 a = json.loads(self.rfile.read(length))
                 if not isinstance(a, dict) or not a.get("action"):
                     raise ValueError("Unknown request")
+                if a["action"] == "projects":
+                    return self.send(
+                        json.dumps(
+                            {
+                                "projects": registry.listing(),
+                                "manage": manage,
+                                "default": default,
+                            }
+                        ).encode()
+                    )
+                engine = registry.resolve(a.get("project", default))
                 if a.get("action") not in ("load", "search"):
                     result = activity(engine, a, manage)
                 elif a["action"] == "load":
@@ -189,8 +223,8 @@ def create(engine, port, *, manage=False):
     return srv, "http://" + srv.host + "/#" + secret
 
 
-def serve(engine, port, *, manage=False, open_browser=True):
-    srv, url = create(engine, port, manage=manage)
+def serve(engine, port, *, manage=False, open_browser=True, workspace=None):
+    srv, url = create(engine, port, manage=manage, workspace=workspace)
     print("Private viewer link (keep local)", url, flush=True)
     if open_browser:
         threading.Timer(0.3, lambda: webbrowser.open(url)).start()
