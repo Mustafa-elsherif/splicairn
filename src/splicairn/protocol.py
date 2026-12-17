@@ -84,9 +84,12 @@ def server(engine: Engine, write=False):
         strict: bool = False,
         compact: bool = False,
         adaptive: bool = False,
+        focus: bool = False,
         scope: Annotated[str, Field(max_length=160, strict=True)] = "",
     ) -> dict:
-        """Limit optional evidence to a known topic subtree with scope. Empty scope searches all topics. Mandatory rules always apply. Strict withholds uncertain matches, compact reduces budget, adaptive routes by query."""
+        """Limit optional evidence to a known topic subtree with scope. Empty scope searches all topics. Mandatory rules always apply. Strict withholds uncertain matches, compact reduces budget, adaptive routes by query. Focus requires a unique named topic and keeps one complete claim or only the rules."""
+        if focus and (adaptive or compact):
+            raise ValueError("Focus cannot be combined with adaptive or compact")
         return await invoke(
             engine.context,
             query,
@@ -94,7 +97,7 @@ def server(engine: Engine, write=False):
             strict=strict,
             scope=scope or None,
             compact=compact,
-            mode="adaptive" if adaptive else "full",
+            mode="focus" if focus else "adaptive" if adaptive else "full",
         )
 
     @mcp.tool()

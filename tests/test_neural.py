@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from splicairn.neural import Models
+from splicairn.neural import Models, focus_counter
 
 
 @pytest.mark.skipif(
@@ -14,6 +14,10 @@ def test_real_models(engine):
         "fact", "transport", "The car uses electricity from a rechargeable battery."
     )
     engine.remember("fact", "fruit", "Citrus groves produce oranges.")
+    counter = focus_counter()
+    assert counter is not None
+    for text in ["word", "retry limit " * 180, "Café 東京 موعد"]:
+        assert counter.tokens(text) == engine.models.tokens(text)
     r = engine.search("How is the automobile powered?")
     assert r[0]["topic"] == "transport" and r[0]["trace"]["logit"] is not None
     assert engine.context("battery", 64)["tokens"] <= 64

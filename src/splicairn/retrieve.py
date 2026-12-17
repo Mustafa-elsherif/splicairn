@@ -8,6 +8,7 @@ from collections import defaultdict
 import numpy as np
 
 from . import neural
+from .focus import focused
 from .packet import build
 from .policy import plan, support
 from .relations import graph
@@ -370,6 +371,14 @@ class Engine(Store):
         if type(budget) is not int or not 32 <= budget <= 32768:
             raise ValueError("Budget must be between 32 and 32768")
         q = clean(q, 1000)
+        if options.get("mode") == "focus":
+            if compact or options.keys() - {"mode", "scope"}:
+                raise ValueError(
+                    "Focus accepts only a topic scope and an intact packet"
+                )
+            return focused(
+                self, q, budget, words, scope=options.get("scope"), strict=strict
+            )
         depth = plan(q).depth if options.get("mode") == "adaptive" else 20
         hits = self.search(q, k=depth, **options)
         return self._assemble(

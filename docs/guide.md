@@ -18,6 +18,8 @@ Linux users who want a smaller CPU installation can install a compatible CPU PyT
 
 `splicairn models` fetches about 110 MB of encoder and cross-encoder weights, plus tokenizers and metadata. Resume by repeating the command. Completed, verified files are reused. The installer uses direct HTTPS to Hugging Face without saved account credentials. Transfer the complete verified model folders to an offline machine when necessary. Do not copy files from an untrusted source.
 
+In the development checkout after v0.3.0, setting `HF_HUB_OFFLINE=1` or `TRANSFORMERS_OFFLINE=1` also prevents the explicit model installer from requesting missing or corrupt files. On the published v0.3.0 wheel skip the models command entirely while offline. The normal search path uses local weights.
+
 ## First session
 
 Run commands in a stable, reviewed project. Global options precede the command.
@@ -67,6 +69,10 @@ splicairn timeline --scope api
 ```
 
 Sequences must increase within a kind, topic and source. They supersede the previous ordered fact or decision for that source. Use --correct for manual revision instead. Importance ranges from 0 to 1. Competing active claims can enter conflict. The Timeline tab filters by session. Workspace shows diagnostics and refreshes the snapshot. The viewer loads up to 1,200 recent records.
+
+### Look up a single named policy
+
+In the development checkout, use [focus mode](focus.md) to request one intact current fact, decision or requirement. For example, `splicairn --root Dispatch --lexical context "retry policy" --mode focus` uses no model weights. In MCP set `focus` to true on `project_context`. Keep compact and adaptive off. Review the reason when only the global rules are returned.
 
 ### Python SDK
 

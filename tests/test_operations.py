@@ -31,6 +31,12 @@ def test_verified_download_cache_and_failed_repair(tmp_path, monkeypatch):
         return result
 
     monkeypatch.setattr(requests.Session, "get", fetch)
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    with pytest.raises(FileNotFoundError, match="Offline mode"):
+        neural.install(["fixture"])
+    assert not calls
+    # Only the in-memory response stub below may serve a cache miss.
+    monkeypatch.setattr(neural, "_offline", lambda: False)
     neural.install(["fixture"])
     path = tmp_path / "fixture/onnx/model.bin"
     assert path.read_bytes() == body

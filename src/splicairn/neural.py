@@ -38,6 +38,13 @@ def verified(path, checksum):
         )
 
 
+def _offline():
+    return any(
+        os.getenv(key, "").strip().lower() in {"1", "true", "yes", "on"}
+        for key in ("HF_HUB_OFFLINE", "TRANSFORMERS_OFFLINE")
+    )
+
+
 def install(names=DEFAULT):
     import requests
     from requests.adapters import HTTPAdapter
@@ -66,6 +73,10 @@ def install(names=DEFAULT):
                 raise ValueError("Model directory must be link-free")
             if verified(p, checksum):
                 continue
+            if _offline():
+                raise FileNotFoundError(
+                    f"Offline mode requires a verified local copy of {name}/{f}"
+                )
             with NamedTemporaryFile(dir=folder, delete=False) as out:
                 temp = Path(out.name)
                 try:
@@ -86,6 +97,32 @@ def install(names=DEFAULT):
                 finally:
                     out.close()
                     temp.unlink(missing_ok=True)
+
+
+class _TokenCounter:
+    encoder = "mini"
+
+    def __init__(self, path):
+        from tokenizers import Tokenizer
+
+        if not verified(path, SPEC["mini"]["files"]["tokenizer.json"]):
+            raise ValueError("Invalid local MiniLM tokenizer")
+        self.tokenizer = Tokenizer.from_file(str(path))
+        self.tokenizer.no_padding()
+        self.tokenizer.no_truncation()
+
+    def tokens(self, text):
+        return len(self.tokenizer.encode(text, add_special_tokens=False).ids)
+
+
+def focus_counter():
+    """Count without loading either network. Fall back to UTF-8 bytes offline."""
+    configuration()
+    path = directory() / "mini" / "tokenizer.json"
+    return _counter(path) if path.is_file() else None
+
+
+_counter = lru_cache(maxsize=2)(_TokenCounter)
 
 
 class Models:

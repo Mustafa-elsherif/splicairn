@@ -101,7 +101,8 @@ def parser():
     )
     c.add_argument(
         "--mode",
-        choices=["lexical", "dense", "hybrid", "full", "adaptive"],
+        choices=["lexical", "dense", "hybrid", "full", "adaptive", "focus"],
+        help="focus returns one intact named claim or just the required rules",
         default="full",
     )
     for name in ["evidence", "forget"]:

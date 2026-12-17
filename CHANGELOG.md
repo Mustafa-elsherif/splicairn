@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add optional focus mode for one intact named policy through the CLI, Python and MCP. Broad retrieval remains the default.
+- Count focused packets with the local MiniLM tokenizer without loading either neural network. Lexical operation continues to count UTF-8 bytes.
+- Respect Hugging Face and Transformers offline flags during explicit model installation.
+
 ## 0.3.0
 
 - Narrow large lexical lookups and reduce repeated file checks. FTS scoping can omit graph-only matches. Full neural ranking remains the default.

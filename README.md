@@ -78,7 +78,7 @@ For an MCP client use the installed executable as the command with arguments `["
 
 ## Choose how much evidence to include
 
-When the topic is known, use `--scope "retry policy"` to keep the matching subtree and global instructions. For an unfamiliar repository, start with the default search.
+When the topic is known, use `--scope "retry policy"` to keep the matching subtree and global instructions. For an unfamiliar repository, start with the default search. The [optional focus mode in the source checkout](docs/focus.md) can infer one named topic and withhold incomplete evidence. The v0.3.0 wheel predates this option.
 
 ### Decide when to withhold an excerpt
 
