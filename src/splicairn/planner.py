@@ -180,11 +180,12 @@ def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192, strict=F
         if not scope:
             raise ValueError("Empty scope")
     intent = plan(query).intent
-    keys = words(query) - VERBS
+    title_terms = words(query)
+    keys = title_terms - VERBS
     if len(keys) > 40:
         raise ValueError("Use at most 40 distinct task terms")
     with engine.db() as db:
-        rows, recent, limited = _candidates(engine, db, keys, scope)
+        rows, recent, limited = _candidates(engine, db, keys or title_terms, scope)
     warnings = set()
     if limited:
         warnings.add("Candidate window limited")
@@ -192,8 +193,11 @@ def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192, strict=F
     titles = {
         r["topic"]
         for r in live
-        if r["kind"] in CLAIM and words(r["topic"]) and words(r["topic"]) <= keys
+        if r["kind"] in CLAIM and words(r["topic"]) and words(r["topic"]) <= title_terms
     }
+    exact = {t for t in titles if t == query.casefold()}
+    if exact:
+        titles = exact
     ambiguous = not scope and len(titles) > 1
     topic = scope or (next(iter(titles)) if len(titles) == 1 and not limited else None)
     if ambiguous:
@@ -271,7 +275,8 @@ def plan_task(engine, query, *, scope="", budget=1024, byte_limit=8192, strict=F
         strict
         and choices
         and not any(
-            keys and keys <= words(rows[i]["topic"] + " " + rows[i]["body"])
+            (keys or title_terms)
+            and (keys or title_terms) <= words(rows[i]["topic"] + " " + rows[i]["body"])
             for i in packet["ids"]
             if rows[i]["kind"] not in PIN
         )

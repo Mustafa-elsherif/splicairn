@@ -544,3 +544,20 @@ def test_cli_finish_watch_and_topics(engine, monkeypatch, capsys):
     monkeypatch.setattr("splicairn.project.watch", stop)
     result = cli("watch")
     assert "indexed" in result and "stopped" in result
+
+
+def test_dispatch_topic_uses_full_title(tmp_path):
+    from splicairn.sample import seed
+
+    root = tmp_path / "Dispatch"
+    seed(root)
+    project = Engine(root, models=None)
+    project.index(active=True)
+    packet = plan_task(project, "retry policy", strict=True)
+    assert packet["topic"] == "retry policy" and packet["routing"] == "inferred"
+    assert "30 second" in packet["text"] and not packet["review_required"]
+    unsupported = plan_task(project, "retry policy pricing", strict=True)
+    assert unsupported["abstained"] and "pricing" in unsupported["missing"]
+    project.remember("decision", "retry", "check other targets")
+    assert plan_task(project, "retry policy")["topic"] == "retry policy"
+    assert plan_task(project, "update retry policy")["abstained"]

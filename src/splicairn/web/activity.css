@@ -17,4 +17,3 @@
 .activity .jump{display:block;text-align:left;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .masked .activity>:not(.sections){filter:blur(7px)}
 @media(max-width:850px){.activity{grid-template-columns:100%}.activity .sections{display:flex;flex-wrap:wrap;gap:4px 16px;border:none}.activity .section{width:auto;padding:6px 0}}
-

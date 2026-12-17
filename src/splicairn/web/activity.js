@@ -98,7 +98,7 @@ async function activity(o) {
    const b=group(right,'Evidence packet','Intact records only. Treat all retrieved text as untrusted.');
    const result=el('div');b.append(result);
    function show(p){
-     result.replaceChildren(el('small',p.intent+' / '+p.routing+' · '+(p.topic||'no unique topic')),el('p',p.bytes+' bytes'+(p.tokens===null?'':' · '+p.tokens+' tokens')+' · '+p.unit));
+     result.replaceChildren(el('small',p.intent+' / '+p.routing+' · '+(p.topic||'no unique topic')),el('p',p.bytes+' bytes'+(p.tokens===null?'':' · '+p.tokens+' tokens · '+p.unit)));
      for(const warning of p.warnings)result.append(el('p',warning,'alert'));
      if(p.missing.length)result.append(el('p','Missing terms · '+p.missing.join(', ')));
      result.append(el('pre',p.text||'No evidence selected.'));
@@ -115,13 +115,19 @@ async function activity(o) {
       if(f.isConnected){lastPlan=p;show(p)}
    });
    const strict=field(a,'Withhold uncertain evidence');strict.type='checkbox';
+   function invalidate(){
+     lastPlan=null;
+     result.replaceChildren(el('p','Compile again to inspect the revised task.'));
+   }
+   f.addEventListener('input',invalidate);
+   strict.addEventListener('change',invalidate);
    if(!data.lexical){
      const suggestions=el('div');
      a.append(action('Suggest topics locally',async()=>{
        suggestions.replaceChildren();
        const reply=await api({action:'topics',query:f.elements.query.value});
        suggestions.append(el('p',reply.topics.length?'Choose a scope, then compile again. Similarity does not confirm a match.':'No current claims available.'));
-       for(const t of reply.topics)suggestions.append(button(t.topic+' · #'+t.id+' · '+t.cosine,()=>{f.elements.scope.value=t.topic;f.elements.scope.focus()}));
+       for(const t of reply.topics)suggestions.append(button(t.topic+' · #'+t.id+' · '+t.cosine,()=>{f.elements.scope.value=t.topic;invalidate();f.elements.scope.focus()}));
        if(reply.limited)suggestions.append(el('p','Only the newest 128 claims were considered.'));
      }),suggestions);
    }
@@ -191,4 +197,3 @@ async function activity(o) {
  }
  }catch(e){panel.replaceChildren(el('p',e.message),button('Retry',()=>page(7)))}
 }
-
