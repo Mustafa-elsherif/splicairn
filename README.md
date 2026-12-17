@@ -2,7 +2,9 @@
 
 <!-- mcp-name: io.github.Mustafa-elsherif/splicairn -->
 
-**Local project memory for coding agents.** Keep a decision attached to its source, correct it without losing the history, and recover the evidence in a later session. No hosted model or API key is required.
+**Local project memory for coding agents.** Resume an interrupted task with the current decision, its source and the rules that still apply. Inspect what fits in the context window before handing it to another agent.
+
+Use the CLI, Python SDK or a local MCP client. No account, API key or hosted inference required. [Check client support](docs/clients.md) · [Review privacy limits](SECURITY.md)
 
 [Try Dispatch](https://mustafa-elsherif.github.io/splicairn/demo/) · [Captioned walkthrough](https://mustafa-elsherif.github.io/splicairn/#walkthrough) · [Install files](https://github.com/Mustafa-elsherif/splicairn/releases/tag/v0.3.0) · [Operator guide](docs/guide.md) · [TypeScript example](https://github.com/Mustafa-elsherif/splicairn/tree/v0.3.0/examples) · [Benchmarks](docs/phase3.md)
 
@@ -10,7 +12,17 @@
 
 ## Recover a decision in two sessions
 
-Use a fresh 64-bit Python 3.12 virtual environment. The [installation guide](docs/guide.md) covers CPU and CUDA wheels, storage, offline use and source builds.
+**Already installed?** Start with a new, empty Dispatch directory. This example works offline without model weights.
+
+```sh
+splicairn --root Dispatch sample
+splicairn --root Dispatch --lexical context "retry policy" --scope "retry policy"
+splicairn --root Dispatch --lexical ui
+```
+
+Look for a 30-second retry ceiling and the instruction against logging webhook payloads. Reopen the same project from another session to recover the correction.
+
+**First installation with neural search.** These commands need internet access for uncached dependencies and weights. Start in a fresh 64-bit Python 3.12 virtual environment. If you already created Dispatch, skip the sample command. The [installation guide](docs/guide.md) covers CPU, CUDA, offline use and source builds.
 
 ```sh
 python -m pip install "https://github.com/Mustafa-elsherif/splicairn/releases/download/v0.3.0/splicairn-0.3.0-py3-none-any.whl"
@@ -24,7 +36,7 @@ Choose a new or empty Dispatch folder. The sample creates two Python files and a
 
 For Linux AMD64, pull the [verified CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) with `docker pull ghcr.io/mustafa-elsherif/splicairn:0.3.0`. Use a [separate state volume per project](docs/guide.md#container).
 
-The model installer fetches about 110 MB of weights separately from PyTorch. For an initial text-only trial skip the models command and put `--lexical` before `resume` or `ui`. The [browser demo](https://mustafa-elsherif.github.io/splicairn/demo/) uses a static keyword search with a character budget.
+The model installer fetches about 110 MB of weights separately from PyTorch. The [browser demo](https://mustafa-elsherif.github.io/splicairn/demo/) uses a static keyword search with a character budget.
 
 Run `splicairn doctor` to check local model integrity and device selection. For interactive onboarding use `splicairn start`. The [upgrade guide](docs/guide.md#upgrade-and-ordered-revisions) covers the database migration. Back up state before opening a v0.1 project.
 
@@ -64,7 +76,11 @@ For an MCP client use the installed executable as the command with arguments `["
 
 [Architecture and SDK](docs/guide.md#data-flow) · [Graph screenshot](docs/graph.png) · [Mobile screenshot](docs/mobile.png) · [Model licenses and limitations](docs/models.md)
 
-## Decide when to withhold an excerpt
+## Choose how much evidence to include
+
+When the topic is known, use `--scope "retry policy"` to keep the matching subtree and global instructions. For an unfamiliar repository, start with the default search.
+
+### Decide when to withhold an excerpt
 
 Try `splicairn --root Dispatch context "retry policy price" --strict`. Inspect the support diagnostics and the pinned rule. The project explains retries but gives no price. Strict mode checks word coverage and can withhold valid paraphrases. Use [adaptive routing, compact packets and protected transfers](docs/guide.md#review-and-transfer) independently.
 
@@ -81,6 +97,12 @@ On a separate [528-query test](docs/research.md) the optional code profile found
 These are narrow results with repeated question templates. They measure retrieval and answer strings. Coding success and generalization to other projects remain open. Read the [frozen targets](bench/PREREGISTRATION.md), [historical method and ablations](docs/evaluation.md) and [raw results](bench/evidence/).
 
 In an [eight-case follow-up](docs/continuity.md), changing a file made direct retrieval suppress its obsolete value. Refreshing the index recovered all eight new assignments. The reader still returned one wrong number.
+
+## MCP marketplace
+
+[![Splicairn MCP server](https://mcprush.com/badge/splicairn-mcp/card.svg)](https://mcprush.com/to/splicairn-mcp?ref=badge)
+
+[Splicairn on MCPRush](https://mcprush.com/mustafa-elsherif/splicairn-mcp) is claimed by the project owner. MCPRush reported **Grade A** to the owner as a marketplace assessment. It provides no scientific validation or security certification. [Distribution and measurement guide](docs/distribution.md)
 
 ## Verify a release
 

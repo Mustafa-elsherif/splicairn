@@ -34,6 +34,10 @@ The server runs over local stdio. Two tool operations can run at once. Cancellin
 
 A [Node example](https://github.com/Mustafa-elsherif/splicairn/tree/v0.3.0/examples) calls the Python CLI through a typed adapter. It recovered a scoped decision, withheld an unsupported detail and verified an appended checkpoint from a second session on Windows with Node 26. This local adapter starts Python on every call. Prefer a persistent MCP connection when model startup matters.
 
+## Distribution
+
+See [the distribution guide](distribution.md) for the official registry, owner-confirmed MCPRush listing, marketplace assessment and privacy limits.
+
 ## Choosing a tool
 
 [Mem0](https://docs.mem0.ai/core-concepts/memory-operations/search) provides memory search with filters. [Letta](https://docs.letta.com/guides/agents/memory-blocks/) exposes agent memory blocks. [Zep](https://help.getzep.com/graphiti/graphiti/overview) and [Graphiti](https://github.com/getzep/graphiti) describe evolving temporal context graphs. [Serena](https://github.com/oraios/serena) provides language-aware symbol tools. Their units of retrieval and runtime assumptions differ.
