@@ -117,3 +117,64 @@ def test_session_filter(engine):
     assert not engine.search("restart", session="other")
     assert not engine.search("restart", since=time.time() + 10)
     assert not engine.search("restart", kind="fact")
+
+
+def test_dense_cache_tracks_store_changes(engine):
+    import hashlib
+
+    import numpy as np
+
+    class Encoder:
+        encoder, cache_key, calls = "mini", "fake:test:v1", 0
+
+        def run(self, items):
+            Encoder.calls += len(items)
+            out = []
+            for text in items:
+                seed = int.from_bytes(
+                    hashlib.sha256(text.encode()).digest()[:8], "little"
+                )
+                v = np.random.default_rng(seed).standard_normal(16)
+                out.append(v / np.linalg.norm(v))
+            return np.array(out, dtype=np.float32)
+
+    model = Encoder()
+    ids = [engine.remember("fact", f"topic {n}", f"value {n}")["id"] for n in range(6)]
+
+    def rows():
+        with engine.db() as db:
+            return engine.rows(db)
+
+    def expected(current):
+        q = np.array(model.run(["topic 3"])[0])
+        with engine.db() as db:
+            stored = dict(
+                db.execute(
+                    "SELECT id,value FROM vectors WHERE model=?", (model.cache_key,)
+                )
+            )
+        m = {i: np.frombuffer(stored[i], np.int8).astype(np.float32) for i in current}
+        return {i: float((m[i] @ q) / max(np.linalg.norm(m[i]), 1e-9)) for i in current}
+
+    first = engine._dense(model, "topic 3", rows())
+    assert set(first) == set(ids)
+    calls = Encoder.calls
+    again = engine._dense(model, "topic 3", rows())
+    assert (
+        Encoder.calls == calls
+    )  # vectors and the query embedding both come from cache
+    assert again == pytest.approx(first, abs=1e-6)
+    for i, score in expected(rows()).items():
+        assert abs(again[i] - score) < 1e-5
+    engine.forget(ids[0])
+    added = engine.remember("fact", "topic 9", "value 9")["id"]
+    changed = engine._dense(model, "topic 3", rows())
+    assert ids[0] not in changed and added in changed
+    settled = engine._dense(model, "topic 3", rows())
+    assert settled == pytest.approx(changed, abs=1e-6)
+    for i, score in expected(rows()).items():
+        assert abs(settled[i] - score) < 1e-5
+    subset = {i: r for i, r in rows().items() if i in ids[2:4]}
+    assert engine._dense(model, "topic 3", subset) == pytest.approx(
+        {i: settled[i] for i in subset}, abs=1e-6
+    )

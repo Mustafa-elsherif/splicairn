@@ -145,41 +145,87 @@ class Engine(Store):
                     edges.append((i, uid, role))
         return {"nodes": nodes, "edges": edges}
 
+    def _vectors(self, model):
+        """Return the dequantized vector cache for one encoder profile.
+
+        Stored vectors are immutable per (doc id, profile) and doc ids are never
+        reused (AUTOINCREMENT), so the count and id sum of the stored rows move
+        whenever a vector is added or cascade-deleted. A mismatch reloads.
+        """
+        key = model.cache_key
+        caches = self.__dict__.setdefault("_vector_cache", {})
+        with self.db() as db:
+            mark = tuple(
+                db.execute(
+                    "SELECT count(*), total(id) FROM vectors WHERE model=?", (key,)
+                ).fetchone()
+            )
+            cached = caches.get(key)
+            if cached is not None and cached[0] == mark:
+                return cached
+            found = db.execute(
+                "SELECT id,value FROM vectors WHERE model=? ORDER BY id", (key,)
+            ).fetchall()
+        dim = len(found[0][1]) if found else 0
+        matrix = np.frombuffer(b"".join(r[1] for r in found), dtype=np.int8)
+        matrix = matrix.reshape(len(found), dim).astype(np.float32)
+        norms = np.linalg.norm(matrix, axis=1) if found else np.zeros(0, np.float32)
+        matrix.flags.writeable = False
+        norms.flags.writeable = False
+        cached = (mark, {r[0]: n for n, r in enumerate(found)}, matrix, norms)
+        caches[key] = cached
+        return cached
+
+    def _query(self, model, q):
+        text = (
+            "Represent this sentence for searching relevant passages: "
+            if model.encoder == "bge"
+            else ""
+        ) + q
+        queries = self.__dict__.setdefault("_query_cache", {})
+        token = (model.cache_key, text)
+        vector = queries.pop(token, None)
+        if vector is None:
+            vector = np.array(model.run([text])[0])
+            vector.flags.writeable = False
+            if len(queries) >= 64:
+                queries.pop(next(iter(queries)))
+        queries[token] = vector
+        return vector
+
     def _dense(self, model, q, rows):
         ids = list(rows)
-        with self.db() as db:
-            cache = {
-                r[0]: np.frombuffer(r[1], dtype=np.int8).astype(np.float32)
-                for r in db.execute(
-                    "SELECT id,value FROM vectors WHERE model=?", (model.cache_key,)
-                )
-                if r[0] in rows
-            }
-        missing = [i for i in ids if i not in cache]
+        if not ids:
+            return {}
+        _, index, stored, lengths = self._vectors(model)
+        fresh = {}
+        missing = [i for i in ids if i not in index]
         for start in range(0, len(missing), 128):
             block = missing[start : start + 128]
             vectors = model.run([render(rows[i]) for i in block])
             quant = np.clip(np.rint(vectors * 127), -127, 127).astype(np.int8)
             with self.db(True) as db:
                 for i, v in zip(block, quant):
-                    cache[i] = v.astype(np.float32)
+                    fresh[i] = v.astype(np.float32)
                     db.execute(
                         "INSERT OR IGNORE INTO vectors SELECT id,?,? FROM docs WHERE id=?",
                         (model.cache_key, v.tobytes(), i),
                     )
-        matrix = np.stack([cache[i] for i in ids])
-        query = model.run(
-            [
-                (
-                    "Represent this sentence for searching relevant passages: "
-                    if model.encoder == "bge"
-                    else ""
-                )
-                + q
-            ]
-        )[0]
-        scores = (matrix @ query) / np.maximum(np.linalg.norm(matrix, axis=1), 1e-9)
-        return dict(zip(ids, map(float, scores)))
+        if fresh:
+            matrix = np.stack(
+                [fresh[i] if i in fresh else stored[index[i]] for i in ids]
+            )
+            norms = np.linalg.norm(matrix, axis=1)
+            scores = (matrix @ self._query(model, q)) / np.maximum(norms, 1e-9)
+        else:
+            picks = np.fromiter((index[i] for i in ids), dtype=np.intp, count=len(ids))
+            query = self._query(model, q)
+            if 4 * len(ids) >= len(index):
+                # Scoring every cached row and picking avoids copying the matrix.
+                scores = ((stored @ query) / np.maximum(lengths, 1e-9))[picks]
+            else:
+                scores = (stored[picks] @ query) / np.maximum(lengths[picks], 1e-9)
+        return dict(zip(ids, scores.tolist()))
 
     def search(
         self,

@@ -11,7 +11,7 @@ from . import neural
 class Encoder:
     def __init__(self, name):
         try:
-            import onnxruntime as ort
+            import onnxruntime as ort  # type: ignore[import-untyped,import-not-found,unused-ignore]
         except ImportError as exc:
             raise RuntimeError(
                 "Install onnxruntime to use this retrieval profile"
