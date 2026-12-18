@@ -57,7 +57,11 @@ async def check():
                 "memory_search",
                 "memory_timeline",
                 "project_context",
+                "suggest_topics",
+                "task_plan",
                 "evidence",
+                "action_guard",
+                "latest_handoff",
             }
             result = await client.call_tool(
                 "project_context", {"query": "retry policy"}
