@@ -2,7 +2,7 @@
 
 Use GitHub private vulnerability reporting on this repository for coordinated disclosure. If unavailable, ask the maintainer for a private channel without sharing sensitive details. Include version, operating system and a synthetic reproducer. Never post a database, credential, private code snippet or inspector link in a public issue.
 
-## Active memory in the source checkout
+## Active memory workspace
 
 The browser workspace defaults to inspection. A launcher grants access to its explicit roots for the life of the process. A link holder can access every authorized project. Use separate launchers for separate trust domains. With `workspace --manage --allow-picker`, a link holder can request a native dialog. Approve only reviewed local directories at the OS prompt. Never select network drives or untrusted paths. The browser cannot supply the folder path. Changes to the root identity invalidate project requests, but concurrent filesystem changes are still a risk. Project history is keyed by path across launches.
 
@@ -13,6 +13,10 @@ Single-project inspection also defaults to read-only. Anyone holding the private
 A watcher enumerates the selected root and reads eligible content after detected changes. Metadata reuse can miss timestamp-preserving edits. Use **refresh --verify** on a stable tree. Source hashes are checked again for cited records. Path change history can retain removed filenames. Suggestions from Markdown stay separate from confirmed rules. Reviewed claims remain anchored to their source. Ignore rules do not erase earlier history, backups or manually captured memories. A trusted owner must review these separately.
 
 The optional MCP **--allow-events** flag permits reported handoffs and outcomes. Cancellation is best effort before commit. Unverified reports can contain false claims. The action guard only matches specific rule topics and risk patterns. No operation is intercepted. Agents still need explicit permissions, independent checks and their own sandbox.
+
+## Workspace consent and client configuration
+
+`workspace DIR` prints each folder it would index and asks for confirmation. Without a terminal it stops unless you pass `--yes` or name folders with `--project`. Authorization lasts for the life of that process. `connect CLIENT` prints a project configuration by default. With `--write` it writes only inside the project root, keeps other servers in the file and refuses user-level configuration such as `~/.claude.json`, `~/.codex` or `~/.cursor`. The generated entry contains the interpreter path, the project root and the package location. Review it before sharing or committing it. Event and checkpoint permissions stay off unless you add `--allow-events` or `--allow-checkpoint`.
 
 ## Trust boundaries
 

@@ -4,11 +4,15 @@ Splicairn is free, MIT licensed and local-first. Start with the [installation gu
 
 | Destination | Recorded status |
 |---|---|
-| [GitHub Releases](https://github.com/Mustafa-elsherif/splicairn/releases/tag/v0.3.0) | v0.3.0 wheel, source archive, MCP bundle, server metadata, checksums and software inventory |
-| [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mustafa-elsherif%2Fsplicairn/versions/0.3.0) | v0.3.0 listing verified at release |
-| [GitHub Container Registry](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) | Linux amd64 image verified at release |
+| [GitHub Releases](https://github.com/Mustafa-elsherif/splicairn/releases/tag/v0.4.0) | v0.4.0 wheel, source archive, MCP bundle, server metadata, checksums and software inventory. Earlier releases stay available. |
+| [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mustafa-elsherif%2Fsplicairn/versions/0.4.0) | v0.4.0 listing published from the released bundle metadata |
+| [GitHub Container Registry](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) | Linux amd64 image `ghcr.io/mustafa-elsherif/splicairn:0.4.0`, built from the released wheel |
 | [Project website](https://mustafa-elsherif.github.io/splicairn/) | Walkthrough and [static Dispatch example](https://mustafa-elsherif.github.io/splicairn/demo/) |
 | Serverdex, AI.tn, MCP Index | Pending verification |
+
+## Publishing a release
+
+The [publish workflow](../.github/workflows/publish.yml) runs only on demand from `main`. It needs two inputs: `destination`, which is `mcp`, `container` or `pypi`, and `version`, the released version without the leading `v`, for example `0.4.0`. Before publishing, it confirms the GitHub release is final and not a prerelease, downloads its assets and checks them against `SHA256SUMS`. The PyPI destination stays unused until the owner configures a trusted publisher.
 
 ## MCPRush
 

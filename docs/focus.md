@@ -1,6 +1,6 @@
 # A single decision for a named topic
 
-This option is available in the development checkout after v0.3.0. The released v0.3.0 wheel supports explicit `--scope`. For the new mode, use the current source with existing compatible dependencies. In the Dispatch sample try both queries.
+This option is available since 0.4.0. Earlier releases support explicit `--scope` only. In the Dispatch sample try both queries.
 
 ```sh
 splicairn --root Dispatch --lexical context "retry policy" --mode focus

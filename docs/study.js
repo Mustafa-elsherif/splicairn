@@ -5,7 +5,7 @@ study|Evidence|نتائج التقييم
 label|Local memory for coding agents|ذاكرة محلية لوكلاء البرمجة
 promise|Resume work with the decisions that matter.|استأنف عملك بالقرارات التي تهمّك.
 lead|Review project changes, prepare a focused context and hand off the next step. Your project stays on your device.|راجع تغييرات المشروع وجهّز السياق المناسب وسلّم الخطوة التالية. تبقى بيانات مشروعك على جهازك.
-installInfo|Source preview. Use an existing Python environment with dependencies available and PYTHONPATH pointing to src. The published 0.3.0 packages predate this workspace.|معاينة من الشيفرة المصدرية. استخدم بيئة Python مجهّزة بالتبعيات واضبط PYTHONPATH على مجلد src. حزم الإصدار 0.3.0 المنشورة تسبق مساحة العمل هذه.
+installInfo|Install the 0.4.0 wheel from the GitHub release with Python 3.11 or newer, then run the command below. It opens the workspace in your browser.|ثبّت حزمة الإصدار 0.4.0 من صفحة الإصدار على GitHub باستخدام Python 3.11 أو أحدث، ثم شغّل الأمر التالي. تُفتح مساحة العمل في المتصفح.
 guide|Operator guide (English)|دليل التشغيل بالإنجليزية
 example|Choose an empty Dispatch folder. In the sample, look up “retry policy” to find the revised limit and the rule that protects webhook data.|اختر مجلدًا فارغًا باسم Dispatch. ابحث في المثال عن «retry policy» للاطّلاع على الحدّ المعدّل وقاعدة حماية بيانات الإشعارات.
 legacy|Installation and MCP guide (English)|دليل التثبيت والربط مع MCP بالإنجليزية

@@ -17,10 +17,10 @@ The default English models were trained for text semantics and passage ranking. 
 
 ## Optional profiles
 
-From the source checkout install the profiles extra. Choose one alias from code, multi and int8. The example uses PowerShell.
+Install the release wheel with the profiles extra, or use `".[profiles]"` from a source checkout. Choose one alias from code, multi and int8. The example uses PowerShell.
 
 ```powershell
-python -m pip install ".[profiles]"
+python -m pip install "splicairn[profiles] @ https://github.com/Mustafa-elsherif/splicairn/releases/download/v0.4.0/splicairn-0.4.0-py3-none-any.whl"
 splicairn models mini tiny code
 $env:SPLICAIRN_PROFILE = "code"
 splicairn doctor

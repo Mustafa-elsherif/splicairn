@@ -8,17 +8,27 @@ In [Agents](workspace.md), choose a host and review the generated snippet. Codex
 
 Available means a command name was found on PATH. Untested means no host verification was made. A successful server test verifies initialization and tool discovery via the local MCP SDK. Blocked means that probe failed. None of these establishes a live session, host configuration or host compatibility.
 
-## Source preview · Phase 4
+## Generate a project configuration
 
-For a host with a trusted local stdio configuration, point the command at the existing Python interpreter. Set PYTHONPATH to the absolute src directory of this checkout. Keep the host's offline flags in the child process environment.
+Run from the reviewed project folder:
 
-```json
-{
-  "command": "/absolute/path/to/python",
-  "args": ["-m", "splicairn", "--root", "/work/dispatch", "--lexical", "mcp"],
-  "env": {"PYTHONPATH": "/work/splicairn/src", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "HF_DATASETS_OFFLINE": "1"}
-}
+```sh
+splicairn connect claude-code --print
+splicairn connect claude-code --write
 ```
+
+| Client | Project file written by `--write` |
+|---|---|
+| claude-code | `.mcp.json` |
+| codex | `.codex/config.toml` |
+| cursor | `.cursor/mcp.json` |
+| vscode | `.vscode/mcp.json` (`servers` with type `stdio`) |
+| gemini | `.gemini/settings.json` |
+| generic | `splicairn.mcp.json` |
+
+`--print` is the default and changes nothing. `--write` merges a `splicairn` entry into the project file and keeps other servers. `--write PATH` chooses another file inside the project root. It refuses paths outside the root and user-level configuration such as `~/.claude.json`, `~/.codex` or the editor settings folders. An existing Codex `splicairn` table is left alone with an error. Add `--lexical` before `connect` to start the server without neural models. `--allow-events` and `--allow-checkpoint` add the write switches described below.
+
+The entry runs the current Python interpreter with `-P -m splicairn --root ROOT mcp`. It sets PYTHONPATH to the installed package and the offline model flags, and copies SPLICAIRN_HOME and SPLICAIRN_MODELS when they are set. The snippet therefore contains local absolute paths. Review it before sharing or committing it. Automated tests check the generated file format only. Confirm that your host version accepts it.
 
 Run refresh locally first. Use latest_handoff, task_plan, evidence and action_guard for a review loop. strict=true on task_plan retains only mandatory rules when the packet needs review. In neural mode suggest_topics can propose possible scopes. An MCP check cannot intercept arbitrary actions.
 
@@ -56,7 +66,7 @@ The server runs over local stdio. Two tool operations can run at once. Cancellin
 
 ## TypeScript handoff
 
-A [Node example](https://github.com/Mustafa-elsherif/splicairn/tree/v0.3.0/examples) calls the Python CLI through a typed adapter. It recovered a scoped decision, withheld an unsupported detail and verified an appended checkpoint from a second session on Windows with Node 26. This local adapter starts Python on every call. Prefer a persistent MCP connection when model startup matters.
+A [Node example](https://github.com/Mustafa-elsherif/splicairn/tree/v0.4.0/examples) calls the Python CLI through a typed adapter. It recovered a scoped decision, withheld an unsupported detail and verified an appended checkpoint from a second session on Windows with Node 26. This local adapter starts Python on every call. Prefer a persistent MCP connection when model startup matters.
 
 ## Distribution
 

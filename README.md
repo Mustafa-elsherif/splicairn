@@ -4,71 +4,62 @@
 
 **Local project memory for coding agents.** Resume an interrupted task with the current decision, its source and the rules that still apply. Inspect what fits in the context window before handing it to another agent.
 
-Use the CLI, Python SDK or a local MCP client. No account, API key or hosted inference required. [Check client support](docs/clients.md) · [Review privacy limits](SECURITY.md)
+Use the bilingual workspace, the CLI, the Python SDK or a local MCP client. No account, API key or hosted inference required. [Check client support](docs/clients.md) · [Review privacy limits](SECURITY.md) · [العربية](README.ar.md)
 
-[Try Dispatch](https://mustafa-elsherif.github.io/splicairn/demo/) · [Captioned walkthrough](https://mustafa-elsherif.github.io/splicairn/#walkthrough) · [Install files](https://github.com/Mustafa-elsherif/splicairn/releases/tag/v0.3.0) · [Operator guide](docs/guide.md) · [TypeScript example](https://github.com/Mustafa-elsherif/splicairn/tree/v0.3.0/examples) · [Benchmarks](docs/phase3.md)
+[Try Dispatch in the browser](https://mustafa-elsherif.github.io/splicairn/demo/) · [Install files](https://github.com/Mustafa-elsherif/splicairn/releases/tag/v0.4.0) · [Operator guide](docs/guide.md) · [Workspace guide](docs/workspace.md) · [TypeScript example](https://github.com/Mustafa-elsherif/splicairn/tree/v0.4.0/examples) · [Benchmarks](docs/phase3.md)
 
-![The Dispatch decision, its source hash, neural scores and cited context in the local inspector](https://raw.githubusercontent.com/Mustafa-elsherif/splicairn/main/docs/explorer.png)
+![Splicairn workspace home for the fictional Dispatch project: index status, pending decisions and recent activity](docs/screens/home.png)
 
-## Bilingual workspace · source preview
+[Arabic, right-to-left layout](docs/screens/home-ar.png) · [Knowledge graph](docs/screens/graph.png) · [Memory on a phone](docs/screens/memory-mobile.png) · [First-run welcome](docs/screens/welcome.png)
 
-Open a local project, preview what will be indexed and review suggested decisions. Prepare a cited packet in Context Studio, check a proposed action and resume a handoff. Choose English or العربية in the header. The screenshot above and the published walkthrough show the earlier release.
+## Quick start
 
-With the development checkout's src directory on PYTHONPATH and existing dependencies, try the fictional sample in a new directory.
-
-```sh
-python -m splicairn --lexical workspace --sample Dispatch --manage --no-browser
-```
-
-Open the printed private link. See the [workspace guide](docs/workspace.md) for real projects and [action validation results](docs/phase45.md) for the limits of the experimental controls.
-
-### Single-project commands
-
-The development checkout adds a review queue, task planning, advisory policy checks and structured agent handoffs. Try them with a prepared local environment and the sample below. The published 0.3.0 packages predate these commands.
+Start in a fresh 64-bit Python 3.12 virtual environment. Installing needs internet access for uncached dependencies. The sample below runs offline without model weights.
 
 ```sh
-python -m splicairn --root Dispatch --lexical refresh
-python -m splicairn --root Dispatch --lexical plan "retry policy"
-python -m splicairn --root Dispatch --lexical ui --manage
+python -m pip install "https://github.com/Mustafa-elsherif/splicairn/releases/download/v0.4.0/splicairn-0.4.0-py3-none-any.whl"
+splicairn --version
+splicairn --lexical workspace --sample Dispatch
 ```
 
-Set PYTHONPATH to this checkout's src directory and create Dispatch first. See [offline setup and daily workflow](docs/active.md), [MCP permissions](docs/clients.md) and [the two-parameter editing study](docs/active-evaluation.md). The new planner preserved mandatory instructions in those trials. It did not improve editing success.
+The last command creates fictional Dispatch records in a new or empty `Dispatch` directory and opens a private local link. Choose **Prepare context** or enter `retry policy` in Context Studio. Look for the 30-second retry ceiling, the correction that replaced the old immediate retry and the instruction against logging webhook payloads. Stop the server with Ctrl+C. Running `splicairn` without arguments prints a short start guide.
+
+## Open your own project
+
+Run inside a reviewed checkout. State stays outside it, keyed by the canonical project path.
+
+```sh
+splicairn workspace . --manage
+splicairn connect claude-code --print
+splicairn plan "retry policy"
+```
+
+- `workspace .` names the folder it will index and asks for confirmation. Use `--yes` for unattended runs, or repeat `--project DIR` for up to 16 roots. Omit `--manage` for read-only inspection. Choose English or العربية in the header.
+- `connect` prints MCP configuration for `claude-code`, `codex`, `cursor`, `vscode`, `gemini` or `generic`. `--write` saves it inside the project root only and refuses user-level configuration. Event and checkpoint tools stay off unless you add `--allow-events` or `--allow-checkpoint`. See [which clients were verified](docs/clients.md).
+- `plan` compiles a cited task packet with mandatory rules, scoped evidence and stale-source checks. `guard` checks a proposed action against recorded policy. `finish` and `outcome` record what happened. Policy checks are advisory.
+
+Learned outcome tie-breaking (`plan --learning`) is **experimental and off by default**. In the [two-parameter editing study](docs/phase45.md) the editing adoption gate **failed**. The planner kept the mandatory rule in every trial but solved 3 of 6 controls, versus 6 for plain code retrieval. The best new arm only tied code retrieval. See [the active-memory evaluation](docs/active-evaluation.md) for the limits.
+
+The [workspace guide](docs/workspace.md) covers indexing previews, the review queue, focus mode and handoffs. The [daily workflow](docs/active.md) covers `refresh --verify`, `watch` and offline flags.
 
 ## Recover a decision in two sessions
 
-**Already installed?** Start with a new, empty Dispatch directory. This example works offline without model weights.
-
 ```sh
-splicairn --root Dispatch sample
-splicairn --root Dispatch --lexical context "retry policy" --scope "retry policy"
-splicairn --root Dispatch --lexical ui
-```
-
-Look for a 30-second retry ceiling and the instruction against logging webhook payloads. Reopen the same project from another session to recover the correction.
-
-**First installation with neural search.** These commands need internet access for uncached dependencies and weights. Start in a fresh 64-bit Python 3.12 virtual environment. If you already created Dispatch, skip the sample command. The [installation guide](docs/guide.md) covers CPU, CUDA, offline use and source builds.
-
-```sh
-python -m pip install "https://github.com/Mustafa-elsherif/splicairn/releases/download/v0.3.0/splicairn-0.3.0-py3-none-any.whl"
 splicairn models
 splicairn --root Dispatch sample
 splicairn --root Dispatch resume "retry policy" --budget 256
 splicairn --root Dispatch ui
 ```
 
-Choose a new or empty Dispatch folder. The sample creates two Python files and a fictional incident history. In the inspector search **retry policy**, open ADR-07 and follow **corrects #5**. The old immediate retry policy stays in history. The new packet reserves the privacy rule and cites the 30 second limit. Edit `backoff.py` in the sample and repeat `resume`. The anchored decision moves to review until you verify the change.
+`models` fetches about 110 MB of weights separately from PyTorch. Skip it and add `--lexical` to stay offline. Choose a new or empty Dispatch folder, or reuse the one from the quick start and skip `sample`. In the inspector search **retry policy**, open ADR-07 and follow **corrects #5**. The old immediate retry policy stays in history. The new packet reserves the privacy rule and cites the 30 second limit. Edit `backoff.py` in the sample and repeat `resume`. The anchored decision moves to review until you verify the change.
 
-For Linux AMD64, pull the [verified CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) with `docker pull ghcr.io/mustafa-elsherif/splicairn:0.3.0`. Use a [separate state volume per project](docs/guide.md#container).
+For Linux AMD64, pull the [verified CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) with `docker pull ghcr.io/mustafa-elsherif/splicairn:0.4.0`. Use a [separate state volume per project](docs/guide.md#container). The [browser demo](https://mustafa-elsherif.github.io/splicairn/demo/) uses a static keyword search with a character budget. Its captioned [walkthrough](https://mustafa-elsherif.github.io/splicairn/#walkthrough) shows the previous 0.3 interface.
 
-The model installer fetches about 110 MB of weights separately from PyTorch. The [browser demo](https://mustafa-elsherif.github.io/splicairn/demo/) uses a static keyword search with a character budget.
+Run `splicairn doctor` to check local model integrity and device selection. The [upgrade guide](docs/guide.md#upgrade-and-ordered-revisions) covers the database migration. Back up state before opening a v0.1 project.
 
-Run `splicairn doctor` to check local model integrity and device selection. For interactive onboarding use `splicairn start`. The [upgrade guide](docs/guide.md#upgrade-and-ordered-revisions) covers the database migration. Back up state before opening a v0.1 project.
+For code-heavy workspaces, install the `profiles` extra and run `splicairn models mini tiny code`. Set `SPLICAIRN_PROFILE=code` in your environment. This adds a CPU ONNX encoder for code to the default local pipeline. See [profile setup](docs/models.md).
 
-For code-heavy workspaces, install the `profiles` extra and run `splicairn models mini tiny code`. Set `SPLICAIRN_PROFILE=code` in your environment. This adds a CPU ONNX encoder for code to the default local pipeline. See [profile setup](docs/models.md) and [client verification](docs/clients.md).
-
-## Bring your own workspace
-
-Run inside a reviewed checkout. Keep state outside it. The CLI and Python SDK share a SQLite store keyed by canonical project path.
+## Record memory from the CLI and SDK
 
 ```sh
 splicairn init
@@ -89,26 +80,22 @@ for citation in packet["ids"]:
     print(agent.evidence(citation)["source"])
 ```
 
-For an MCP client use the installed executable as the command with arguments `["--root", "/absolute/project", "mcp"]`. The server exposes search, timeline, budgeted context, evidence and a status resource. Enable checkpoint writes only for trusted clients. See [stdio configuration, desktop bundles and transfer](docs/guide.md#mcp-via-stdio) or the [official MCP Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mustafa-elsherif%2Fsplicairn/versions/0.3.0).
+For an MCP client, `splicairn connect` prints the configuration. Manually, use the installed executable as the command with arguments `["--root", "/absolute/project", "mcp"]`. The server exposes search, timeline, budgeted context, evidence and a status resource. Enable checkpoint writes only for trusted clients. See [stdio configuration, desktop bundles and transfer](docs/guide.md#mcp-via-stdio) or the [official MCP Registry listing](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.Mustafa-elsherif%2Fsplicairn/versions/0.4.0).
 
 ## How it works
 
-1. Tree-sitter identifies symbols in Python, JavaScript, TypeScript, Go, Java and Rust. Markdown splits at headings. File digests invalidate stale code and linked decisions.
+1. Tree-sitter identifies symbols in Python, JavaScript, TypeScript, Go, Java and Rust. Markdown splits at headings. File digests invalidate stale code and linked decisions. Refresh reindexes only changed files.
 2. SQLite keeps versions, sessions, expirations, confidence and provenance. Corrections retire old versions. Conflicting same-topic instructions block context until resolved.
 3. FTS5 and MiniLM retrieve candidates. Weighted reciprocal ranks, cosine scores, one-hop links, age and TinyBERT logits order evidence. Inspect each signal in `search`.
-4. The packet builder retains mandatory rules, removes near duplicates and selects source spans within the budget. `resume` refreshes the index and checks citations before returning.
+4. The packet builder retains mandatory rules, removes near duplicates and selects source spans within the budget. `resume` and `plan` refresh the index and check citations before returning.
 
-[Architecture and SDK](docs/guide.md#data-flow) · [Graph screenshot](docs/graph.png) · [Mobile screenshot](docs/mobile.png) · [Model licenses and limitations](docs/models.md)
+[Architecture and SDK](docs/guide.md#data-flow) · [Model licenses and limitations](docs/models.md)
 
 ## Choose how much evidence to include
 
-When the topic is known, use `--scope "retry policy"` to keep the matching subtree and global instructions. For an unfamiliar repository, start with the default search. The [optional focus mode in the source checkout](docs/focus.md) can infer one named topic and withhold incomplete evidence. The v0.3.0 wheel predates this option.
-
-### Decide when to withhold an excerpt
+When the topic is known, use `--scope "retry policy"` to keep the matching subtree and global instructions. For an unfamiliar repository, start with the default search. [Focus mode](docs/focus.md) can infer one named topic and withhold incomplete evidence.
 
 Try `splicairn --root Dispatch context "retry policy price" --strict`. Inspect the support diagnostics and the pinned rule. The project explains retries but gives no price. Strict mode checks word coverage and can withhold valid paraphrases. Use [adaptive routing, compact packets and protected transfers](docs/guide.md#review-and-transfer) independently.
-
-![Inspector showing a question that needs review](docs/review.png)
 
 ## What was measured
 
@@ -130,7 +117,7 @@ In an [eight-case follow-up](docs/continuity.md), changing a file made direct re
 
 ## Verify a release
 
-Match download hashes to `SHA256SUMS` on the [release page](https://github.com/Mustafa-elsherif/splicairn/releases/tag/v0.3.0). On PowerShell use `Get-FileHash .\splicairn-0.3.0-py3-none-any.whl`. The CycloneDX inventory describes the Windows Python base runtime. Model weights, optional profiles and the container OS are outside its scope.
+Match download hashes to `SHA256SUMS` on the [release page](https://github.com/Mustafa-elsherif/splicairn/releases/tag/v0.4.0). On PowerShell use `Get-FileHash .\splicairn-0.4.0-py3-none-any.whl`. The CycloneDX inventory describes the Windows Python base runtime. Model weights, optional profiles and the container OS are outside its scope.
 
 ## Trust and support
 

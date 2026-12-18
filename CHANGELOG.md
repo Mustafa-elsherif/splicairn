@@ -1,10 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
+- Replace Fieldbook with a bilingual English and Arabic project workspace: home, projects, memory, agents, Context Studio, knowledge graph, sessions, activity, analytics and settings, with persistent language and color preferences. Folders are authorized at launch. The browser cannot grant access to another path.
+- Add `splicairn workspace --sample DIR` for the Dispatch sample, `splicairn workspace .` with a consent prompt (or `--yes`), and repeatable `--project DIR` for up to 16 authorized folders.
+- Add `splicairn connect CLIENT` to print or write project MCP configuration for Claude Code, Codex, Cursor, VS Code, Gemini CLI and generic clients. Writes stay inside the project root and refuse user-level files. Add `--version` and a short start guide when no command is given.
+- Compile task packets with `plan`, keeping cited evidence intact and listing omissions. Add advisory policy checks with `guard`, structured handoffs with `latest`, task completion with `finish` and opt-in outcome records.
+- Learned outcome tie-breaking is experimental and off by default. The [editing adoption gate failed](docs/phase45.md); the planner did not reach its target.
+- Track project changes incrementally, add `watch` and `refresh --verify`, and queue source suggestions for review before promotion.
 - Add optional focus mode for one intact named policy through the CLI, Python and MCP. Broad retrieval remains the default.
 - Count focused packets with the local MiniLM tokenizer without loading either neural network. Lexical operation continues to count UTF-8 bytes.
 - Respect Hugging Face and Transformers offline flags during explicit model installation.
+- Cache dequantized vectors and query embeddings in dense retrieval with identical scores and ranking, and start the CLI without importing the retrieval stack.
+- Read the version from one source, add a `version` input to the publish workflow, add editor conventions, check browser scripts in CI and test rejection of rebound Host headers.
+- Publish a unified bilingual website and interactive demo.
 
 ## 0.3.0
 
