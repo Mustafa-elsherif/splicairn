@@ -72,8 +72,9 @@ function changes(n=30){
 }
 function reviewBox(){
  return section('review',info.pending.length?stack(para(t('reviewHelp')),list(info.pending.map(s=>row(kindIcon(s.kind),raw(s.topic),raw(s.body),()=>dialog('review',stack(
-   flex(badge(local(s.kind)),badge(t('inferred'),'warn')),h('p','content',raw(s.body)),code(s.path+':'+s.line),small(when(s.created)),para(t('approveAsk')),
-   writable()&&actions(act('approve',()=>mutate('review',{id:s.id,approve:true}),'ok','primary'),act('reject',()=>mutate('review',{id:s.id,approve:false}),'close')))),null,'amber')))):stack(empty('noReview'),para(t('reviewTip')),code('Decision[delivery]: Use stable IDs.')),null,info.pending.length);
+   flex(badge(local(s.kind)),badge(t(s.queue==='proposal'?'fromSession':'inferred'),'warn')),h('p','content',raw(s.body)),
+   ...(s.queue==='proposal'?[s.quote&&pair('quoted',h('p','content',raw(s.quote))),s.reference&&small(raw(s.reference))]:[code(s.path+':'+s.line)]),small(when(s.created)),para(t('approveAsk')),
+   writable()&&actions(act('approve',()=>mutate('review',{id:s.id,approve:true,queue:s.queue}),'ok','primary'),act('reject',()=>mutate('review',{id:s.id,approve:false,queue:s.queue}),'close')))),null,'amber')))):stack(empty('noReview'),para(t('reviewTip')),code('Decision[delivery]: Use stable IDs.')),null,info.pending.length);
 }
 function taskList(){
  const tasks=related('task');

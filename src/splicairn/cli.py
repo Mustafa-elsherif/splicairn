@@ -20,6 +20,7 @@ GUIDE = """Splicairn {version}: local project memory with inspectable evidence.
 Start here:
   splicairn workspace --sample DIR     open the Dispatch sample (DIR must be empty)
   splicairn workspace .                open this project after you confirm it
+  splicairn autopilot claude-code      give Claude Code this project's memory automatically
   splicairn connect claude-code        print MCP configuration for a client
                                        (codex, cursor, vscode, gemini, generic)
   splicairn plan "task"                compile a cited task packet for this folder
@@ -100,9 +101,14 @@ def parser():
     command("watch", "monitor this root until Ctrl+C").add_argument(
         "--interval", type=int, default=10
     )
-    v = command("review", "approve or reject a repository suggestion")
+    v = command("review", "approve or reject a suggested memory")
     v.add_argument("id", type=int)
     v.add_argument("decision", choices=["approve", "reject"])
+    v.add_argument(
+        "--proposal",
+        action="store_true",
+        help="review a suggestion captured from an agent session",
+    )
     m = command("models", "download and verify local neural models")
     m.add_argument("names", nargs="*", metavar="MODEL")
     r = command("remember", "record a memory or supersede a version")
@@ -239,6 +245,15 @@ def parser():
     )
     link.add_argument("--allow-events", action="store_true")
     link.add_argument("--allow-checkpoint", action="store_true")
+    link.add_argument(
+        "--autopilot",
+        action="store_true",
+        help="install Claude Code hooks instead (same as: splicairn autopilot claude-code)",
+    )
+    autopilot_options(link)
+    auto = command("autopilot", "give an agent this project's memory automatically")
+    auto.add_argument("client", choices=["claude-code"])
+    autopilot_options(auto)
     ui = command("ui", "serve local workspace (read-only by default)")
     ui.add_argument(
         "--manage", action="store_true", help="enable local project and memory changes"
@@ -248,11 +263,62 @@ def parser():
     return p
 
 
+def autopilot_options(cmd):
+    cmd.add_argument(
+        "--shared",
+        action="store_true",
+        help="write .claude/settings.json (committed) instead of settings.local.json",
+    )
+    cmd.add_argument("--yes", action="store_true", help="write without asking")
+    cmd.add_argument("--remove", action="store_true", help="remove Splicairn's hooks")
+    cmd.add_argument(
+        "--per-prompt",
+        action="store_true",
+        help="also add related memory to prompts that match it strongly",
+    )
+    cmd.add_argument("--threshold", type=float, metavar="SCORE")
+    cmd.add_argument("--budget", type=int, metavar="TOKENS", help="start packet size")
+
+
 def execute(a):
     cmd = a.cmd
     if cmd is None:
         print(GUIDE.format(version=__version__), end="")
         return None
+    if cmd == "connect" and a.autopilot:
+        if a.client != "claude-code":
+            raise ValueError("Autopilot is available for Claude Code")
+        if a.write is not None or a.allow_events or a.allow_checkpoint:
+            raise ValueError("--autopilot cannot be combined with MCP options")
+        cmd = "autopilot"
+    elif cmd == "connect" and (
+        a.shared
+        or a.yes
+        or a.remove
+        or a.per_prompt
+        or a.threshold is not None
+        or a.budget is not None
+    ):
+        raise ValueError("These options need --autopilot")
+    if cmd == "autopilot":
+        from .autopilot import run
+
+        result = run(
+            a.root,
+            shared=a.shared,
+            remove=a.remove,
+            per_prompt=a.per_prompt,
+            threshold=a.threshold,
+            budget=a.budget,
+            yes=a.yes,
+        )
+        print(result["message"], file=sys.stderr)
+        return None
+    if cmd == "review" and a.proposal:
+        from .inbox import review as decide
+        from .store import Store
+
+        return decide(Store(a.root, a.session), a.id, a.decision == "approve")
     if cmd == "connect":
         from .connect import connect
 
@@ -424,6 +490,10 @@ def execute(a):
 
 
 def main():
+    if sys.argv[1:2] == ["hook"]:
+        from .hooks import main as hook
+
+        sys.exit(hook(sys.argv[2:]))
     try:
         args = parser().parse_args()
         result = execute(args)

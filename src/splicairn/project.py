@@ -6,6 +6,7 @@ import time
 import tomllib
 from pathlib import PurePosixPath
 
+from . import inbox
 from .code import CONFIG, LANG, check_visible
 from .security import digest, label, source_bytes
 
@@ -178,7 +179,13 @@ def overview(engine):
         if not db.execute(
             "SELECT 1 FROM sqlite_master WHERE name='inventory'"
         ).fetchone():
-            return {**times, "inventory": [], "recent": [], "pending": [], "total": 0}
+            return {
+                **times,
+                "inventory": [],
+                "recent": [],
+                "pending": inbox.pending(db),
+                "total": 0,
+            }
         return {
             **times,
             "languages": dict(
@@ -201,8 +208,9 @@ def overview(engine):
                 dict(r)
                 for r in db.execute("SELECT * FROM changes ORDER BY id DESC LIMIT 30")
             ],
-            "pending": [
-                dict(r)
+            "pending": inbox.pending(db)
+            + [
+                {**dict(r), "queue": "repository"}
                 for r in db.execute(
                     "SELECT * FROM suggestions WHERE state='pending' ORDER BY id LIMIT 50"
                 )
@@ -210,7 +218,11 @@ def overview(engine):
         }
 
 
-def review(engine, ident, approve):
+def review(engine, ident, approve, queue="repository"):
+    if queue == "proposal":
+        return inbox.review(engine, ident, approve)
+    if queue != "repository":
+        raise ValueError("Invalid review")
     if type(ident) is not int or not 0 < ident < 2**63 or type(approve) is not bool:
         raise ValueError("Invalid review")
     with engine.db(True) as db:

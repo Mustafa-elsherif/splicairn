@@ -117,7 +117,9 @@ startText|Inspect files first, then index the project to discover modules, tests
 planIntro|Describe the change you want to make. Splicairn will gather current decisions, rules and code references.|صِف التغيير المطلوب ليجمع Splicairn القرارات الحالية والقواعد ومراجع الشيفرة.
 review|Review queue|قائمة المراجعة
 pendingReview|Review suggested memories|مراجعة الذكريات المقترحة
-reviewHelp|These suggestions come from repository text. Verify the source before turning a suggestion into project memory.|استُخرجت الاقتراحات من نصوص المستودع. تحقّق من المصدر قبل إضافتها إلى ذاكرة المشروع.
+reviewHelp|These suggestions come from repository text and agent sessions. Check the source before turning a suggestion into project memory.|استُخرجت هذه الاقتراحات من نصوص المستودع ومن جلسات الوكلاء. تحقّق من المصدر قبل إضافتها إلى ذاكرة المشروع.
+fromSession|From an agent session|من جلسة وكيل
+quoted|Quoted from the session|مقتبس من الجلسة
 approve|Approve|اعتماد
 reject|Dismiss|استبعاد
 approveAsk|Confirm this project memory? Instructions and constraints will apply to future packets.|هل تريد اعتماد هذه المعلومة؟ ستُطبّق التعليمات والقيود على السياقات القادمة.

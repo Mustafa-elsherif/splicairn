@@ -72,7 +72,9 @@ def activity(engine, a, manage):
     if action in ("refresh", "verify"):
         return engine.index(active=True, verify=action == "verify")
     if action == "review":
-        return review(engine, a.get("id"), a.get("approve"))
+        return review(
+            engine, a.get("id"), a.get("approve"), a.get("queue") or "repository"
+        )
     if action in ("handoff", "outcome"):
         return append(
             engine, action, a.get("record"), source="fieldbook", ttl=a.get("ttl")
