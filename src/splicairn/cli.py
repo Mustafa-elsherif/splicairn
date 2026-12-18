@@ -3,15 +3,58 @@ import json
 import sqlite3
 import sys
 
+from . import __version__
 from .neural import DEFAULT, SPEC, install
 from .retrieve import Engine
 from .store import KINDS
+
+CLIENTS = (
+    "claude-code",
+    "codex",
+    "cursor",
+    "vscode",
+    "gemini",
+    "generic",
+)
+
+GUIDE = """Splicairn {version}: local project memory with inspectable evidence.
+
+Start here:
+  splicairn workspace --sample DIR     open the Dispatch sample (DIR must be empty)
+  splicairn workspace .                open this project after you confirm it
+  splicairn connect claude-code        print MCP configuration for a client
+                                       (codex, cursor, vscode, gemini, generic)
+  splicairn plan "task"                compile a cited task packet for this folder
+  splicairn doctor                     check storage, schema and models offline
+
+All commands: splicairn -h
+"""
+
+
+def consent(dirs, yes):
+    from pathlib import Path
+
+    roots = [str(Path(d).resolve(strict=True)) for d in dirs]
+    if yes:
+        return roots
+    if not sys.stdin.isatty():
+        raise ValueError("Confirm project folders with --yes or use --project DIR")
+    for root in roots:
+        print("Splicairn will index", root, file=sys.stderr)
+    print(
+        "Memory stays in private local storage; files are read, not changed.",
+        file=sys.stderr,
+    )
+    if input("Authorize? [y/N] ").strip().lower() not in {"y", "yes"}:
+        raise ValueError("Project not authorized")
+    return roots
 
 
 def parser():
     p = argparse.ArgumentParser(
         prog="splicairn", description="Local project memory with inspectable evidence"
     )
+    p.add_argument("--version", action="version", version="splicairn " + __version__)
     p.add_argument("--root", default=".", help="workspace directory")
     p.add_argument("--session")
     p.add_argument(
@@ -22,7 +65,7 @@ def parser():
     p.add_argument(
         "--lexical", action="store_true", help="use FTS only, including for MCP and UI"
     )
-    sub = p.add_subparsers(dest="cmd", required=True)
+    sub = p.add_subparsers(dest="cmd")
 
     def command(name, help):
         return sub.add_parser(name, help=help)
@@ -168,6 +211,13 @@ def parser():
     )
     mcp.add_argument("--allow-checkpoint", action="store_true")
     w = command("workspace", "open authorized projects in a private workspace")
+    w.add_argument(
+        "dirs",
+        nargs="*",
+        metavar="DIR",
+        help="project to authorize after confirmation, such as .",
+    )
+    w.add_argument("--yes", action="store_true", help="confirm DIR without a prompt")
     w.add_argument("--project", action="append", default=[], metavar="DIR")
     w.add_argument("--sample", metavar="EMPTY_DIR")
     w.add_argument(
@@ -178,6 +228,19 @@ def parser():
     w.add_argument("--manage", action="store_true")
     w.add_argument("--no-browser", action="store_true")
     w.add_argument("--port", type=int, default=7864)
+    link = command("connect", "print or write project MCP configuration for a client")
+    link.add_argument("client", choices=list(CLIENTS))
+    out = link.add_mutually_exclusive_group()
+    out.add_argument("--print", action="store_true", help="print the snippet (default)")
+    out.add_argument(
+        "--write",
+        nargs="?",
+        const="",
+        metavar="PATH",
+        help="merge into a project file; refuses user-level configuration",
+    )
+    link.add_argument("--allow-events", action="store_true")
+    link.add_argument("--allow-checkpoint", action="store_true")
     ui = command("ui", "serve local workspace (read-only by default)")
     ui.add_argument(
         "--manage", action="store_true", help="enable local project and memory changes"
@@ -189,9 +252,30 @@ def parser():
 
 def execute(a):
     cmd = a.cmd
+    if cmd is None:
+        print(GUIDE.format(version=__version__), end="")
+        return None
+    if cmd == "connect":
+        from .connect import connect
+
+        result = connect(
+            a.root,
+            a.client,
+            lexical=a.lexical,
+            events=a.allow_events,
+            checkpoint=a.allow_checkpoint,
+            write=a.write,
+        )
+        if "text" in result:
+            print(result["text"], end="")
+            print("Project file for this client:", result["path"], file=sys.stderr)
+            return None
+        return result
     if cmd == "workspace":
         from .workspace import launch
 
+        if a.dirs:
+            a.project = consent(a.dirs, a.yes) + a.project
         return launch(a)
     if cmd == "completion":
         import argparse
