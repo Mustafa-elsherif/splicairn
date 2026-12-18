@@ -42,8 +42,8 @@ The following checks used an isolated Dispatch project and lexical retrieval. Th
 
 | Host | Configuration | Observed |
 |---|---|---|
-| [Codex](https://developers.openai.com/codex/mcp/) 0.177.1 | Add a stdio server with the executable and args below | The app server discovered five tools with checkpoint access enabled. A context query returned the correction. A strict query withheld a missing price in the 0.3 check. A topic filter excluded the unrelated policy while keeping the global privacy rule. An appended checkpoint was recovered through the SDK. |
-| [Claude Code](https://code.claude.com/docs/en/mcp) 2.1.339 | Local stdio server using the same command | Server list reported connected. Tool use through Claude remains untested. |
+| [Codex](https://developers.openai.com/codex/mcp/) 0.177.1 | Add a stdio server with the executable and args below | The app server discovered five tools with checkpoint access enabled. A context query returned the correction. A strict query withheld a missing price in the 0.3 check. A topic filter excluded the unrelated policy while keeping the global privacy rule. An appended checkpoint was recovered through the SDK. In the 0.4 check, a trusted project listed the `.codex/config.toml` from `connect codex --write` as enabled. That listing did not start the server. |
+| [Claude Code](https://code.claude.com/docs/en/mcp) 2.1.352 | Project `.mcp.json` from `connect claude-code --write` | After approval in a disposable project, the server list reported connected. Tool use through Claude remains untested. |
 | [VS Code](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) 1.150.0 | Use `servers` with type `stdio` in a trusted profile | Registration in an isolated profile succeeded. Copilot chat was not exercised. |
 | [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) 0.70.0 | Use `mcpServers` in settings | Recognized but disabled in the untrusted folder. No tool execution. |
 | [Cursor](https://cursor.com/docs/context/mcp) | Configure `mcpServers` | Documented configuration only |
