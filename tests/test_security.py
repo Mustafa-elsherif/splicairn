@@ -1,3 +1,4 @@
+import http.client
 import json
 import os
 import threading
@@ -67,6 +68,37 @@ def test_local_origin(engine):
             base + "/api", b'{"action":"load"}', {"Origin": base, "X-Workspace": k}
         )
         assert json.load(urllib.request.urlopen(req))["rows"] == []
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_rebound_host(engine):
+    srv, url = create(engine, 0)
+    thread = threading.Thread(target=srv.serve_forever, daemon=True)
+    thread.start()
+    base, k = url.split("/#")
+    port = srv.server_address[1]
+    try:
+        for host in [f"evil.example:{port}", f"localhost:{port}", "127.0.0.1"]:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            conn.request("GET", "/", headers={"Host": host})
+            assert conn.getresponse().status == 404
+            conn.close()
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            body = b'{"action":"load"}'
+            conn.request(
+                "POST",
+                "/api",
+                body,
+                {"Host": host, "Origin": base, "X-Workspace": k},
+            )
+            assert conn.getresponse().status == 403
+            conn.close()
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        conn.request("GET", "/", headers={"Host": srv.host})
+        assert conn.getresponse().status == 200
+        conn.close()
     finally:
         srv.shutdown()
         srv.server_close()
