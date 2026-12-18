@@ -29,7 +29,7 @@ The optional MCP **--allow-events** flag permits reported handoffs and outcomes.
 
 ## Operating limits
 
-MCP tool schemas reject unknown fields and bound query, budget and result sizes. A maximum of two tool calls can execute concurrently. The viewer bounds POST bodies and simultaneous data requests. Neither interface provides multi-user isolation or general denial-of-service protection. Only use a trusted local account, storage parent and stable checkout. Concurrent file replacement can race path checks. Nested ignore files, links, hardlinks, control characters and common obfuscated secrets have regression coverage. Heuristics still miss sensitive values and can exclude legitimate files. A syntax edge or authenticated host does not establish the truth of a stored claim.
+MCP tool schemas reject unknown fields and bound query, budget and result sizes. A maximum of two tool calls can execute concurrently. The viewer bounds POST bodies and simultaneous data requests. Neither interface provides multi-user isolation or general denial-of-service protection. Only use a trusted local account, storage parent and stable checkout. Concurrent file replacement can race path checks. Nested ignore files, links, hardlinks, control characters and common obfuscated secrets are handled. Heuristics still miss sensitive values and can exclude legitimate files. A syntax edge or authenticated host does not establish the truth of a stored claim.
 
 ## Protected transfer and cancellation
 

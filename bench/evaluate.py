@@ -1,4 +1,4 @@
-"""Reproducible retrieval and evidence delivery experiment. See docs/evaluation.md."""
+"""Reproducible retrieval and evidence delivery experiment. See research/evaluation.md."""
 
 import argparse
 import json

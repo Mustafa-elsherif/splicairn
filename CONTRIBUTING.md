@@ -13,3 +13,7 @@ python -m pytest
 ```
 
 Set SPLICAIRN_MODELS to the absolute model cache path and SPLICAIRN_TEST_MODELS=1 to exercise genuine inference. Without the flag the explicit neural test skips. Include a regression test with behavior changes. Keep user data local and dependencies small. Show the measurements behind ranking changes. Do not tune on the public test split. New corpora need license, provenance and checksum records. Contributions are under the MIT license.
+
+## Engineering notes
+
+Design notes, retrieval experiments and their limitations are kept in [research/](research/).

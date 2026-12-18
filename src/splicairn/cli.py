@@ -146,7 +146,7 @@ def parser():
     task.add_argument(
         "--learning",
         action="store_true",
-        help="experimental outcome tie-breaking from prior sessions",
+        help="prefer context that helped in earlier sessions",
     )
     task.add_argument(
         "--strict",

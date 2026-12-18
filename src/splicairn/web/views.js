@@ -270,10 +270,12 @@ function activity(){
  page.append(head('activity',writable()&&act('refresh',()=>mutate('refresh'),'refresh')),cols([reviewBox(),section('changes',changes())],[section('conflicts',records(issues())),section('completed',records(related('completed'))),section('newMemory',records(data.rows.filter(r=>r.kind!=='code').slice(0,12)))]))
 }
 function analytics(){
- const feedback=related('outcome'),counts={},kinds={};
- for(const r of data.rows)kinds[r.kind]=(kinds[r.kind]||0)+1;
- for(const r of feedback){try{const k=JSON.parse(r.body).outcome;if(['success','partial','failed'].includes(k)){const key=k==='partial'?'partialResult':k==='failed'?'failedResult':k;counts[key]=(counts[key]||0)+1}}catch{}}
- page.append(head('analytics'),cols([section('stats',stack(para(t('observed')),distribution(kinds))),section('status',distribution(data.status.counts))],[section('outcomes',stack(para(t('feedbackHelp')),distribution(counts),records(feedback)),null,feedback.length)]))
+ const kinds={},pending={},sessions={};
+ for(const r of data.rows){if(r.kind!=='code')kinds[r.kind]=(kinds[r.kind]||0)+1;if(r.session&&r.kind!=='code')sessions[r.session]=(sessions[r.session]||0)+1}
+ for(const s of info.pending)pending[s.kind]=(pending[s.kind]||0)+1;
+ const affected=issues().filter(r=>['decision','architecture','constraint','instruction'].includes(r.kind));
+ const active=Object.fromEntries(Object.entries(sessions).sort((a,b)=>b[1]-a[1]).slice(0,6));
+ page.append(head('analytics'),cols([section('stats',stack(para(t('ownData')),distribution(kinds))),section('review',distribution(pending),null,info.pending.length)],[section('affected',records(affected),null,affected.length),section('sessionActivity',distribution(active),null,Object.keys(sessions).length)]))
 }
 function neighbors(center,links,nodes,selectNode){
  const others=[...new Set(links.map(([a,b])=>a===center.id?b:a))].slice(0,6).map(i=>nodes.get(i)).filter(Boolean);

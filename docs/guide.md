@@ -14,11 +14,11 @@ python -m pip install .
 splicairn models
 ```
 
-Linux users who want a smaller CPU installation can install a compatible CPU PyTorch wheel first from the official CPU wheel index. For GPU support use the [official PyTorch selector](https://pytorch.org/get-started/locally/) for a build satisfying the package constraints. Test with `python -c "import torch; print(torch.cuda.is_available())"`. Use `SPLICAIRN_DEVICE=cpu` to force CPU inference. Device selection otherwise checks CUDA and available memory. The experiment environment is documented separately.
+Linux users who want a smaller CPU installation can install a compatible CPU PyTorch wheel first from the official CPU wheel index. For GPU support use the [official PyTorch selector](https://pytorch.org/get-started/locally/) for a build satisfying the package constraints. Test with `python -c "import torch; print(torch.cuda.is_available())"`. Use `SPLICAIRN_DEVICE=cpu` to force CPU inference. Device selection otherwise checks CUDA and available memory.
 
 `splicairn models` fetches about 110 MB of encoder and cross-encoder weights, plus tokenizers and metadata. Resume by repeating the command. Completed, verified files are reused. The installer uses direct HTTPS to Hugging Face without saved account credentials. Transfer the complete verified model folders to an offline machine when necessary. Do not copy files from an untrusted source.
 
-Since 0.4.0, setting `HF_HUB_OFFLINE=1` or `TRANSFORMERS_OFFLINE=1` also prevents the explicit model installer from requesting missing or corrupt files. On 0.3.0 and earlier skip the models command entirely while offline. The normal search path uses local weights.
+Setting `HF_HUB_OFFLINE=1` or `TRANSFORMERS_OFFLINE=1` also prevents the explicit model installer from requesting missing or corrupt files. The normal search path uses local weights.
 
 ## First session
 
@@ -34,7 +34,7 @@ splicairn resume "worker retries" --budget 384
 splicairn ui
 ```
 
-The viewer opens a private loopback link. Keep its terminal open. Press slash to focus search. Use the kind filter, follow a numbered citation, or use the graph to inspect related records. Evaluation shows the bundled experiment. Handoffs group entries by session. Use Tab and Enter throughout. Reload by reopening the full private link. Close with Ctrl+C.
+The viewer opens a private loopback link. Keep its terminal open. Press slash to focus search. Use the kind filter, follow a numbered citation, or use the graph to inspect related records. Handoffs group entries by session. Use Tab and Enter throughout. Reload by reopening the full private link. Close with Ctrl+C.
 
 ### Command reference
 
@@ -76,7 +76,7 @@ Sequences must increase within a kind, topic and source. They supersede the prev
 
 ### Look up a single named policy
 
-Since 0.4.0, use [focus mode](focus.md) to request one intact current fact, decision or requirement. For example, `splicairn --root Dispatch --lexical context "retry policy" --mode focus` uses no model weights. In MCP set `focus` to true on `project_context`. Keep compact and adaptive off. Review the reason when only the global rules are returned.
+Use [focus mode](focus.md) to request one intact current fact, decision or requirement. For example, `splicairn --root Dispatch --lexical context "retry policy" --mode focus` uses no model weights. In MCP set `focus` to true on `project_context`. Keep compact and adaptive off. Review the reason when only the global rules are returned.
 
 ### Python SDK
 
@@ -94,9 +94,9 @@ print(next_agent.search("retries", k=3, kind="decision"))
 print(resume(next_agent, "queue", 256)["context"]["text"])
 ```
 
-Engine(root, session=None, models="auto") accepts models=None for lexical only. search also supports session, since (Unix seconds), kind, mode, graph_on, temporal, rerank and consolidate. The last four are evaluation controls. Leave them enabled in normal operation. context(query, budget, compress=True) returns text, excerpts, ids, tokens, budget, unit, review, abstained and trust. Pass the query positionally or as q. Use timeline(scope=None, session=None, limit=50, before=None) for up to 500 rows, network(limit=None) for graph data and search(q, scope='api') for a subtree. The packet includes reserved token cost and omissions with reasons. Read status(), history() and evidence(id). Mutations include remember(), checkpoint(), forget(), compact(), export() and transfer(path, trusted=True). Exceptions include ValueError for invalid content, OSError for file problems and sqlite3.Error for storage errors.
+Engine(root, session=None, models="auto") accepts models=None for lexical only. search also supports session, since (Unix seconds), kind, mode, graph_on, temporal, rerank and consolidate. The last four are tuning controls. Leave them enabled in normal operation. context(query, budget, compress=True) returns text, excerpts, ids, tokens, budget, unit, review, abstained and trust. Pass the query positionally or as q. Use timeline(scope=None, session=None, limit=50, before=None) for up to 500 rows, network(limit=None) for graph data and search(q, scope='api') for a subtree. The packet includes reserved token cost and omissions with reasons. Read status(), history() and evidence(id). Mutations include remember(), checkpoint(), forget(), compact(), export() and transfer(path, trusted=True). Exceptions include ValueError for invalid content, OSError for file problems and sqlite3.Error for storage errors.
 
-Treat `abstained` as a check for an empty selection beyond mandatory instructions. A packet may contain related material without an answer. Check that the cited record directly supports each claim. See the [negative controls](research.md#questions-the-project-cannot-answer).
+Treat `abstained` as a check for an empty selection beyond mandatory instructions. A packet may contain related material without an answer. Check that the cited record directly supports each claim.
 
 ### MCP via stdio
 
@@ -121,19 +121,19 @@ The release includes `splicairn.mcpb` for MCPB 0.3 clients. It runs Python throu
 
 ### Container
 
-The [public CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) targets Linux AMD64. Fetch by version and give it the local name used in the examples.
+The [public CPU image](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) targets Linux AMD64. Fetch the latest image and give it the local name used in the examples.
 
 ```sh
-docker pull ghcr.io/mustafa-elsherif/splicairn:0.4.0
-docker tag ghcr.io/mustafa-elsherif/splicairn:0.4.0 splicairn:0.4.0
+docker pull ghcr.io/mustafa-elsherif/splicairn:latest
+docker tag ghcr.io/mustafa-elsherif/splicairn:latest splicairn
 ```
 
-For a Linux CPU build, copy the verified release wheel into the repository root and run `docker build -t splicairn:0.4.0 .`. The process runs as UID 10001. Use a **different named volume per project**, because the container sees every checkout at /project. Give the container read access only to the intended worktree. These examples use a POSIX shell.
+For a Linux CPU build, copy the verified release wheel into the repository root and run `docker build -t splicairn .`. The process runs as UID 10001. Use a **different named volume per project**, because the container sees every checkout at /project. Give the container read access only to the intended worktree. These examples use a POSIX shell.
 
 ```sh
-docker run --rm -v dispatch-memory:/state splicairn:0.4.0 models
-docker run --rm --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.4.0 index
-docker run --rm -i --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn:0.4.0 mcp
+docker run --rm -v dispatch-memory:/state splicairn models
+docker run --rm --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn index
+docker run --rm -i --network none -v dispatch-memory:/state -v "$PWD:/project:ro" splicairn mcp
 ```
 
 ### Review and transfer
@@ -150,7 +150,7 @@ When you know a topic, use `--scope`, the SDK keyword `scope="api/retry"`, or th
 
 The completion command prints a Bash definition for review. The Python call is `engine.context(query, 384, mode="adaptive", strict=True, compact=True)`. In the inspector compare the cited text, omitted evidence and review status before copying. These options are independent and off by default.
 
-* Adaptive routing can short-circuit exact identifier search, use the standalone code encoder for code-only workloads, or select a more expensive path. It missed two top-five targets in the [historical comparison](phase3.md).
+* Adaptive routing can short-circuit exact identifier search, use the standalone code encoder for code-only workloads, or select a more expensive path. It can miss targets that the default search finds, so compare before relying on it.
 * Compact mode trims the working budget while reserving mandatory text. Review excerpts for lost dependencies. A budget too small for the rules must be raised.
 * Strict mode withholds uncertain excerpts and keeps mandatory rules. It tests term support. It cannot verify truth, resolve every ambiguity or certify completeness. Review the sources before acting.
 * Large lexical lookups focus on FTS matches, conflict checks and required rules. A pure graph neighbor or camel-case subword can drop out. Use full neural retrieval for broader recall.

@@ -58,7 +58,7 @@ The code encoder delivered two complete repairs, both on named requests. Its fou
 
 ## Reproduction with existing assets
 
-Use a prepared offline environment, an isolated SPLICAIRN_HOME and SPLICAIRN_MODELS pointing at verified local mini, tiny, code and qwen directories. Set the offline flags from the [operator guide](active.md). Point PYTHONPATH at src. Use separate fresh output directories outside the repository. The runner skips completed case files. Never mix modes in one directory.
+Use a prepared offline environment, an isolated SPLICAIRN_HOME and SPLICAIRN_MODELS pointing at verified local mini, tiny, code and qwen directories. Set the offline flags from the [operator guide](../docs/active.md). Point PYTHONPATH at src. Use separate fresh output directories outside the repository. The runner skips completed case files. Never mix modes in one directory.
 
 ```sh
 python bench/active_edits.py /work/results/free

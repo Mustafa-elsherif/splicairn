@@ -1,6 +1,6 @@
 # Active project memory
 
-For multiple projects and Arabic or English onboarding see the [workspace guide](workspace.md). These commands use the `splicairn` executable from the 0.4.0 wheel (Python 3.11+). Run from a trusted working directory. The offline variables are optional and stop model libraries from reaching the network.
+For multiple projects and Arabic or English onboarding see the [workspace guide](workspace.md). These commands use the `splicairn` executable from the [latest release](https://github.com/Mustafa-elsherif/splicairn/releases/latest) wheel (Python 3.11+). Run from a trusted working directory. The offline variables are optional and stop model libraries from reaching the network.
 
 ```powershell
 $env:HF_HUB_OFFLINE = $env:TRANSFORMERS_OFFLINE = $env:HF_DATASETS_OFFLINE = "1"
@@ -19,7 +19,7 @@ Use an empty folder for the fictional Dispatch sample. For a real project skip s
 3. **Plan.** Enter a task in Context Studio. With Dispatch, try “retry policy” and inspect the cited decision, its source and the global privacy rule. Review exclusions by ID. Use an explicit scope only after verifying its meaning. Try “retry policy pricing” with strict withholding to see what is missing.
 4. **Check.** Record a constraint with topic `deny/install/requests` and body “Use the standard library”. Run `guard install requests` or check the proposed operation in Context Studio. Inspect the matched rule before editing. The guard is advisory.
 5. **Close or hand off.** Create a task in Memory, then open its details and finish it or run `finish ID "Verified retry behavior"`. Closing a task supersedes it and adds a linked completion in one transaction. Handoff saves the current objective, completed work, pending items, decisions, files, tests, failures, constraints and next step. A different session can run `latest`. Check the report against current files and rules.
-6. **Report.** Compile a packet, then choose Record outcome. Supply the actual outcome and test observations. Mark used, unnecessary or incorrect IDs from the selection. Feedback remains local. The separate learning option can reorder relevance ties for that plan. See [feedback controls](phase45.md).
+6. **Report.** Compile a packet, then choose Record outcome. Supply the actual outcome and test observations. Mark used, unnecessary or incorrect IDs from the selection. Feedback remains local. The separate `--learning` option can prefer context that helped in earlier sessions when relevance ties.
 
 Global options such as `--root`, `--session`, `--lexical` and `--pretty` precede the command. The shorter commands above follow `splicairn --root Dispatch`. CLI events accept JSON on standard input. Use `handoff --ttl 86400` for one day and `latest --from-session NAME` to select an originating session.
 
@@ -75,4 +75,4 @@ print(ranking_preview(project, packet["query"], optional))
 
 Guard rules use exact topic conventions. Use constraint or instruction topics `deny/OPERATION/TARGET`, `deny/OPERATION/*` or `allow/path/PREFIX`. Examples include `deny/import/ui/internal` and `allow/path/src`. Operations are read, write, delete, install, import, run, publish and decision. A decision target selects a topic and flags obsolete versions. The check uses string matching and relative prefixes. It cannot resolve aliases, analyze arbitrary code, enforce architectural boundaries, or intercept another program's filesystem operations.
 
-The preview uses smoothed counts of successful uses against incorrect or unnecessary evidence in up to 500 recent local reports sharing a task term. It can be biased or poisoned. No learned default was promoted. See [executable editing results](active-evaluation.md).
+The preview uses smoothed counts of successful uses against incorrect or unnecessary evidence in up to 500 recent local reports sharing a task term. It can be biased or poisoned, so it stays off unless you ask for it.

@@ -66,14 +66,14 @@ The server runs over local stdio. Two tool operations can run at once. Cancellin
 
 ## TypeScript handoff
 
-A [Node example](https://github.com/Mustafa-elsherif/splicairn/tree/v0.4.0/examples) calls the Python CLI through a typed adapter. It recovered a scoped decision, withheld an unsupported detail and verified an appended checkpoint from a second session on Windows with Node 26. This local adapter starts Python on every call. Prefer a persistent MCP connection when model startup matters.
+A [Node example](https://github.com/Mustafa-elsherif/splicairn/tree/main/examples) calls the Python CLI through a typed adapter. It recovers a scoped decision, withholds an unsupported detail and reads a checkpoint appended by a second session. This local adapter starts Python on every call. Prefer a persistent MCP connection when model startup matters.
 
 ## Distribution
 
-See [the distribution guide](distribution.md) for the official registry, owner-confirmed MCPRush listing, marketplace assessment and privacy limits.
+See [the distribution guide](distribution.md) for the MCP Registry listing, container image and release assets.
 
 ## Choosing a tool
 
 [Mem0](https://docs.mem0.ai/core-concepts/memory-operations/search) provides memory search with filters. [Letta](https://docs.letta.com/guides/agents/memory-blocks/) exposes agent memory blocks. [Zep](https://help.getzep.com/graphiti/graphiti/overview) and [Graphiti](https://github.com/getzep/graphiti) describe evolving temporal context graphs. [Serena](https://github.com/oraios/serena) provides language-aware symbol tools. Their units of retrieval and runtime assumptions differ.
 
-Splicairn focuses on one local checkout. A decision can become ineligible when its anchored file changes. A packet accounts for required instructions and explains omissions. The graph shows syntax candidates and explicit corrections. It cannot infer arbitrary world facts or replace a language server. The benchmark compares ranking algorithms on identical records. No product-level competitive performance claim is made.
+Splicairn focuses on one local checkout. A decision can become ineligible when its anchored file changes. A packet accounts for required instructions and explains omissions. The graph shows syntax candidates and explicit corrections. It cannot infer arbitrary world facts or replace a language server.

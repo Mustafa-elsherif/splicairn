@@ -97,7 +97,7 @@ def latest(engine, session=""):
 
 
 def ranking_preview(engine, query, ids):
-    """Experimental, local-only utility estimates. Never modify the live planner."""
+    """Local utility estimates from recorded outcomes. Never modify the live planner."""
     from .retrieve import words
 
     keys = words(clean(query, 1000))

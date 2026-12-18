@@ -236,8 +236,8 @@ unnecessary|Unnecessary|غير ضروري
 incorrect|Incorrect|غير صحيح
 unrated|Not rated|دون تقييم
 corrections|Corrections|التصحيحات
-feedbackHelp|Optional local reports. Delete individual reports in Memory. Automatic learning is off by default.|تقارير محلية اختيارية. يمكنك حذف أي تقرير من الذاكرة. التعلّم التلقائي معطّل افتراضيًا.
-learning|Experimental ranking from reviewed outcomes|ترتيب تجريبي بناءً على النتائج المراجعة
+feedbackHelp|Optional notes on how this context worked. They stay on this computer and can be deleted in Memory.|ملاحظات اختيارية عن مدى فائدة هذا السياق. تبقى على هذا الجهاز ويمكن حذفها من الذاكرة.
+learning|Prefer context that helped before|تفضيل السياق الذي أفاد سابقًا
 learnUsed|Earlier local feedback changed the order. Reporting is disabled for this packet.|تغيّر الترتيب بناءً على تقييمات محلية سابقة. لا يمكن تقييم هذه الحزمة منعًا لتكرار التأثير.
 learnNone|No eligible feedback changed this order.|لم تؤثّر التقييمات المؤهلة في هذا الترتيب.
 learnHelp|Only repeated local feedback can reorder comparable optional evidence. Rules and scope stay fixed.|لا يتغيّر ترتيب الأدلة الإضافية المتقاربة إلا بتكرار التقييم المحلي. تبقى القواعد والنطاق ثابتين.
@@ -299,7 +299,9 @@ cites|Cites|يستشهد بـ
 corrects|Revises|يراجع
 belongs|Belongs to|ينتمي إلى
 stats|Memory by type|السجلات حسب النوع
-observed|Based on visible project records|بناءً على سجلات المشروع الظاهرة
+ownData|Counts from this project's own records|أعداد مأخوذة من سجلات هذا المشروع
+affected|Decisions affected by changes|القرارات المتأثرة بالتغييرات
+sessionActivity|Session activity|نشاط الجلسات
 retention|New record lifetime in days (blank for default)|مدة الاحتفاظ بالسجلات الجديدة بالأيام (اتركها فارغة للمدة الافتراضية)
 purge|Purge expired records|حذف السجلات منتهية الصلاحية
 purgeAsk|Permanently remove all expired records?|هل تريد حذف جميع السجلات منتهية الصلاحية نهائيًا؟

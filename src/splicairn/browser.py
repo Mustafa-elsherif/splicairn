@@ -19,7 +19,6 @@ MIME = {
     "app.js": "text/javascript",
     "style.css": "text/css",
     "mark.svg": "image/svg+xml",
-    "results.json": "application/json",
 }
 
 

@@ -35,7 +35,7 @@ path = "src/splicairn/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/splicairn"]
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/bench", "/docs/*.md", "/*.md", "/LICENSE", "/pyproject.toml"]
+include = ["/src", "/tests", "/bench", "/docs/*.md", "/research/*.md", "/*.md", "/LICENSE", "/pyproject.toml"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_default_fixture_loop_scope="function"
