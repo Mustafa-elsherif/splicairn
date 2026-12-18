@@ -27,6 +27,9 @@ jobs:
       - run: python -m pip install ".[test]" build twine
       - run: ruff check src tests bench packaging
       - run: ruff format --check src tests bench packaging
+      - name: Check browser scripts
+        shell: bash
+        run: git ls-files -z '*.js' | xargs -0 -n1 node --check
       - run: python -m pytest -q -rs
       - run: python bench/verify.py
       - run: python -m build
