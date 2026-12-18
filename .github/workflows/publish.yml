@@ -6,6 +6,10 @@ on:
         required: true
         type: choice
         options: [mcp, container, pypi]
+      version:
+        description: Released version without the leading v, for example 0.4.0
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
@@ -17,13 +21,23 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - name: Validate the requested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease -q 'select(.isDraft == false and .isPrerelease == false)' | grep -q .
       - name: Verify the released bundle and publisher
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
           set -euo pipefail
-          gh release download v0.3.0 -R "$GITHUB_REPOSITORY" -p splicairn.mcpb -p server.json -p SHA256SUMS
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p splicairn.mcpb -p server.json -p SHA256SUMS
           sha256sum --check --ignore-missing SHA256SUMS
+          test "$(jq -r '.version' server.json)" = "$VERSION"
           test "$(jq -r '.packages[0].fileSha256' server.json)" = "$(sha256sum splicairn.mcpb | cut -d' ' -f1)"
           curl -fsSL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.31/mcp-publisher_linux_amd64.tar.gz -o publisher.tgz
           echo 'ad97f2a32da996c6844e8c3d2b93973a6b1970cb5353cf902c94f7283877c88f  publisher.tgz' | sha256sum -c -
@@ -41,11 +55,21 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - name: Validate the requested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease -q 'select(.isDraft == false and .isPrerelease == false)' | grep -q .
       - name: Verify Python distributions
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
-          gh release download v0.3.0 -R "$GITHUB_REPOSITORY" -p '*.whl' -p '*.tar.gz' -p SHA256SUMS
+          set -euo pipefail
+          gh release download "v$VERSION" -R "$GITHUB_REPOSITORY" -p "splicairn-$VERSION-py3-none-any.whl" -p "splicairn-$VERSION.tar.gz" -p SHA256SUMS
           sha256sum --check --ignore-missing SHA256SUMS
           mkdir dist
           cp *.whl *.tar.gz dist/
@@ -58,16 +82,26 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/mustafa-elsherif/splicairn:0.3.0
+      IMAGE: ghcr.io/mustafa-elsherif/splicairn:${{ inputs.version }}
     steps:
+      - name: Validate the requested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" --json isDraft,isPrerelease -q 'select(.isDraft == false and .isPrerelease == false)' | grep -q .
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Build from the released wheel
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
         run: |
-          gh release download v0.3.0 -p '*.whl' -p SHA256SUMS
+          set -euo pipefail
+          gh release download "v$VERSION" -p "splicairn-$VERSION-py3-none-any.whl" -p SHA256SUMS
           sha256sum --check --ignore-missing SHA256SUMS
           docker build --platform linux/amd64 --provenance=false -t "$IMAGE" .
           docker run --rm --network none "$IMAGE" --root /tmp/Dispatch sample

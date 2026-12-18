@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "splicairn"
-version = "0.3.0"
+dynamic = ["version"]
 authors = [{ name = "Mustafa ElSherif" }]
 description = "Local, evidence-linked context and persistent memory for coding agents"
 readme = "README.md"
@@ -30,6 +30,8 @@ Issues = "https://github.com/Mustafa-elsherif/splicairn/issues"
 [project.scripts]
 splicairn = "splicairn.cli:main"
 
+[tool.hatch.version]
+path = "src/splicairn/__init__.py"
 [tool.hatch.build.targets.wheel]
 packages = ["src/splicairn"]
 [tool.hatch.build.targets.sdist]

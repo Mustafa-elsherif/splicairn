@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import tomllib
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
@@ -12,7 +13,8 @@ URL = "https://github.com/Mustafa-elsherif/splicairn"
 
 def build():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]
-    version = project["version"]
+    source = (ROOT / "src/splicairn/__init__.py").read_text("utf-8")
+    version = re.search(r'^__version__ = "([^"]+)"$', source, re.M)[1]
     manifest = {
         "manifest_version": "0.3",
         "name": "splicairn",
