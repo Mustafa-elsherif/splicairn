@@ -4,8 +4,6 @@ import sqlite3
 import sys
 
 from . import __version__
-from .neural import DEFAULT, SPEC, install
-from .retrieve import Engine
 from .store import KINDS
 
 CLIENTS = (
@@ -106,7 +104,7 @@ def parser():
     v.add_argument("id", type=int)
     v.add_argument("decision", choices=["approve", "reject"])
     m = command("models", "download and verify local neural models")
-    m.add_argument("names", nargs="*", default=list(DEFAULT), metavar="MODEL")
+    m.add_argument("names", nargs="*", metavar="MODEL")
     r = command("remember", "record a memory or supersede a version")
     r.add_argument("kind", choices=sorted(KINDS.keys() - {"outcome", "handoff"}))
     r.add_argument("topic")
@@ -306,6 +304,9 @@ def execute(a):
             return {"cancelled": True}
         cmd = "sample" if choice == "s" else "index"
     if cmd == "models":
+        from .neural import DEFAULT, SPEC, install
+
+        a.names = a.names or list(DEFAULT)
         if set(a.names) - SPEC.keys():
             raise ValueError("Choose models from " + ", ".join(SPEC))
         install(a.names)
@@ -314,6 +315,8 @@ def execute(a):
         from .sample import seed
 
         return seed(a.root)
+    from .retrieve import Engine
+
     e = Engine(a.root, a.session, None if a.lexical else "auto")
     if cmd in {"refresh", "project", "watch", "review"}:
         import threading

@@ -6,9 +6,12 @@ import os
 import re
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from pathspec import GitIgnoreSpec
 from tree_sitter import Language, Parser
+
+if TYPE_CHECKING:
+    from pathspec import GitIgnoreSpec
 
 from .python_links import bindings
 from .security import clean, digest, read_checked, source_bytes
@@ -230,6 +233,8 @@ CONFIG = {
 
 
 def ignore_rules(here, local):
+    from pathspec import GitIgnoreSpec
+
     ignore = here / ".gitignore"
     if ignore.exists():
         if (

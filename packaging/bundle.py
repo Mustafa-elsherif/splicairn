@@ -14,7 +14,7 @@ URL = "https://github.com/Mustafa-elsherif/splicairn"
 def build():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]
     source = (ROOT / "src/splicairn/__init__.py").read_text("utf-8")
-    version = re.search(r'^__version__ = "([^"]+)"$', source, re.M)[1]
+    version = re.search(r'^__version__ = "([^"]+)"$', source, re.MULTILINE)[1]
     manifest = {
         "manifest_version": "0.3",
         "name": "splicairn",

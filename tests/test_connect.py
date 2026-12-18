@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tomllib
 from pathlib import Path
 
@@ -131,3 +133,25 @@ def test_version_guide_and_workspace_consent(isolate, monkeypatch, capsys):
     assert "will index" in capsys.readouterr().err
     with pytest.raises(FileNotFoundError):
         launch(str(isolate / "missing"), "--yes")
+
+
+def test_cli_starts_without_retrieval_stack():
+    code = (
+        "import sys, splicairn.cli; "
+        "print(sorted({'numpy', 'pathspec', 'splicairn.retrieve'} & sys.modules.keys()))"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    )
+    assert done.stdout.strip() == "[]"
+
+
+def test_models_defaults_to_the_shipped_pair(monkeypatch):
+    from splicairn import neural
+
+    seen = []
+    monkeypatch.setattr(neural, "install", seen.append)
+    assert execute(parser().parse_args(["models"])) == {
+        "verified": list(neural.DEFAULT)
+    }
+    assert seen == [list(neural.DEFAULT)]
