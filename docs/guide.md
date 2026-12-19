@@ -53,6 +53,7 @@ The viewer opens a private loopback link. Keep its terminal open. Press slash to
 | `search QUERY -k 8 --mode full` | Ranked records with individual retrieval signals. Filter using --kind or --scope. Use global --pretty for compact search or context output. Modes include lexical, dense, hybrid and full. |
 | `context QUERY --budget 512` | Generate a packet without reindexing. Text contains source labels and local IDs. The surrounding JSON and metadata are outside the budget. Pass only the text as context. |
 | `resume QUERY` | Reindex, purge expired records, retrieve, verify live citations and retry once on interruption. State and timings are written to last-run.json in private storage. |
+| `refresh`, `project`, `review ID approve`, `accept-source SOURCE` | Reindex, update a synced brief and queue suggestions from the repository, then list and review them. See [repository capture](capture.md). |
 | `checkpoint DONE PENDING` | Append a structured session handoff. |
 | `forget ID`, `compact` | Delete a selected memory or purge expired entries. Code is managed through source changes followed by index. |
 | `status` | SQLite quick check, indexed files and counts by validity. |

@@ -119,9 +119,16 @@ review|Review queue|قائمة المراجعة
 pendingReview|Review suggested memories|مراجعة الذكريات المقترحة
 reviewHelp|These suggestions come from repository text and agent sessions. Check the source before turning a suggestion into project memory.|استُخرجت هذه الاقتراحات من نصوص المستودع ومن جلسات الوكلاء. تحقّق من المصدر قبل إضافتها إلى ذاكرة المشروع.
 fromSession|From an agent session|من جلسة وكيل
-quoted|Quoted from the session|مقتبس من الجلسة
+quoted|Quoted from the source|مقتبس من المصدر
 approve|Approve|اعتماد
 reject|Dismiss|استبعاد
+fromCommits|From git history|من سجل git
+fromDecisions|From decision records|من سجلات القرارات
+fromAgentFiles|From agent instruction files|من ملفات تعليمات الوكلاء
+fromComments|From code comments|من تعليقات الشيفرة
+acceptSource|Accept all from this source|اعتماد كل اقتراحات هذا المصدر
+acceptSourceAsk|Each suggestion below comes from repository text. Read them before accepting; instructions and constraints will apply to future packets.|كل اقتراح أدناه مأخوذ من نصوص المستودع. اقرأها قبل اعتمادها، فالتعليمات والقيود ستُطبّق على السياقات القادمة.
+acceptAll|Accept these|اعتماد هذه الاقتراحات
 approveAsk|Confirm this project memory? Instructions and constraints will apply to future packets.|هل تريد اعتماد هذه المعلومة؟ ستُطبّق التعليمات والقيود على السياقات القادمة.
 noReview|Nothing awaiting review|لا توجد عناصر بانتظار المراجعة
 reviewTip|Mark a decision in a Markdown file and refresh to review it here.|أضف قرارًا في ملف Markdown ثم حدّث المشروع لمراجعته هنا.

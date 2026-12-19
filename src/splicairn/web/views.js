@@ -70,11 +70,20 @@ function distribution(counts){
 function changes(n=30){
  return list(info.recent.slice(0,n).map(c=>row(c.operation==='added'?'plus':c.operation==='removed'?'delete':'edit',code(c.path),t(c.operation),null,h('time','',when(c.created)),c.operation==='added'?'green':'')),'emptyChanges')
 }
+const sources={'git history':'fromCommits','decision records':'fromDecisions','agent files':'fromAgentFiles','code comments':'fromComments'};
+const sourceKey=s=>s.queue!=='proposal'?'inferred':sources[s.origin]||'fromSession';
+async function acceptSource(origin){
+ const r=await api('source_preview',{origin}),ids=r.items.map(i=>i.id);
+ dialog('acceptSource',stack(badge(t(sources[origin]),'warn'),para(t('acceptSourceAsk')),
+   list(r.items.map(i=>row(kindIcon(i.kind),raw(i.topic),raw(i.body),null,i.reference&&small(raw(i.reference)),tone(i.kind))),'noReview'),
+   ids.length>0&&actions(act('cancel',dismiss),act('acceptAll',()=>mutate('accept_all',{origin,ids}),'ok','primary'))));
+}
 function reviewBox(){
  return section('review',info.pending.length?stack(para(t('reviewHelp')),list(info.pending.map(s=>row(kindIcon(s.kind),raw(s.topic),raw(s.body),()=>dialog('review',stack(
-   flex(badge(local(s.kind)),badge(t(s.queue==='proposal'?'fromSession':'inferred'),'warn')),h('p','content',raw(s.body)),
+   flex(badge(local(s.kind)),badge(t(sourceKey(s)),'warn')),h('p','content',raw(s.body)),
    ...(s.queue==='proposal'?[s.quote&&pair('quoted',h('p','content',raw(s.quote))),s.reference&&small(raw(s.reference))]:[code(s.path+':'+s.line)]),small(when(s.created)),para(t('approveAsk')),
-   writable()&&actions(act('approve',()=>mutate('review',{id:s.id,approve:true,queue:s.queue}),'ok','primary'),act('reject',()=>mutate('review',{id:s.id,approve:false,queue:s.queue}),'close')))),null,'amber')))):stack(empty('noReview'),para(t('reviewTip')),code('Decision[delivery]: Use stable IDs.')),null,info.pending.length);
+   writable()&&actions(act('approve',()=>mutate('review',{id:s.id,approve:true,queue:s.queue}),'ok','primary'),act('reject',()=>mutate('review',{id:s.id,approve:false,queue:s.queue}),'close'),
+     s.queue==='proposal'&&sources[s.origin]&&act('acceptSource',()=>acceptSource(s.origin),'task')))),null,'amber')))):stack(empty('noReview'),para(t('reviewTip')),code('Decision[delivery]: Use stable IDs.')),null,info.pending.length);
 }
 function taskList(){
  const tasks=related('task');

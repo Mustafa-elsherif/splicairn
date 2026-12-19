@@ -51,6 +51,32 @@ def consent(dirs, yes):
     return roots
 
 
+def accept_source(a):
+    """Show what one source proposed, then accept exactly what was shown."""
+    from .inbox import accept_all, by_origin
+    from .store import Store
+
+    store = Store(a.root, a.session)
+    with store.db() as db:
+        shown = by_origin(db, a.origin)
+    if not shown:
+        return {"accepted": 0, "origin": a.origin}
+    for row in shown:
+        where = f"  [{row['reference']}]" if row["reference"] else ""
+        print(
+            f"{row['id']:>5} {row['kind']:<12} {row['body'][:140]}{where}",
+            file=sys.stderr,
+        )
+    if not a.yes:
+        if not sys.stdin.isatty():
+            raise ValueError("Review the list, then confirm with --yes")
+        prompt = f"Accept these {len(shown)} suggestions from {a.origin}? [y/N] "
+        if input(prompt).strip().lower() not in {"y", "yes"}:
+            return {"accepted": 0, "origin": a.origin, "cancelled": True}
+    done = accept_all(store, a.origin, ids=[row["id"] for row in shown])
+    return {"accepted": len(done), "origin": a.origin}
+
+
 def parser():
     p = argparse.ArgumentParser(
         prog="splicairn", description="Local project memory with inspectable evidence"
@@ -110,6 +136,22 @@ def parser():
         "--proposal",
         action="store_true",
         help="review a suggestion captured from an agent session",
+    )
+    x = command(
+        "accept-source", "preview and accept every pending suggestion from one source"
+    )
+    x.add_argument(
+        "origin",
+        choices=[
+            "git history",
+            "decision records",
+            "agent files",
+            "code comments",
+            "session",
+        ],
+    )
+    x.add_argument(
+        "--yes", action="store_true", help="accept the previewed suggestions unattended"
     )
     m = command("models", "download and verify local neural models")
     m.add_argument("names", nargs="*", metavar="MODEL")
@@ -396,6 +438,8 @@ def execute(a):
         from .store import Store
 
         return decide(Store(a.root, a.session), a.id, a.decision == "approve")
+    if cmd == "accept-source":
+        return accept_source(a)
     if cmd == "connect":
         from .connect import connect
 
@@ -468,11 +512,14 @@ def execute(a):
 
         if cmd == "refresh":
             from .brief import refresh
+            from .capture import refresh as capture
 
             result = e.index(active=True, verify=a.verify)
             synced = refresh(e)
-            if synced and isinstance(result, dict):
-                result["brief"] = synced
+            if isinstance(result, dict):
+                if synced:
+                    result["brief"] = synced
+                result["capture"] = capture(e)
             return result
         if cmd == "project":
             return overview(e)

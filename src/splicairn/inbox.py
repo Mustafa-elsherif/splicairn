@@ -18,6 +18,8 @@ KINDS = (
     "architecture",
     "task",
 )
+# Origins of proposals found in repository text by capture.refresh.
+REPOSITORY = ("git history", "decision records", "agent files", "code comments")
 SCHEMA = """CREATE TABLE IF NOT EXISTS proposals(
  id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, topic TEXT NOT NULL,
  body TEXT NOT NULL, origin TEXT NOT NULL, quote TEXT DEFAULT '', session TEXT DEFAULT '',
@@ -107,12 +109,15 @@ def review(store, ident, approve):
             raise ValueError("Select a pending suggestion")
         result = {"id": ident, "state": "rejected"}
         if approve:
+            source = f"reviewed {row['origin']}"
+            if row["origin"] in REPOSITORY and row["reference"]:
+                source = f"{source}: {row['reference']}"[:200]
             result = store._put(
                 db,
                 row["kind"],
                 row["topic"],
                 row["body"],
-                f"reviewed {row['origin']}",
+                source,
                 1,
                 None,
                 "",
@@ -125,20 +130,55 @@ def review(store, ident, approve):
         return result
 
 
-def accept_all(store, origin, limit=200):
-    """Accept every pending proposal from one origin, after the owner previewed it."""
+def by_origin(db, origin, limit=200):
+    """Pending proposals from one origin, oldest first, for a bulk-accept preview."""
     origin = label(origin, 80)
+    try:
+        rows = db.execute(
+            "SELECT * FROM proposals WHERE state='pending' AND origin=? ORDER BY id LIMIT ?",
+            (origin, limit),
+        ).fetchall()
+    except sqlite3.OperationalError as error:
+        if "no such table" in str(error):
+            return []
+        raise
+    return [{**dict(r), "queue": "proposal"} for r in rows]
+
+
+def origins(db):
+    """Pending proposal counts per origin."""
+    try:
+        rows = db.execute(
+            "SELECT origin, count(*) FROM proposals WHERE state='pending' "
+            "GROUP BY origin ORDER BY origin"
+        ).fetchall()
+    except sqlite3.OperationalError as error:
+        if "no such table" in str(error):
+            return {}
+        raise
+    return {r[0]: r[1] for r in rows}
+
+
+def accept_all(store, origin, limit=200, ids=None):
+    """Accept pending proposals from one origin after the owner previewed them.
+
+    With ids, only those previewed proposals are accepted, so anything queued
+    after the preview still waits for review.
+    """
+    if ids is not None and (
+        not isinstance(ids, list | tuple)
+        or len(ids) > limit
+        or any(type(i) is not int for i in ids)
+    ):
+        raise ValueError("Select pending suggestions")
     with store.db() as db:
+        found = [r["id"] for r in by_origin(db, origin, limit)]
+    wanted = None if ids is None else set(ids)
+    chosen = [i for i in found if wanted is None or i in wanted]
+    accepted = []
+    for ident in chosen:
         try:
-            ids = [
-                r[0]
-                for r in db.execute(
-                    "SELECT id FROM proposals WHERE state='pending' AND origin=? ORDER BY id LIMIT ?",
-                    (origin, limit),
-                )
-            ]
-        except sqlite3.OperationalError as error:
-            if "no such table" in str(error):
-                return []
-            raise
-    return [review(store, ident, True) for ident in ids]
+            accepted.append(review(store, ident, True))
+        except ValueError:
+            continue
+    return accepted

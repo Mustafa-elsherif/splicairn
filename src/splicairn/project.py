@@ -215,6 +215,7 @@ def overview(engine):
                     "SELECT * FROM suggestions WHERE state='pending' ORDER BY id LIMIT 50"
                 )
             ],
+            "sources": inbox.origins(db),
         }
 
 

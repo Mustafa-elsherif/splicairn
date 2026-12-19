@@ -74,10 +74,28 @@ def activity(engine, a, manage):
             return {"diffs": brief.preview(engine, a.get("targets"), _flag(a))}
         built = brief.build(engine)
         return {**built, "targets": brief.status(engine, built)}
+    if action == "source_preview":
+        from .inbox import by_origin
+
+        with engine.db() as db:
+            return {"origin": a.get("origin"), "items": by_origin(db, a.get("origin"))}
     if not manage:
         raise ValueError("Start ui --manage for changes")
     if action in ("refresh", "verify"):
-        return engine.index(active=True, verify=action == "verify")
+        from .capture import refresh
+
+        result = engine.index(active=True, verify=action == "verify")
+        if isinstance(result, dict):
+            result["capture"] = refresh(engine)
+        return result
+    if action == "accept_all":
+        from .inbox import accept_all
+
+        ids = a.get("ids")
+        if not isinstance(ids, list) or not ids:
+            raise ValueError("Preview the suggestions first")
+        done = accept_all(engine, a.get("origin"), ids=ids)
+        return {"accepted": len(done), "origin": a.get("origin")}
     if action == "review":
         return review(
             engine, a.get("id"), a.get("approve"), a.get("queue") or "repository"

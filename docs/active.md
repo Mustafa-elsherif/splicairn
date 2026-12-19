@@ -14,7 +14,7 @@ Use an empty folder for the fictional Dispatch sample. For a real project skip s
 
 ## A daily loop
 
-1. **Refresh.** In Projects and Activity, review the inventory, changed files and suggestions. For continuous updates run `splicairn --root Dispatch watch --interval 10` separately. Stop with Ctrl+C. A watcher polls only its selected root. Use Refresh on Home to resync the view.
+1. **Refresh.** In Projects and Activity, review the inventory, changed files and suggestions. For continuous updates run `splicairn --root Dispatch watch --interval 10` separately. Stop with Ctrl+C. A watcher polls only its selected root. Use Refresh on Home to resync the view. Each refresh also queues suggestions from commit messages, ADRs, agent instruction files and TODO comments; see [repository capture](capture.md).
 2. **Decide.** Add a Markdown line such as `Decision[delivery/window]: Ship on weekdays.` and refresh. Inspect the path, line and body before approving. In the CLI use `project`, then `review ID approve` or `review ID reject`. Existing source chunks are searchable as untrusted code. A suggestion cannot create an instruction on its own.
 3. **Plan.** Enter a task in Context Studio. With Dispatch, try “retry policy” and inspect the cited decision, its source and the global privacy rule. Review exclusions by ID. Use an explicit scope only after verifying its meaning. Try “retry policy pricing” with strict withholding to see what is missing.
 4. **Check.** Record a constraint with topic `deny/install/requests` and body “Use the standard library”. Run `guard install requests` or check the proposed operation in Context Studio. Inspect the matched rule before editing. The guard is advisory.
