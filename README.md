@@ -31,12 +31,14 @@ Run inside a reviewed checkout. State stays outside it, keyed by the canonical p
 ```sh
 splicairn workspace . --manage
 splicairn autopilot claude-code
+splicairn brief sync --target agents
 splicairn connect claude-code --print
 splicairn plan "retry policy"
 ```
 
 - `workspace .` names the folder it will index and asks for confirmation. Use `--yes` for unattended runs, or repeat `--project DIR` for up to 16 roots. Omit `--manage` for read-only inspection. Choose English or العربية in the header.
 - `autopilot claude-code` adds Claude Code hooks to `.claude/settings.local.json` (`--shared` for `.claude/settings.json`) after showing the diff. Each new session starts with a short cited memory packet. When a session ends, Splicairn records a checkpoint for sessions that changed files and queues decisions, rules and tasks it heard for your review. Nothing is confirmed without you. Existing hooks are kept, and `--remove` takes Splicairn's hooks out again.
+- `brief sync --target agents` keeps a cited project brief in AGENTS.md: purpose, structure, conventions, active rules, current decisions, open tasks, recent changes and known pitfalls. The brief is built from the code index, confirmed memory and local git history. Other targets are `claude`, `cursor`, `copilot` and `gemini`. Splicairn writes only between its markers and shows the diff before writing. After that, each session end and each `refresh` keeps the brief current. `splicairn brief` shows it, and you can pin, hide, edit or add lines there or in the app. See [project brief](docs/clients.md#project-brief).
 - `connect` prints MCP configuration for `claude-code`, `codex`, `cursor`, `vscode`, `gemini` or `generic`. `--write` saves it inside the project root only and refuses user-level configuration. Event and checkpoint tools stay off unless you add `--allow-events` or `--allow-checkpoint`. See [which clients were verified](docs/clients.md).
 - `plan` compiles a cited task packet with mandatory rules, scoped evidence and stale-source checks. `guard` checks a proposed action against recorded policy. `finish` and `outcome` record what happened. Policy checks are advisory.
 

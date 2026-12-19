@@ -105,6 +105,31 @@ def _when(stamp):
     return time.strftime("%Y-%m-%d %H:%M", time.localtime(stamp))
 
 
+BRIEF = {"purpose": 2, "structure": 4, "conventions": 3, "changes": 4, "pitfalls": 3}
+
+
+def _brief(store, skip=()):
+    """Brief lines the packet does not already carry: purpose, layout, habits, history."""
+    from . import brief
+
+    try:
+        built = brief.build(store)
+    except Exception:  # noqa: BLE001 - the packet must still be printed
+        return []
+    out = []
+    for section in built["sections"]:
+        cap = BRIEF.get(section["name"], 0)
+        lines = [
+            line
+            for line in section["lines"]
+            if not line["hidden"] and line["cite"] not in skip
+        ][:cap]
+        for line in lines:
+            cite = f" ({line['cite']})" if line["cite"] else ""
+            out.append(f"- {section['title']}: {_line(line['text'])}{cite}")
+    return out
+
+
 def packet(store, budget=1200):
     """A compact, cited start packet for a new session."""
     from . import inbox
@@ -185,6 +210,9 @@ def packet(store, budget=1200):
             )
         )
     sections.append(("Open tasks:", [item(r) for r in tasks]))
+    sections.append(
+        ("Project brief:", _brief(store, {f"#{r['id']}" for r in attention}))
+    )
     if since is not None:
         fresh = [r for r in rules + decisions if r["created"] > since]
         if fresh:
@@ -316,7 +344,13 @@ def handle(event, options, payload):
     if event in CAPTURE:
         if payload.get("stop_hook_active"):
             return ""
-        capture(store, payload)
+        try:
+            capture(store, payload)
+        finally:
+            if event == "SessionEnd":
+                from . import brief
+
+                brief.refresh(store)
     return ""
 
 

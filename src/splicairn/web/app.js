@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id), demo=document.body.hasAttribute('data-demo');
 const secret=location.hash.slice(1);
 if(!demo)history.replaceState(null,'',location.pathname);
-const pages=['home','projects','memory','agents','studio','graph','sessions','activity','analytics','settings'];
+const pages=['home','projects','memory','brief','agents','studio','graph','sessions','activity','analytics','settings'];
 let picker=false,connected=false;
 let route='projects',projects=[],current=null,data=null,info=null,manage=false,packet=null,monitor=null,busy=false,lastSearch='',filter='',expiry='',sessionDraft=null;
 const writable=()=>manage&&!demo;

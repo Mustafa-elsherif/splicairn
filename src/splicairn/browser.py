@@ -67,6 +67,13 @@ def activity(engine, a, manage):
         )
     if action == "guard":
         return guard(engine, a.get("operation"), a.get("target"))
+    if action in ("brief", "brief_preview"):
+        from . import brief
+
+        if action == "brief_preview":
+            return {"diffs": brief.preview(engine, a.get("targets"), _flag(a))}
+        built = brief.build(engine)
+        return {**built, "targets": brief.status(engine, built)}
     if not manage:
         raise ValueError("Start ui --manage for changes")
     if action in ("refresh", "verify"):
@@ -79,6 +86,23 @@ def activity(engine, a, manage):
         return append(
             engine, action, a.get("record"), source="fieldbook", ttl=a.get("ttl")
         )
+    if action == "brief_edit":
+        from .brief import change
+
+        return change(
+            engine, a.get("op"), a.get("id"), a.get("section"), a.get("value")
+        )
+    if action == "brief_sync":
+        from .brief import status, sync
+
+        result = sync(
+            targets=a.get("targets"),
+            remove=_flag(a),
+            yes=True,
+            store=engine,
+            quiet=True,
+        )
+        return {**result, "targets": status(engine)}
     if action == "finish":
         return engine.finish_task(a.get("id"), a.get("summary"))
     if action == "forget":
@@ -108,6 +132,13 @@ def activity(engine, a, manage):
             source="fieldbook",
         )
     raise ValueError("Unknown request")
+
+
+def _flag(a):
+    remove = a.get("remove", False)
+    if type(remove) is not bool:
+        raise ValueError("Invalid brief request")
+    return remove
 
 
 def create(engine, port, *, manage=False, workspace=None):
@@ -147,6 +178,17 @@ def create(engine, port, *, manage=False, workspace=None):
                 return self.send_error(404)
             self.send(asset.read_bytes(), MIME[name])
 
+        def refuse(self, code):
+            # Drain a small body first: closing with unread bytes resets the
+            # socket on Windows before the client can read the status line.
+            try:
+                length = int(self.headers.get("Content-Length", 0))
+            except ValueError:
+                length = 0
+            if 0 < length < 8192:
+                self.rfile.read(length)
+            self.send_error(code)
+
         def do_POST(self):
             key = self.headers.get("X-Workspace", "")
             if (
@@ -156,9 +198,9 @@ def create(engine, port, *, manage=False, workspace=None):
                 or not key.isascii()
                 or not secrets.compare_digest(key, secret)
             ):
-                return self.send_error(403)
+                return self.refuse(403)
             if not guard.acquire(False):
-                return self.send_error(429)
+                return self.refuse(429)
             try:
                 length = int(self.headers.get("Content-Length", 0))
                 if not 0 < length < 8192:

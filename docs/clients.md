@@ -36,13 +36,51 @@ Add --allow-events after mcp only for a trusted client that should append explic
 
 The Python MCP SDK exercised the new planning and handoff tools over real stdio on Windows. External agent hosts remain pending verification for these tools. The earlier results below describe their respective older interfaces.
 
+## Project brief
+
+Some agents read instruction files but have no hooks. The project brief gives them the same starting context. It is a short summary in eight sections: purpose, structure, conventions, active rules, current decisions, open tasks, recent changes and known pitfalls. Lines drawn from a file, a memory or a commit cite it, for example `README.md`, `#12` or `commit 3f2a9c1`. The brief is built from the code index, confirmed memory and local git history. Building it makes no network calls.
+
+```bash
+splicairn brief                              # print the brief
+splicairn brief status                       # each file's state
+splicairn brief sync --target agents         # preview the diff, then confirm
+splicairn brief sync --target agents --target cursor --yes
+splicairn brief sync --target agents --remove
+```
+
+| Target | File | Read by |
+|---|---|---|
+| `claude` | `CLAUDE.md` | Claude Code |
+| `agents` | `AGENTS.md` | Codex and other agents that read AGENTS.md |
+| `cursor` | `.cursor/rules/splicairn.mdc` | Cursor, as an always-applied rule |
+| `copilot` | `.github/copilot-instructions.md` | GitHub Copilot |
+| `gemini` | `GEMINI.md` | Gemini CLI |
+
+Each target is opt-in. Splicairn writes the brief between `<!-- splicairn:begin -->` and `<!-- splicairn:end -->`. It never changes text outside those markers. Before writing, `sync` prints each file and its diff and asks for confirmation. `--yes` skips the question. Without `--target`, sync uses the files synced before. A second sync with an unchanged brief leaves the files byte-identical. Splicairn keeps the file's encoding as it is, including a byte order mark and CRLF line endings. `--remove` takes out the marked block. A file that held only the brief is deleted.
+
+Once a target is synced, each `SessionEnd` from `autopilot` and each `refresh` rewrites its block. `splicairn brief status` reports each target as `synced`, `stale`, `missing`, `damaged` or `off`. A file is `damaged` when its markers are unbalanced or out of order, or when it is not UTF-8. Splicairn leaves a damaged file alone until you fix the markers. It also refuses targets that are symbolic links or that resolve outside the project.
+
+Generated lines can be changed without editing the agent files:
+
+```bash
+splicairn brief --json                       # every line with its key
+splicairn brief pin <key>                    # list the line first, outside the section limit
+splicairn brief hide <key>                   # leave the line out
+splicairn brief edit <key> "Use the retry helper in relay/retry.py"
+splicairn brief add conventions "Tests run with pytest -q"
+splicairn brief reset <key>                  # restore the generated line
+```
+
+The **Brief** view in the app shows the same lines with their sources and each file's state, and previews the diff. Editing lines and writing files there needs `splicairn ui --manage`.
+
 ## Evidence from Windows
 
-The following checks used an isolated Dispatch project and lexical retrieval. They did not require a paid inference call. Host registration, connection, tool execution and answer quality are different checks.
+The following checks used an isolated Dispatch project and lexical retrieval. Host registration, connection, tool execution and answer quality are different checks.
 
 | Host | Configuration | Observed |
 |---|---|---|
 | [Codex](https://developers.openai.com/codex/mcp/) 0.177.1 | Add a stdio server with the executable and args below | The app server discovered five tools with checkpoint access enabled. A context query returned the correction. A strict query withheld a missing price in the 0.3 check. A topic filter excluded the unrelated policy while keeping the global privacy rule. An appended checkpoint was recovered through the SDK. In the 0.4 check, a trusted project listed the `.codex/config.toml` from `connect codex --write` as enabled. That listing did not start the server. |
+| Codex with `AGENTS.md`, 0.177.1 | Project `AGENTS.md` from `brief sync --target agents` | Verified in a disposable Dispatch project with no hooks or MCP server. Asked for the retry policy and what must not be logged, Codex answered from the brief without reading any file, including the payload logging rule that exists only in memory. With the block removed, it searched the code and reported no project logging rule. |
 | [Claude Code](https://code.claude.com/docs/en/mcp) 2.1.352 | Project `.mcp.json` from `connect claude-code --write` | After approval in a disposable project, the server list reported connected. Tool use through Claude remains untested. |
 | [Claude Code hooks](https://code.claude.com/docs/en/hooks) 2.1.352 | Project `.claude/settings.local.json` from `autopilot claude-code` | Verified in a disposable Dispatch project with no MCP server configured. Asked for the retry policy and the logging rule, Claude answered from the injected packet and cited the 30-second ceiling and the payload logging rule. A decision stated in a later session appeared in the review queue as pending. An editing session wrote a checkpoint naming the changed file. |
 | [VS Code](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) 1.150.0 | Use `servers` with type `stdio` in a trusted profile | Registration in an isolated profile succeeded. Copilot chat was not exercised. |

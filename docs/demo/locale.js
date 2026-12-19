@@ -316,4 +316,43 @@ adaptive|Adaptive|تكيّفي
 compact|Compact result|نتيجة موجزة
 integrity|Database integrity|سلامة قاعدة البيانات
 demoInfo|Static Dispatch sample. Search uses local keywords. No files are read or stored.|مثال Dispatch ثابت. يعتمد البحث على الكلمات المفتاحية محليًا. لا تُقرأ ملفاتك ولا تُخزّن.
+brief|Brief|الموجز
+briefIntro|A short project brief that Splicairn keeps current inside your agent instruction files. It is written between splicairn markers and leaves every other line untouched.|موجز قصير للمشروع يحدّثه Splicairn داخل ملفات تعليمات الوكلاء. يُكتب بين علامتي splicairn ولا يغيّر أي سطر آخر.
+purpose|Purpose|الغرض
+conventions|Conventions|الأعراف
+pitfalls|Known pitfalls|مشكلات معروفة
+briefNone|Nothing recorded for this section yet.|لا يوجد شيء مسجّل في هذا القسم بعد.
+briefPinned|Pinned|مثبّت
+briefHidden|Hidden|مخفي
+briefEdited|Edited|معدّل
+briefAdded|Added by you|أضفته أنت
+briefPin|Pin this line|تثبيت هذا السطر
+briefUnpin|Unpin this line|إلغاء تثبيت هذا السطر
+briefHide|Leave out of the brief|استبعاد من الموجز
+briefShow|Include in the brief|تضمين في الموجز
+briefEdit|Edit line|تعديل السطر
+briefReset|Restore generated line|استعادة السطر المولّد
+briefText|Line text|نص السطر
+briefSection|Section|القسم
+briefAdd|Add a line|إضافة سطر
+briefFiles|Instruction files|ملفات التعليمات
+briefTargets|Choose the files that should carry the brief.|اختر الملفات التي يجب أن تحمل الموجز.
+briefReview|Review and write|مراجعة وكتابة
+briefPreview|Preview changes|معاينة التغييرات
+briefWrite|Write the brief|كتابة الموجز
+briefRemove|Remove the brief|إزالة الموجز
+briefWriteHelp|Only the text between the splicairn markers changes. Files that do not exist yet are created.|يتغيّر النص بين علامتي splicairn فقط. تُنشأ الملفات غير الموجودة.
+briefRemoveHelp|Only the splicairn block is removed. A file that held nothing but the brief is deleted.|تُزال كتلة splicairn فقط. يُحذف الملف إذا لم يكن فيه سوى الموجز.
+briefReadOnly|This workspace is read-only. Run brief sync from the command line to write these changes.|مساحة العمل هذه للقراءة فقط. شغّل brief sync من سطر الأوامر لكتابة هذه التغييرات.
+briefChanges|Will change|سيتغيّر
+briefSame|Up to date|محدّث
+briefWritten|Brief written|كُتب الموجز
+briefRemoved|Brief removed|أُزيل الموجز
+briefCurrent|The brief was already up to date|الموجز كان محدّثًا بالفعل
+briefPick|Choose at least one file.|اختر ملفًا واحدًا على الأقل.
+briefOff|Not used|غير مستخدم
+briefSynced|In sync|متزامن
+briefStale|Out of date|قديم
+briefMissing|File missing|الملف مفقود
+briefDamaged|Markers damaged|العلامات تالفة
 `);

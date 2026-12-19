@@ -21,6 +21,8 @@ Start here:
   splicairn workspace --sample DIR     open the Dispatch sample (DIR must be empty)
   splicairn workspace .                open this project after you confirm it
   splicairn autopilot claude-code      give Claude Code this project's memory automatically
+  splicairn brief sync --target agents keep the project brief in AGENTS.md
+                                       (claude, cursor, copilot, gemini)
   splicairn connect claude-code        print MCP configuration for a client
                                        (codex, cursor, vscode, gemini, generic)
   splicairn plan "task"                compile a cited task packet for this folder
@@ -254,6 +256,38 @@ def parser():
     auto = command("autopilot", "give an agent this project's memory automatically")
     auto.add_argument("client", choices=["claude-code"])
     autopilot_options(auto)
+    brief = command("brief", "show, edit or sync the living project brief")
+    brief.add_argument(
+        "action",
+        nargs="?",
+        default="show",
+        choices=[
+            "show",
+            "sync",
+            "status",
+            "pin",
+            "unpin",
+            "hide",
+            "unhide",
+            "edit",
+            "add",
+            "reset",
+        ],
+    )
+    brief.add_argument(
+        "args", nargs="*", help="line key (and new text), or section and text for add"
+    )
+    brief.add_argument(
+        "--target",
+        action="append",
+        choices=["claude", "agents", "cursor", "copilot", "gemini"],
+        help="file to keep the brief in; repeat for more (default: those synced before)",
+    )
+    brief.add_argument("--yes", action="store_true", help="write without asking")
+    brief.add_argument(
+        "--remove", action="store_true", help="take the brief out of the files"
+    )
+    brief.add_argument("--json", action="store_true", help="print lines with keys")
     ui = command("ui", "serve local workspace (read-only by default)")
     ui.add_argument(
         "--manage", action="store_true", help="enable local project and memory changes"
@@ -278,6 +312,47 @@ def autopilot_options(cmd):
     )
     cmd.add_argument("--threshold", type=float, metavar="SCORE")
     cmd.add_argument("--budget", type=int, metavar="TOKENS", help="start packet size")
+
+
+def brief_command(a):
+    from . import brief
+    from .store import Store
+
+    if a.action == "sync":
+        if a.args:
+            raise ValueError("brief sync takes no line arguments; use --target")
+        result = brief.sync(a.root, a.target, remove=a.remove, yes=a.yes)
+        print(result["message"], file=sys.stderr)
+        return None
+    if a.target or a.remove or a.yes:
+        raise ValueError("--target, --remove and --yes belong to brief sync")
+    store = Store(a.root)
+    if a.action in {"show", "status"}:
+        if a.args:
+            raise ValueError(f"brief {a.action} takes no arguments")
+        if a.action == "status":
+            return brief.status(store)
+        if a.json:
+            return brief.build(store)
+        print(brief.text(brief.build(store)))
+        return None
+    if not a.args:
+        raise ValueError(
+            "Give a section and text"
+            if a.action == "add"
+            else "Give a line key from: splicairn brief --json"
+        )
+    rest = " ".join(a.args[1:]) or None
+    if a.action == "add":
+        result = brief.change(store, "add", section=a.args[0], value=rest)
+    else:
+        if a.action != "edit" and rest:
+            raise ValueError(f"brief {a.action} takes only a line key")
+        result = brief.change(store, a.action, a.args[0], value=rest)
+    if a.json:
+        return result
+    print(brief.text(result))
+    return None
 
 
 def execute(a):
@@ -314,6 +389,8 @@ def execute(a):
         )
         print(result["message"], file=sys.stderr)
         return None
+    if cmd == "brief":
+        return brief_command(a)
     if cmd == "review" and a.proposal:
         from .inbox import review as decide
         from .store import Store
@@ -390,7 +467,13 @@ def execute(a):
         from .project import overview, review, watch
 
         if cmd == "refresh":
-            return e.index(active=True, verify=a.verify)
+            from .brief import refresh
+
+            result = e.index(active=True, verify=a.verify)
+            synced = refresh(e)
+            if synced and isinstance(result, dict):
+                result["brief"] = synced
+            return result
         if cmd == "project":
             return overview(e)
         if cmd == "review":

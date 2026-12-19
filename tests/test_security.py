@@ -102,3 +102,27 @@ def test_rebound_host(engine):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_refusals_drain_the_body(engine):
+    srv, url = create(engine, 0)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    k = url.split("/#")[1]
+    port = srv.server_address[1]
+    headers = {"Host": srv.host, "Origin": "https://example.org", "X-Workspace": k}
+    try:
+        for _ in range(25):
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+            conn.request("POST", "/api", b"x" * 4096, headers)
+            assert conn.getresponse().status == 403
+            conn.close()
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+        conn.putrequest("POST", "/api", skip_host=True)
+        for name, value in [*headers.items(), ("Content-Length", "many")]:
+            conn.putheader(name, value)
+        conn.endheaders()
+        assert conn.getresponse().status == 403
+        conn.close()
+    finally:
+        srv.shutdown()
+        srv.server_close()
