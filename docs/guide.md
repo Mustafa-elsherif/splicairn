@@ -2,6 +2,24 @@
 
 ## Installation
 
+### One-line install
+
+Windows PowerShell:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://github.com/Mustafa-elsherif/splicairn/releases/latest/download/install.ps1 | iex"
+```
+
+macOS and Linux:
+
+```sh
+curl -LsSf https://github.com/Mustafa-elsherif/splicairn/releases/latest/download/install.sh | sh
+```
+
+The script installs the release wheel for the current user with the first tool it finds: `uv tool install`, then `pipx`, then `pip install --user`. It then runs `splicairn doctor`. It changes no agent configuration. Set `SPLICAIRN_WHEEL` to a local wheel file or a wheel URL to install that wheel instead of the release one. Read the script before running it, or download it from the release and compare it with `SHA256SUMS`. After installation, run `splicairn setup` and `splicairn models`.
+
+### Manual install
+
 Use 64-bit Python 3.12 in a dedicated virtual environment. The package declares Python 3.11 or later. Platform support also depends on binary wheels for PyTorch, tokenizers and the syntax grammars. For a checkout, run these commands from its root.
 
 ```sh
@@ -22,7 +40,9 @@ Setting `HF_HUB_OFFLINE=1` or `TRANSFORMERS_OFFLINE=1` also prevents the explici
 
 ## First session
 
-Run commands in a stable, reviewed project. Global options precede the command.
+`splicairn setup` walks through a first run in an interactive terminal: choose the project folder, preview what will be indexed, choose agents (autopilot hooks, the living brief or MCP configuration) and ask a first question answered from memory. Each change to a project file is shown and confirmed before it is written. `splicairn app` then opens the workspace with recent projects.
+
+The same steps by hand: run commands in a stable, reviewed project. Global options precede the command.
 
 ```sh
 splicairn init
@@ -41,6 +61,9 @@ The viewer opens a private loopback link. Keep its terminal open. Press slash to
 | Command | Effect |
 |---|---|
 | `start`, `doctor` | Interactive onboarding or offline model, CUDA and workspace diagnostics. |
+| `setup` | Guided first run: project, index preview, agents and a first question. Needs an interactive terminal. |
+| `app [DIR...]`, `app --shortcut [desktop\|start-menu]` | Open the workspace with recent projects. Given folders are added after confirmation (or `--yes`). On Windows, `--shortcut` creates a desktop or Start menu shortcut after showing its path and target. |
+| `autopilot claude-code`, `brief`, `ask QUESTION` | Install project-scoped Claude Code hooks, keep the living project brief in agent instruction files, or answer a question with sentences quoted from memory. See [clients](clients.md). |
 | `--version` | Print the installed version. Running `splicairn` alone prints a short start guide. |
 | `workspace --sample DIR`, `workspace DIR --manage` | Open the bilingual multi-project workspace with the Dispatch sample or confirmed project folders. See the [workspace guide](workspace.md). |
 | `connect CLIENT --print` or `--write` | Print or merge MCP configuration for claude-code, codex, cursor, vscode, gemini or generic into a project file. See [clients](clients.md). |

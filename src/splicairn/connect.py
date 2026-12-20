@@ -1,5 +1,6 @@
 """Project-scoped MCP client configuration for ``splicairn connect``."""
 
+import difflib
 import json
 import os
 import tomllib
@@ -117,3 +118,20 @@ def connect(root, client, lexical=False, events=False, checkpoint=False, write=N
         f.write(content)
     os.replace(temp, out)
     return {"written": str(out), "client": client}
+
+
+def change(root, client, lexical=False):
+    """The exact edit `connect` would make to a client's project config."""
+    if client not in CLIENTS:
+        raise ValueError("Choose a client from " + ", ".join(CLIENTS))
+    root = Path(root).resolve(strict=True)
+    project = SimpleNamespace(root=root, models=None if lexical else "auto")
+    config = configuration(project, False, False)["config"]
+    out = target(root, client, "")
+    before = out.read_text("utf-8") if out.exists() else ""
+    after = merge(client, out, config)
+    name = out.relative_to(root).as_posix()
+    diff = difflib.unified_diff(
+        before.splitlines(True), after.splitlines(True), "a/" + name, "b/" + name
+    )
+    return {"path": str(out), "changed": before != after, "diff": "".join(diff)}

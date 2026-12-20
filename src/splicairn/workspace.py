@@ -9,6 +9,7 @@ import threading
 import time
 from pathlib import Path
 
+from .app import remember
 from .code import scan
 from .retrieve import Engine
 
@@ -94,6 +95,7 @@ class Workspace:
             key = secrets.token_hex(12)
             self.identity[path] = path.stat()
             self.items[key] = engine
+            remember(path)
             return key
         finally:
             self.lock.release()
@@ -150,6 +152,8 @@ def launch(args):
         raise ValueError("Choose up to 16 project roots")
     models = None if args.lexical else "auto"
     engines = [Engine(path, args.session, models) for path in args.project]
+    if engines:
+        remember(*(e.root for e in engines))
     sample = None
     if args.sample:
         sample = Path(args.sample).absolute()

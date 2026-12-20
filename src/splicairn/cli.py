@@ -19,6 +19,8 @@ CLIENTS = (
 GUIDE = """Splicairn {version}: local project memory with inspectable evidence.
 
 Start here:
+  splicairn setup                      guided first run: project, agents, a first question
+  splicairn app                        open the workspace with your recent projects
   splicairn workspace --sample DIR     open the Dispatch sample (DIR must be empty)
   splicairn workspace .                open this project after you confirm it
   splicairn autopilot claude-code      give Claude Code this project's memory automatically
@@ -285,6 +287,19 @@ def parser():
     w.add_argument("--manage", action="store_true")
     w.add_argument("--no-browser", action="store_true")
     w.add_argument("--port", type=int, default=7864)
+    app = command("app", "open the workspace with recent projects")
+    app.add_argument("dirs", nargs="*", metavar="DIR", help="projects to authorize")
+    app.add_argument("--yes", action="store_true", help="confirm without a prompt")
+    app.add_argument("--no-browser", action="store_true")
+    app.add_argument("--port", type=int, default=7864)
+    app.add_argument(
+        "--shortcut",
+        nargs="?",
+        const="desktop",
+        choices=["desktop", "start-menu"],
+        help="create a Windows shortcut that opens the app (asks first)",
+    )
+    command("setup", "guided first run: project, index, agents and a first question")
     link = command("connect", "print or write project MCP configuration for a client")
     link.add_argument("client", choices=list(CLIENTS))
     out = link.add_mutually_exclusive_group()
@@ -471,6 +486,26 @@ def execute(a):
         if a.dirs:
             a.project = consent(a.dirs, a.yes) + a.project
         return launch(a)
+    if cmd == "app":
+        from . import app
+
+        if a.shortcut:
+            return app.shortcut(a.shortcut, a.yes)
+        dirs = consent(a.dirs, a.yes) if a.dirs else []
+        return app.launch(
+            dirs,
+            port=a.port,
+            no_browser=a.no_browser,
+            lexical=a.lexical,
+            session=a.session,
+        )
+    if cmd == "setup":
+        from .app import setup
+
+        if not sys.stdin.isatty():
+            raise ValueError("Run splicairn setup in an interactive terminal")
+        setup(lexical=a.lexical)
+        return None
     if cmd == "completion":
         import argparse
 

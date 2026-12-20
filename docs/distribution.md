@@ -4,10 +4,14 @@ Splicairn is free, MIT licensed and local-first. Start with the [installation gu
 
 | Destination | What you get |
 |---|---|
-| [GitHub Releases](https://github.com/Mustafa-elsherif/splicairn/releases/latest) | Wheel, source archive, MCP bundle, server metadata, checksums and software inventory |
+| [GitHub Releases](https://github.com/Mustafa-elsherif/splicairn/releases/latest) | Wheel, source archive, install scripts, MCP bundle, server metadata, checksums and software inventory |
 | [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Mustafa-elsherif/splicairn) | The `io.github.Mustafa-elsherif/splicairn` listing, published from the release bundle metadata |
 | [GitHub Container Registry](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) | Linux amd64 image `ghcr.io/mustafa-elsherif/splicairn`, built from the release wheel |
 | [Project website](https://mustafa-elsherif.github.io/splicairn/) | Overview and a [static demo](https://mustafa-elsherif.github.io/splicairn/demo/) |
+
+## One-line install
+
+The release carries `install.ps1` and `install.sh`. Each installs that release's wheel with uv, pipx or `pip --user` and runs `splicairn doctor`. The commands are in the [guide](guide.md#one-line-install). `packaging/bundle.py` writes both scripts with the release version stamped in, and CI runs them against the freshly built wheel on Windows and macOS.
 
 ## Publishing a release
 

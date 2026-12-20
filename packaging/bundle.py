@@ -11,6 +11,15 @@ ROOT = Path(__file__).resolve().parents[1]
 URL = "https://github.com/Mustafa-elsherif/splicairn"
 
 
+def installers(out, version):
+    """Write the install scripts with the release version filled in."""
+    for name in ("install.ps1", "install.sh"):
+        text = Path(__file__).with_name(name).read_text("utf-8")
+        (out / name).write_text(
+            text.replace("@VERSION@", version), "utf-8", newline="\n"
+        )
+
+
 def build():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]
     source = (ROOT / "src/splicairn/__init__.py").read_text("utf-8")
@@ -99,6 +108,7 @@ def build():
     (out / "server.json").write_text(
         json.dumps(metadata, indent=2) + "\n", "utf-8", newline="\n"
     )
+    installers(out, version)
 
 
 if __name__ == "__main__":
