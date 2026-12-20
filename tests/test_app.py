@@ -101,6 +101,7 @@ def test_app_requires_consent_without_terminal(tmp_path, launches, monkeypatch):
 
 def test_shortcut_is_opt_in(tmp_path, monkeypatch, capsys):
     made = []
+    monkeypatch.setenv("SPLICAIRN_HOME", str(tmp_path / "home"))
     monkeypatch.setattr(app.os, "name", "nt")
     monkeypatch.setattr(app, "folder", lambda where: tmp_path / where)
     monkeypatch.setattr(app, "write_link", lambda *args: made.append(args))
