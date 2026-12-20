@@ -16,7 +16,7 @@ FOLDERS = {"desktop": 0x10, "start-menu": 0x02}
 
 def base():
     """Private Splicairn directory (SPLICAIRN_HOME or ~/.splicairn)."""
-    path = Path(os.getenv("SPLICAIRN_HOME", Path.home() / ".splicairn")).absolute()
+    path = Path(os.getenv("SPLICAIRN_HOME") or Path.home() / ".splicairn").absolute()
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     return path
 

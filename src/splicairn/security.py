@@ -111,7 +111,7 @@ def source_bytes(root: Path, rel: str) -> bytes:
 
 
 def storage(root: Path) -> Path:
-    base = Path(os.getenv("SPLICAIRN_HOME", Path.home() / ".splicairn")).absolute()
+    base = Path(os.getenv("SPLICAIRN_HOME") or Path.home() / ".splicairn").absolute()
     if base.resolve().is_relative_to(root):
         raise ValueError("Set SPLICAIRN_HOME outside the indexed workspace")
     location = base / digest(os.fsencode(os.path.normcase(root)))

@@ -69,7 +69,7 @@ STOP = {
 
 def locate(start):
     """The nearest folder at or above `start` that already has a memory."""
-    base = Path(os.getenv("SPLICAIRN_HOME", Path.home() / ".splicairn")).absolute()
+    base = Path(os.getenv("SPLICAIRN_HOME") or Path.home() / ".splicairn").absolute()
     path = Path(start).resolve()
     for candidate in (path, *path.parents):
         home = base / digest(os.fsencode(os.path.normcase(candidate)))

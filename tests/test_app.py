@@ -122,6 +122,15 @@ def test_shortcut_is_opt_in(tmp_path, monkeypatch, capsys):
         parser().parse_args(["app", "--shortcut", "startup"])
 
 
+def test_home_override_never_reads_the_user_home(tmp_path, monkeypatch):
+    def no_home():
+        raise RuntimeError("Could not determine home directory.")
+
+    monkeypatch.setenv("SPLICAIRN_HOME", str(tmp_path / "home"))
+    monkeypatch.setattr(app.Path, "home", staticmethod(no_home))
+    assert app.base() == (tmp_path / "home").absolute()
+
+
 def test_shortcut_needs_windows(monkeypatch):
     monkeypatch.setattr(app.os, "name", "posix")
     with pytest.raises(ValueError, match="Windows"):

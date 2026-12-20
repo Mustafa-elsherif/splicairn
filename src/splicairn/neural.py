@@ -20,7 +20,7 @@ def directory():
     return Path(
         os.getenv(
             "SPLICAIRN_MODELS",
-            Path(os.getenv("SPLICAIRN_HOME", Path.home() / ".splicairn")) / "models",
+            Path(os.getenv("SPLICAIRN_HOME") or Path.home() / ".splicairn") / "models",
         )
     )
 
