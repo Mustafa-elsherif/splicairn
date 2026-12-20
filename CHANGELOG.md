@@ -1,8 +1,17 @@
 # Changelog
 
-## Unreleased
+## 1.0.0
 
-- A cleaner website, demo and documentation focused on using the product.
+Memory that runs itself.
+
+- Autopilot for Claude Code: `splicairn autopilot claude-code` adds project hooks. Each session starts with a short cited memory packet, and what a session decides waits in the review queue when it ends.
+- A living project brief that `splicairn brief sync` keeps inside CLAUDE.md, AGENTS.md, Cursor rules, Copilot instructions or GEMINI.md, between Splicairn's markers only.
+- Suggestions from commit messages, ADRs, agent instruction files and TODO comments, with an "Accept all from this source" action after preview.
+- Home is a daily cockpit: recent sessions, the review queue, decisions affected by new commits, brief status and agent connections. Ctrl+K runs actions.
+- Ask your project: `splicairn ask`, the Ask box and the `ask_memory` MCP tool answer with quoted sentences and their sources, or say that memory has no answer.
+- Arabic questions rank with the optional multilingual model.
+- One-line install for Windows, macOS and Linux, `splicairn setup` for a guided first run and `splicairn app` with recent projects.
+- A new website, demo and README in English and Arabic.
 
 ## 0.4.0
 
