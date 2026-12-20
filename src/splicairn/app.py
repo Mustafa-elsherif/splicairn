@@ -128,9 +128,14 @@ def write_link(link, target, arguments, workdir):
     )
 
 
+def windows():
+    """True on Windows, where shortcuts are supported."""
+    return os.name == "nt"
+
+
 def shortcut(where="desktop", yes=False, ask=input):
     """Create a Splicairn shortcut after showing exactly what will be written."""
-    if os.name != "nt":
+    if not windows():
         raise ValueError("Shortcuts are available on Windows")
     if where not in FOLDERS:
         raise ValueError("Choose desktop or start-menu")

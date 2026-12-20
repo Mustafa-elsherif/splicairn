@@ -102,7 +102,7 @@ def test_app_requires_consent_without_terminal(tmp_path, launches, monkeypatch):
 def test_shortcut_is_opt_in(tmp_path, monkeypatch, capsys):
     made = []
     monkeypatch.setenv("SPLICAIRN_HOME", str(tmp_path / "home"))
-    monkeypatch.setattr(app.os, "name", "nt")
+    monkeypatch.setattr(app, "windows", lambda: True)
     monkeypatch.setattr(app, "folder", lambda where: tmp_path / where)
     monkeypatch.setattr(app, "write_link", lambda *args: made.append(args))
     monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
@@ -132,7 +132,7 @@ def test_home_override_never_reads_the_user_home(tmp_path, monkeypatch):
 
 
 def test_shortcut_needs_windows(monkeypatch):
-    monkeypatch.setattr(app.os, "name", "posix")
+    monkeypatch.setattr(app, "windows", lambda: False)
     with pytest.raises(ValueError, match="Windows"):
         app.shortcut("desktop", yes=True)
 
