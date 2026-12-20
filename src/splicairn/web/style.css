@@ -51,11 +51,14 @@
 .tile.green{color:var(--ok)}
 .section .row+.row{margin-top:1px}
 .tiny{font-size:var(--small);font-weight:550}
-.badge{font-size:var(--small);font-weight:550;padding:2px 7px;background:var(--up);border-radius:5px;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:var(--small);font-weight:550;padding:2px 7px;background:var(--up);border-radius:5px;color:var(--muted)}
 .badge.warn{color:var(--warn)}.badge.ok{color:var(--ok)}
 .railGroup{border-inline-start:1px solid var(--line);padding-inline-start:clamp(18px,2vw,32px)}
-.note{background:var(--panel);border-inline-start:3px solid var(--blue);padding:13px 16px;font-size:14px;line-height:1.6;border-radius:4px}
-.note.warn{border-color:var(--warn)}
+.note{background:var(--panel);border:1px solid var(--line);padding:13px 16px;font-size:14px;line-height:1.6;border-radius:6px}
+.note.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 7%,var(--panel))}
+.agent{display:flex;flex-direction:column;gap:6px;padding-block:10px;border-top:1px solid var(--line)}.agent:first-child{border-top:0;padding-top:0}.agent .flex{flex-wrap:wrap;gap:6px}
+.keys{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted)}
+h3.group{font-size:var(--small);color:var(--muted);font-weight:600;margin:10px 0 4px;padding-inline:8px}
 .empty{padding:18px 0;display:flex;align-items:center;gap:12px;color:var(--muted)}
 .bar{height:8px;display:flex;overflow:hidden;border-radius:3px;background:var(--up)}
 .bar span:nth-child(4n+1),.key0{background:var(--blue)}
@@ -72,7 +75,7 @@
 .grid>*{min-width:0}
 .grid>.wide{grid-column:1/-1}
 .pair{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding-block:5px}
-.pair small{flex:none}
+.pair small,.pair .badge{flex:none;white-space:nowrap}.pair code{min-width:0;overflow-wrap:anywhere}
 select.short{width:auto;max-width:100%}
 dialog{background:var(--panel);color:var(--ink);border:1px solid var(--button-edge);border-radius:14px;width:min(610px,94vw);box-shadow:var(--shadow);padding:22px;max-height:90dvh;overflow:auto}
 dialog::backdrop{background:#03070e99}
@@ -108,6 +111,7 @@ body.blur:not([data-route=settings]) #page,.blur #modal,.blur .projectBtn,.blur 
  .columns{grid-template-columns:minmax(0,1fr)}
  .railGroup{border:0;padding:0}
 }
+@media(max-width:700px){.keys{display:none}}
 @media(max-width:700px){
  #page{padding:19px 16px}#bar{gap:3px;padding:7px 8px;min-height:56px}
  #bar .crumb strong,#bar .crumb svg,#bar .search span,#bar .lang svg{display:none}

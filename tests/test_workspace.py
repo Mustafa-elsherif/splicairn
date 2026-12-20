@@ -198,9 +198,22 @@ def test_locale_and_offline_demo():
         "style.css",
         "locale.js",
         "layers.svg",
+        "boot.js",
+        "state.js",
+        "ui.js",
+        "parts.js",
+        "projects.js",
+        "home.js",
+        "memory.js",
+        "studio.js",
+        "sessions.js",
+        "graph.js",
+        "agents.js",
+        "brief.js",
+        "demo.js",
     ]:
         assert (ASSETS / name).read_bytes() == (Path("docs/demo") / name).read_bytes()
-    for name in ["app.js", "views.js"]:
+    for name in [path.name for path in ASSETS.glob("*.js")]:
         code = (ASSETS / name).read_text(encoding="utf8")
         assert (
             set(

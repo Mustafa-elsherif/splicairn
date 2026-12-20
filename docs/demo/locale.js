@@ -1,26 +1,28 @@
-'use strict';
+// Interface strings, language and theme.
 // One entry per interface string. Stored project text is never passed to this dictionary.
-const catalog=new Map();
-function translations(lines){
+export const catalog=new Map();
+export function translations(lines){
  for(const line of lines.trim().split('\n')){
   const [key,en,ar]=line.split('|');
   if(!key||!en||!ar||catalog.has(key))throw Error('Translation '+key);
   catalog.set(key,{en,ar});
  }
 }
-function pref(key,fallback){try{return localStorage.getItem('splicairn.'+key)||fallback}catch{return fallback}}
-function rememberPref(key,value){try{localStorage.setItem('splicairn.'+key,value)}catch{}}
-let lang=pref('language',navigator.language.startsWith('ar')?'ar':'en')==='ar'?'ar':'en';
-let theme=pref('theme','system');
-const media=matchMedia('(prefers-color-scheme: dark)');
-function applyLocale(){
+export function pref(key,fallback){try{return localStorage.getItem('splicairn.'+key)||fallback}catch{return fallback}}
+export function rememberPref(key,value){try{localStorage.setItem('splicairn.'+key,value)}catch{}}
+export let lang=pref('language',navigator.language.startsWith('ar')?'ar':'en')==='ar'?'ar':'en';
+export let theme=pref('theme','system');
+export const media=matchMedia('(prefers-color-scheme: dark)');
+export function applyLocale(){
  document.documentElement.lang=lang;
  document.documentElement.dir=lang==='ar'?'rtl':'ltr';
  document.documentElement.dataset.theme=theme==='system'?(media.matches?'dark':'light'):theme;
 }
 media.addEventListener('change',applyLocale);applyLocale();
-function t(key){if(!catalog.has(key))throw Error('Translation '+key);return catalog.get(key)[lang]}
-function when(ts){return ts?new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short'}).format(ts*1000):t('never')}
+export function chooseLang(v){lang=v;rememberPref('language',v);applyLocale()}
+export function chooseTheme(v){theme=v;rememberPref('theme',v);applyLocale()}
+export function t(key){if(!catalog.has(key))throw Error('Translation '+key);return catalog.get(key)[lang]}
+export function when(ts){return ts?new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeStyle:'short'}).format(ts*1000):t('never')}
 translations(`
 home|Home|الرئيسية
 projects|Projects|المشاريع
@@ -362,4 +364,25 @@ briefSynced|In sync|متزامن
 briefStale|Out of date|قديم
 briefMissing|File missing|الملف مفقود
 briefDamaged|Markers damaged|العلامات تالفة
+lastSessions|Recent agent sessions|جلسات الوكلاء الأخيرة
+noSessions|No agent sessions captured yet. Install autopilot to record them.|لم تُسجَّل أي جلسة للوكلاء بعد. ثبّت التشغيل التلقائي لتسجيلها.
+captured|captured|مُلتقطة
+awaiting|awaiting review|بانتظار المراجعة
+acceptedState|accepted|مقبولة
+dismissedState|dismissed|مستبعدة
+lastRequest|Request|الطلب
+lastError|Last error|آخر خطأ
+noAffected|No recent commit touches a recorded decision.|لا يمس أي تعديل حديث قرارًا مسجّلًا.
+connections|Agent connections|اتصالات الوكلاء
+autopilot|Autopilot|التشغيل التلقائي
+verifiedAgent|Verified|تم التحقق
+handoffClaude|Hand off to Claude Code|تسليم إلى Claude Code
+handoffCodex|Hand off to Codex|تسليم إلى Codex
+handoffHint|Paste this context as the first message of a new session.|الصق هذا السياق كأول رسالة في جلسة جديدة.
+copyLast|Copy last context|نسخ آخر سياق
+noPacket|No context prepared yet.|لم يُجهَّز أي سياق بعد.
+reviewNext|Review next item|مراجعة العنصر التالي
+syncBrief|Sync brief|مزامنة الموجز
+pages|Pages|الصفحات
+records|Records|السجلات
 `);

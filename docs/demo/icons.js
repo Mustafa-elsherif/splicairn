@@ -1,5 +1,5 @@
-'use strict';
-const symbols={
+// Inline SVG icons.
+export const symbols={
  home:'M3 10 12 3l9 7v10H15v-6H9v6H3Z',
  projects:'M3 6a2 2 0 012-2h5l2 3h8a1 1 0 011 1v11H3z M3 10h18',
  memory:'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4',
@@ -33,7 +33,7 @@ const symbols={
  download:'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5',
  local:'M4 4h16v7H4zm0 10h16v6H4zM7 7h1m-1 10h1'
 };
-function icon(name,size=18){
+export function icon(name,size=18){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:size,height:size,fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':true}))svg.setAttribute(k,v);
  const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',symbols[name]||symbols.file);svg.append(path);

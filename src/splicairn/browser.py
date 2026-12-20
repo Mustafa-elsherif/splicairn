@@ -14,6 +14,19 @@ MIME = {
     "locale.js": "text/javascript",
     "icons.js": "text/javascript",
     "views.js": "text/javascript",
+    "boot.js": "text/javascript",
+    "state.js": "text/javascript",
+    "ui.js": "text/javascript",
+    "parts.js": "text/javascript",
+    "projects.js": "text/javascript",
+    "home.js": "text/javascript",
+    "memory.js": "text/javascript",
+    "studio.js": "text/javascript",
+    "sessions.js": "text/javascript",
+    "graph.js": "text/javascript",
+    "agents.js": "text/javascript",
+    "brief.js": "text/javascript",
+    "demo.js": "text/javascript",
     "tokens.css": "text/css",
     "layers.svg": "image/svg+xml",
     "app.js": "text/javascript",
@@ -51,6 +64,10 @@ def activity(engine, a, manage):
             "manage": manage,
             "lexical": engine.models is None,
         }
+    if action == "home":
+        from .home import home
+
+        return {**home(engine), "manage": manage}
     if action == "topics":
         from .planner import suggest_topics
 
