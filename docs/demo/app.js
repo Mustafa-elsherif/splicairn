@@ -148,7 +148,7 @@ export async function switchProject(p){
  try{
   page.replaceChildren(empty('loading'));await api('open',{},p.key);
   current=p;await reload();
-  ui.lastSearch='';ui.filter='';ui.packet=null;ui.sessionDraft=null;ui.expiry='';p.opened=Date.now()/1000;
+  ui.lastSearch='';ui.filter='';ui.packet=null;ui.sessionDraft=null;ui.expiry='';ui.asked=null;p.opened=Date.now()/1000;
   projects.sort((a,b)=>b.opened-a.opened);go('home');
  }catch(e){current=previous;go('projects');throw e}finally{busy=false}
 }
@@ -159,7 +159,7 @@ export async function mutate(action,args={},next=route){
  if(indexing)dialog('indexing',h('progress',''));
  try{
   const r=await api(action,args);
-  await reload();ui.packet=null;ui.sessionDraft=null;ui.lastSearch='';ui.filter='';
+  await reload();ui.packet=null;ui.sessionDraft=null;ui.lastSearch='';ui.filter='';ui.asked=null;
   go(next);
   notify(indexing?[t('ready'),t('indexed')+' '+r.indexed,t('reused')+' '+r.reused,t('skipped')+' '+r.skipped].join(' · '):t('saved'));
  }catch(e){if(indexing)dismiss();throw e}finally{busy=false}

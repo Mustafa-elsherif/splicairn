@@ -19,6 +19,7 @@ MIME = {
     "ui.js": "text/javascript",
     "parts.js": "text/javascript",
     "projects.js": "text/javascript",
+    "ask.js": "text/javascript",
     "home.js": "text/javascript",
     "memory.js": "text/javascript",
     "studio.js": "text/javascript",
@@ -68,6 +69,10 @@ def activity(engine, a, manage):
         from .home import home
 
         return {**home(engine), "manage": manage}
+    if action == "ask":
+        from .ask import ask
+
+        return ask(engine, a.get("q"), a.get("limit", 3))
     if action == "topics":
         from .planner import suggest_topics
 

@@ -62,6 +62,12 @@ def test_scoped_registry(engine, tmp_path, monkeypatch):
             == 200
         )
         assert b"isolated" not in call("load", b["key"])[1]
+        status, body = call("ask", a["key"], q="What is isolated?")
+        assert status == 200 and json.loads(body)["answer"][0]["text"] == "isolated"
+        assert not json.loads(call("ask", b["key"], q="What is isolated?")[1])[
+            "answered"
+        ]
+        assert call("ask", a["key"], q="isolated", limit=9)[0] == 400
         assert call("open", a["key"])[0] == 200
         assert call("preview", a["key"])[0] == 200
         assert call("agents", b["key"])[0] == 200
@@ -210,6 +216,7 @@ def test_locale_and_offline_demo():
         "graph.js",
         "agents.js",
         "brief.js",
+        "ask.js",
         "demo.js",
     ]:
         assert (ASSETS / name).read_bytes() == (Path("docs/demo") / name).read_bytes()

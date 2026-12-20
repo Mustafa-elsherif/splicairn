@@ -52,6 +52,16 @@ readOnly|Read only|للقراءة فقط
 search|Search|بحث
 palette|Search or run a command|ابحث أو نفّذ أمرًا
 allSearch|Search project memory|البحث في ذاكرة المشروع
+ask|Ask the memory|اسأل الذاكرة
+askInput|Question|السؤال
+askHint|Ask about a decision, rule, task or file|اسأل عن قرار أو قاعدة أو مهمة أو ملف
+askButton|Ask|اسأل
+searching|Searching memory…|جارٍ البحث في الذاكرة…
+notInMemory|The memory does not contain an answer to this question.|لا تحتوي الذاكرة على إجابة لهذا السؤال.
+missingTerms|Not found in memory|غير موجود في الذاكرة
+relatedRecords|Related records|سجلات ذات صلة
+askNeural|Quoted verbatim from memory, ranked by the local reranker.|مقتبس حرفيًا من الذاكرة، ومرتّب بنموذج إعادة الترتيب المحلي.
+askLexical|Quoted verbatim from memory, ranked by matching words.|مقتبس حرفيًا من الذاكرة، ومرتّب حسب الكلمات المطابقة.
 noResults|No matching records. Try another search or filter.|لا توجد نتائج مطابقة. جرّب عبارة أخرى أو غيّر عامل التصفية.
 commands|Commands|الأوامر
 close|Close|إغلاق

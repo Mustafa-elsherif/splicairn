@@ -30,7 +30,7 @@ splicairn connect claude-code --write
 
 The entry runs the current Python interpreter with `-P -m splicairn --root ROOT mcp`. It sets PYTHONPATH to the installed package and the offline model flags, and copies SPLICAIRN_HOME and SPLICAIRN_MODELS when they are set. The snippet therefore contains local absolute paths. Review it before sharing or committing it. Automated tests check the generated file format only. Confirm that your host version accepts it.
 
-Run refresh locally first. Use latest_handoff, task_plan, evidence and action_guard for a review loop. strict=true on task_plan retains only mandatory rules when the packet needs review. In neural mode suggest_topics can propose possible scopes. An MCP check cannot intercept arbitrary actions.
+Run refresh locally first. ask_memory answers a question with sentences quoted verbatim from memory, each with its record id and source, and reports when memory holds no answer. Use latest_handoff, task_plan, evidence and action_guard for a review loop. strict=true on task_plan retains only mandatory rules when the packet needs review. In neural mode suggest_topics can propose possible scopes. An MCP check cannot intercept arbitrary actions.
 
 Add --allow-events after mcp only for a trusted client that should append explicit handoffs or outcomes using record_event. Its record argument is a JSON string [in the documented format](active.md). The older --allow-checkpoint flag is separate. Neither switch exposes policy approval, indexing, deletion or arbitrary file reads. A host can still read previously indexed content and influence future handoffs. Configure the host to keep data local.
 

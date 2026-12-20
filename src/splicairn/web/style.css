@@ -129,6 +129,9 @@ body.blur:not([data-route=settings]) #page,.blur #modal,.blur .projectBtn,.blur 
 .searchline,.find{display:flex;gap:10px;min-width:0;align-items:center}
 .searchline{flex:1}
 .find button{flex:none}
+.answers:empty{display:none}.answers>.stack{gap:12px}.quote{margin:0;padding:10px 14px;border-inline-start:2px solid var(--action);display:grid;gap:6px}
+.quote blockquote{margin:0;line-height:1.6;overflow-wrap:anywhere}.quote figcaption{color:var(--muted);font-size:var(--small)}.quote .link,.answerless .link{min-height:30px;padding:3px 6px;justify-content:start;text-align:start}
+.quote .code,.answerless bdi{overflow-wrap:anywhere}.answerless{display:grid;gap:9px}
 .find input{min-width:70px}
 #brief{margin-bottom:16px}
 #brief textarea{min-height:145px}

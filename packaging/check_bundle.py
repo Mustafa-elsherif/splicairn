@@ -54,6 +54,7 @@ async def check():
         async with stdio_client(params) as streams, ClientSession(*streams) as client:
             await client.initialize()
             assert {t.name for t in (await client.list_tools()).tools} == {
+                "ask_memory",
                 "memory_search",
                 "memory_timeline",
                 "project_context",

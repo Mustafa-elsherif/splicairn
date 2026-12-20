@@ -9,6 +9,7 @@ import {inspectFiles} from './projects.js';
 import {editMemory,inspect} from './memory.js';
 import {compilePlan,packetText} from './studio.js';
 import {briefStates} from './brief.js';
+import {askBox} from './ask.js';
 const names={'claude-code':'Claude Code',codex:'Codex',cursor:'Cursor',copilot:'GitHub Copilot',gemini:'Gemini CLI'};
 const states={pending:'awaiting',accepted:'acceptedState',rejected:'dismissedState',dismissed:'dismissedState'};
 const briefTone=s=>s==='synced'?'ok':['stale','missing','damaged'].includes(s)?'warn':'';
@@ -117,6 +118,7 @@ export function home(){
   act('handoffClaude',()=>handoff('claude-code'),'send','ghost'),act('handoffCodex',()=>handoff('codex'),'send','ghost'))]));
  const problems=issues();
  if(problems.length)page.append(section('conflicts',records(problems.slice(0,3)),null,problems.length));
+ if(!unindexed)page.append(askBox());
  const structure=stack(pair('files',data.status.files),distribution(info.languages),!demo&&pair('last',when(info.refreshed)),!demo&&act('inventory',()=>go('projects'),'projects','link'));
  page.append(cols([info.pending.length?reviewBox():null,sessionsBox(),affectedBox(),taskList(),
  section('rules',records(rules.slice(0,6)),null,rules.length),section('changes',changes(5),act('activity',()=>go('activity'),'activity','link'))],

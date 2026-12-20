@@ -1,4 +1,5 @@
 import argparse
+import io
 import json
 import sqlite3
 import sys
@@ -180,6 +181,14 @@ def parser():
     )
     s.add_argument("--kind")
     s.add_argument("--scope")
+    ask = command("ask", "answer a question with sentences quoted from memory")
+    ask.add_argument("question")
+    ask.add_argument(
+        "-k", "--limit", type=int, default=3, help="most sentences, 1 to 5"
+    )
+    ask.add_argument(
+        "--json", action="store_true", help="print the full answer as JSON"
+    )
     t = command("timeline", "inspect a page of session and topic history")
     t.add_argument("--scope")
     t.add_argument("--before", type=int)
@@ -557,6 +566,10 @@ def execute(a):
             sequence=a.sequence,
             importance=a.importance,
         )
+    if cmd == "ask":
+        from .ask import ask
+
+        return ask(e, a.question, a.limit)
     if cmd == "search":
         return e.search(a.query, a.k, mode=a.mode, kind=a.kind, scope=a.scope)
     if cmd == "resume":
@@ -619,6 +632,29 @@ def execute(a):
         serve(e, a.port, manage=a.manage, open_browser=not a.no_browser)
 
 
+def answer_text(result):
+    """Readable answer: each quoted sentence with the record and place it came from."""
+    if not result["answered"]:
+        lines = ["The memory does not contain an answer to this question."]
+        if result["missing"]:
+            lines.append("Not found in memory: " + ", ".join(result["missing"]))
+        lines += [
+            f"Related: #{r['id']} {r['kind']} {r['topic']}"
+            for r in result["related"][:3]
+        ]
+        return "\n".join(lines)
+    lines = []
+    for n, item in enumerate(result["answer"], 1):
+        place = item["source"]
+        if item["anchor"]:
+            place = item["anchor"] + (f":{item['line']}" if item["line"] else "")
+        lines += [
+            f"{n}. {item['text']}",
+            f"   #{item['id']} {item['kind']} | {item['topic']} | {place}",
+        ]
+    return "\n".join(lines)
+
+
 def main():
     if sys.argv[1:2] == ["hook"]:
         from .hooks import main as hook
@@ -637,6 +673,11 @@ def main():
             if packet["review"]:
                 print("Review", packet["review"], file=sys.stderr)
             print(packet["text"])
+            return
+        if args.cmd == "ask" and not args.json:
+            if isinstance(sys.stdout, io.TextIOWrapper):
+                sys.stdout.reconfigure(errors="replace")
+            print(answer_text(result))
             return
         if args.pretty and args.cmd == "search":
             for row in result:
