@@ -29,6 +29,12 @@ curl -LsSf https://github.com/Mustafa-elsherif/splicairn/releases/latest/downloa
 
 The installer uses uv, then pipx, then `pip --user`, and finishes with `splicairn doctor`. You need Python 3.11 or newer. No GPU, account or API key.
 
+Or install from PyPI:
+
+```sh
+pip install splicairn
+```
+
 ## Quick start
 
 Run these inside your project:

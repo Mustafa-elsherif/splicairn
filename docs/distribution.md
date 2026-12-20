@@ -15,6 +15,6 @@ The release carries `install.ps1` and `install.sh`. Each installs that release's
 
 ## Publishing a release
 
-The [publish workflow](../.github/workflows/publish.yml) runs only on demand from `main`. It needs two inputs: `destination`, which is `mcp`, `container` or `pypi`, and `version`, the released version without the leading `v`. Before publishing, it confirms the GitHub release is final and not a prerelease, downloads its assets and checks them against `SHA256SUMS`. The PyPI destination stays unused until the owner configures a trusted publisher.
+The [publish workflow](../.github/workflows/publish.yml) runs only on demand from `main`. It needs two inputs: `destination`, which is `mcp`, `container` or `pypi`, and `version`, the released version without the leading `v`. Before publishing, it confirms the GitHub release is final and not a prerelease, downloads its assets and checks them against `SHA256SUMS`. PyPI uses a trusted publisher, so the workflow holds no token, and it uploads the release wheel and sdist unchanged. Splicairn is on PyPI from 1.0.0.
 
 Splicairn has no analytics script, tracking pixel, account integration or usage reporting.

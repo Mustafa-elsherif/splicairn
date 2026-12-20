@@ -37,6 +37,16 @@ curl -LsSf https://github.com/Mustafa-elsherif/splicairn/releases/latest/downloa
 
 يستخدم المثبِّت uv، ثم pipx، ثم `pip --user`، وينتهي بتشغيل `splicairn doctor`. تحتاج إلى Python 3.11 أو أحدث. لا حاجة إلى بطاقة رسوميات ولا حساب ولا مفتاح API.
 
+أو ثبّته من PyPI:
+
+</div>
+
+```sh
+pip install splicairn
+```
+
+<div dir="rtl">
+
 ## البدء السريع
 
 شغّل هذه الأوامر داخل مشروعك:
