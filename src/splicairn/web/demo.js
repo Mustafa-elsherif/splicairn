@@ -41,7 +41,7 @@ export async function demoApi(action,args){
  const p={key:'sample',name:'Dispatch',path:'Dispatch',sample:true};
  if(action==='projects')return {projects:[p],default:'sample',manage:false};
  if(action==='open')return {};
- if(action==='overview')return {recent:[],pending:[],inventory:[],latest:{},languages:{python:2},lexical:true};
+ if(action==='overview')return {recent:[],pending:(await loadSample()).pending||[],inventory:[],latest:{},languages:{python:2},lexical:true};
  if(action==='load')return loadSample();
  if(action==='home')return {...(await loadSample()).home,manage:false};
  if(action==='inspect')return data.rows.find(r=>r.id===args.id);

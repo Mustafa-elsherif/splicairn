@@ -4,7 +4,7 @@ import subprocess
 
 import pytest
 
-from splicairn import capture, home
+from splicairn import capture, home, inbox
 from splicairn.browser import activity
 
 needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="git is missing")
@@ -196,3 +196,23 @@ def test_demo_home_fixture_matches_live_shape(engine):
     session_keys = {"id", "session", "created", "request", "files", "tests", "captured"}
     assert all(set(s) == session_keys for s in demo["sessions"])
     assert all(a["commit"]["sha"] and a["commit"]["subject"] for a in demo["affected"])
+
+
+def test_demo_review_queue_matches_live_proposals(engine):
+    from pathlib import Path
+
+    demo = json.loads(Path("docs/demo/sample.json").read_text(encoding="utf8"))
+    inbox.propose(
+        engine,
+        [{"kind": "decision", "topic": "retries", "body": "Retry with backoff."}],
+        "session",
+        "abcdef0123456789",
+    )
+    live = activity(engine, {"action": "overview"}, False)["pending"]
+    assert live and demo["pending"]
+    assert all(set(p) == set(live[0]) for p in demo["pending"])
+    assert {p["kind"] for p in demo["pending"]} <= set(inbox.KINDS)
+    assert {p["state"] for p in demo["pending"]} == {"pending"}
+    assert {p["queue"] for p in demo["pending"]} == {"proposal"}
+    shown = demo["home"]["sessions"][0]["captured"]["pending"]
+    assert shown == len(demo["pending"])

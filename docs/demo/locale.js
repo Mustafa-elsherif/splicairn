@@ -46,7 +46,7 @@ system|System|حسب النظام
 local|Local workspace|مساحة عمل محلية
 online|Local server available|الخادم المحلي متاح
 offline|Server unavailable|الخادم غير متاح
-static|Interactive sample|مثال تفاعلي
+static|Demo|عرض تجريبي
 sample|Sample|مثال
 readOnly|Read only|للقراءة فقط
 search|Search|بحث
@@ -334,7 +334,7 @@ full|Full retrieval|استرجاع كامل
 adaptive|Adaptive|تكيّفي
 compact|Compact result|نتيجة موجزة
 integrity|Database integrity|سلامة قاعدة البيانات
-demoInfo|Static Dispatch sample. Search uses local keywords. No files are read or stored.|مثال Dispatch ثابت. يعتمد البحث على الكلمات المفتاحية محليًا. لا تُقرأ ملفاتك ولا تُخزّن.
+demoInfo|Demo with the fictional Dispatch project. Search uses local keywords. No files are read or stored.|عرض تجريبي لمشروع Dispatch الخيالي. يعتمد البحث على الكلمات المفتاحية محليًا. لا تُقرأ ملفاتك ولا تُخزّن.
 brief|Brief|الموجز
 briefIntro|A short project brief that Splicairn keeps current inside your agent instruction files. It is written between splicairn markers and leaves every other line untouched.|موجز قصير للمشروع يحدّثه Splicairn داخل ملفات تعليمات الوكلاء. يُكتب بين علامتي splicairn ولا يغيّر أي سطر آخر.
 purpose|Purpose|الغرض

@@ -32,7 +32,7 @@ export function openReview(s){
  dialog('review',stack(
   flex(badge(local(s.kind)),badge(t(sourceKey(s)),'warn')),h('p','content',raw(s.body)),
   ...(s.queue==='proposal'?[s.quote&&pair('quoted',h('p','content',raw(s.quote))),s.reference&&small(raw(s.reference))]:[code(s.path+':'+s.line)]),
-  small(when(s.created)),para(t('approveAsk')),
+  small(when(s.created)),writable()&&para(t('approveAsk')),
   writable()&&actions(act('approve',()=>decide(s,true),'ok','primary'),act('reject',()=>decide(s,false),'close'),
    s.queue==='proposal'&&sources[s.origin]&&act('acceptSource',()=>acceptSource(s.origin),'task')),
   writable()&&keys()));
