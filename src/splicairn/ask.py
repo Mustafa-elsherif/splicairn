@@ -3,7 +3,7 @@
 import math
 import re
 
-from .retrieve import words
+from .retrieve import ARABIC, words
 from .security import clean
 
 # Words that shape a question but never carry its subject.
@@ -57,7 +57,6 @@ ASKING = {
 BREAK = re.compile(r"(?<=[.!?\u061f\u06d4])\s+|\n+")
 LEAD = re.compile(r"[\s>*#|`\-\u2022\u00b7]+|\d+[.)]\s+")
 WORDY = re.compile(r"[^\W\d_]{2}")
-ARABIC = re.compile(r"[\u0600-\u06ff\u0750-\u077f]")
 # Calibrated on a private development set with the default local models: the
 # middle of the gap between the best unanswerable and the worst answerable span.
 NEURAL_FLOOR = 2.0

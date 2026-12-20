@@ -15,6 +15,8 @@ from .relations import graph
 from .security import clean
 from .store import Store
 
+# Arabic, Persian and Urdu letters; a query with any of them is not English.
+ARABIC = re.compile(r"[\u0600-\u06ff\u0750-\u077f]")
 STOP = {
     "a",
     "an",
@@ -62,6 +64,12 @@ class Engine(Store):
         if self.models == "auto":
             return neural.load()
         return self.models
+
+    def multilingual(self):
+        """The optional multilingual encoder, when installed and verified."""
+        if self.models == "auto":
+            return neural.multilingual()
+        return getattr(self.models, "multilingual", None)
 
     def network(self, *, limit: int | None = None):
         if limit is not None and (type(limit) is not int or limit < 1):
@@ -313,6 +321,11 @@ class Engine(Store):
                 return []
             sparse = {i: s for i, s in sparse.items() if i in rows}
         profile = getattr(model, "profile", None)
+        if model and profile is None and ARABIC.search(q):
+            # Arabic and mixed questions rank with the multilingual encoder.
+            # The cross-encoder is English-only, so it is skipped for them.
+            profile = self.multilingual()
+            rerank = rerank and profile is None
         selected = profile or model
         if (
             routing

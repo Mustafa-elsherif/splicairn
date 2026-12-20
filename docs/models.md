@@ -28,3 +28,15 @@ splicairn --root Dispatch search "retry policy"
 ```
 
 In a POSIX shell use `export SPLICAIRN_PROFILE=code`. Set the value back to `mini` for the default. The quantized ONNX encoders run on CPU with four intra-op threads, a 192-token limit and normalized vectors. Full code-profile retrieval uses MiniLM for memories, the code encoder for symbols and TinyBERT for reranking. Dense-only mode uses the selected encoder throughout. Corpus scores with mixed encoders have different distributions. A separate vector cache is kept per encoder. Multi and int8 are optional and not tuned for every language. Inspect the model manifests before deployment.
+
+## Arabic questions
+
+With the multilingual encoder installed, Splicairn understands Arabic and English questions. Under the default profile, a question that contains Arabic script ranks with the multilingual encoder and skips the English-only reranker, while English questions keep the default models. Without the encoder, Arabic questions use the default models. `splicairn doctor` reports `"multilingual": true` when the encoder is ready.
+
+```powershell
+python -m pip install "./splicairn-VERSION-py3-none-any.whl[profiles]"
+splicairn models mini tiny multi
+splicairn doctor
+```
+
+The first Arabic question in a project embeds its stored records with the multilingual encoder once, and later questions reuse those vectors.

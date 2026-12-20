@@ -254,6 +254,15 @@ def diagnostics():
     import torch
 
     runtime = profile == "mini" or find_spec("onnxruntime") is not None
+    multilingual = find_spec("onnxruntime") is not None and (
+        models["multi"]
+        if "multi" in models
+        else _stamp(directory()) is not None
+        and all(
+            verified(directory() / "multi" / f, h)
+            for f, h in SPEC["multi"]["files"].items()
+        )
+    )
     return {
         "profile_runtime": runtime,
         "device": device,
@@ -261,6 +270,7 @@ def diagnostics():
         "torch": str(torch.__version__),
         "cuda": torch.cuda.is_available(),
         "models_verified": models,
+        "multilingual": multilingual,
         "ready": runtime
         and all(models.values())
         and (device != "cuda" or torch.cuda.is_available()),
@@ -288,3 +298,43 @@ def load():
 
 
 load.cache_clear = _cached.cache_clear  # type: ignore[attr-defined]  # compatibility with 0.1
+
+_MULTI: dict = {}
+
+
+def _stamp(folder):
+    stamp = []
+    for name in SPEC["multi"]["files"]:
+        try:
+            info = (folder / "multi" / name).stat()
+        except OSError:
+            return None
+        stamp.append((info.st_size, info.st_mtime_ns))
+    return tuple(stamp)
+
+
+def multilingual():
+    """Return the verified multilingual encoder for Arabic-script queries.
+
+    None when its files or the ONNX runtime are missing, so ranking stays on the
+    default encoder. A failed check is remembered until the files change, so a
+    broken install is not re-hashed on every query and a later install is seen.
+    """
+    folder = directory().resolve()
+    stamp = _stamp(folder)
+    if stamp is None:
+        return None
+    key = (folder, stamp)
+    with LOCK:
+        if key not in _MULTI:
+            _MULTI.clear()
+            try:
+                from .portable import Encoder
+
+                _MULTI[key] = Encoder("multi")
+            except (ImportError, RuntimeError, ValueError, OSError):
+                _MULTI[key] = None
+        return _MULTI[key]
+
+
+multilingual.cache_clear = _MULTI.clear  # type: ignore[attr-defined]
