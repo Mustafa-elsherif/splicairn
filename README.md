@@ -13,6 +13,12 @@ Splicairn keeps a local memory of your project's decisions, rules and tasks. Eve
   <img src="docs/screens/home-dark.png" width="1440" alt="Splicairn Home for the fictional Dispatch project: the next action, recent agent sessions, the review queue and agent connections.">
 </picture>
 
+## How it works
+
+![How it works. Session ends: Decisions, rules and tasks are noted with their source. Review queue: Nothing becomes memory on its own (Dismissed). Local store: SQLite on your machine, with old facts closed and not erased. Retrieval: Words, meaning and links between code and records. Next session: A short packet with sources, before the first question.](docs/diagrams/how-it-works.webp)
+
+![Finds more, and says it in fewer tokens. Preregistered test on 42 questions over three held-out projects. Recall at 5 against words alone. The packet also uses 67.6% fewer tokens than the first five results.](docs/diagrams/results.webp)
+
 ## Install
 
 Windows (PowerShell):
