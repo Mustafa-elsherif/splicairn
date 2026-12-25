@@ -2,6 +2,15 @@
 
 ## Installation
 
+### From PyPI
+
+```sh
+pip install splicairn
+splicairn doctor
+```
+
+Python 3.11 or newer. The package is [splicairn on PyPI](https://pypi.org/project/splicairn/).
+
 ### One-line install
 
 Windows PowerShell:

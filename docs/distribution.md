@@ -4,6 +4,7 @@ Splicairn is free, MIT licensed and local-first. Start with the [installation gu
 
 | Destination | What you get |
 |---|---|
+| [PyPI](https://pypi.org/project/splicairn/) | `pip install splicairn` |
 | [GitHub Releases](https://github.com/Mustafa-elsherif/splicairn/releases/latest) | Wheel, source archive, install scripts, MCP bundle, server metadata, checksums and software inventory |
 | [MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.Mustafa-elsherif/splicairn) | The `io.github.Mustafa-elsherif/splicairn` listing, published from the release bundle metadata |
 | [GitHub Container Registry](https://github.com/Mustafa-elsherif/splicairn/pkgs/container/splicairn) | Linux amd64 image `ghcr.io/mustafa-elsherif/splicairn`, built from the release wheel |

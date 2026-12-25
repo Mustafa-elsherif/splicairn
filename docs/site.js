@@ -12,14 +12,14 @@ const AR = {
  h1: 'وكلاء البرمجة لديك لا يبدؤون من الصفر أبدًا.',
  lede: 'يحتفظ Splicairn على جهازك بذاكرة لقرارات مشروعك وقواعده ومهامه، ويسلّم كل جلسة جديدة لوكيل البرمجة الجزء الذي تحتاجه منها، مع مصادره.',
  install: 'تثبيت Splicairn',
- os: 'نظام التشغيل',
+ os: 'طرق التثبيت',
  win: 'Windows',
  nix: 'macOS وLinux',
  copy: 'نسخ',
  copied: 'نُسخ',
  copyStatus: 'نُسخ الأمر إلى الحافظة.',
  copyBlocked: 'النسخ محظور هنا. الأمر محدَّد: اضغط Ctrl+C.',
- needs: 'يتطلب uv أو pipx أو Python 3.11 أو أحدث.',
+ needs: 'على PyPI. يتطلب Python 3.11 أو أحدث.',
  try: 'جرّب العرض التجريبي',
  gh: 'اعرضه على GitHub',
  demoNote: 'يعمل العرض التجريبي في متصفحك بمشروع نموذجي خيالي.',
@@ -40,7 +40,7 @@ const AR = {
  f6: 'الرئيسية بالعربية',
  howH: 'اضبطه مرة واحدة، ثم تابع عملك.',
  s1h: 'التثبيت',
- s1p: 'شغّل أمر التثبيت، ثم الإعداد الموجَّه. يختار مجلد المشروع ويبني الفهرس ويطرح سؤالًا أول.',
+ s1p: 'ثبّته عبر pip، ثم ابدأ التشغيل الأول الموجَّه. يختار مجلد المشروع، ويبني الفهرس، ويطرح أول سؤال.',
  s2h: 'الربط',
  s2p: 'فعّل التشغيل التلقائي لـ Claude Code. يعرض التغيير الدقيق في الإعدادات قبل كتابته. ويتصل باقي الوكلاء عبر MCP.',
  s3h: 'تابع العمل',
@@ -112,7 +112,7 @@ const AR = {
  n4: 'قد يرسل الوكيل المتصل السياق الذي يتلقاه إلى مزوّده.',
  faqH: 'أسئلة',
  q1: 'ماذا أحتاج؟',
- ans1: 'Python 3.11 أو أحدث، مثبَّت عبر uv أو pipx أو pip. يجرّبها المثبِّت بهذا الترتيب. لا حاجة إلى بطاقة رسوميات.',
+ ans1: 'Python 3.11 أو أحدث، والأمر pip install splicairn. وأوامر السطر الواحد تفعل الشيء نفسه عبر uv أو pipx أو pip، أيها وجدت أولًا. لا حاجة إلى بطاقة رسوميات.',
  q2: 'هل تغادر شيفرتي جهازي؟',
  ans2: 'لا يرسل Splicairn نفسه شيئًا. استخدامه الوحيد للشبكة هو تنزيل النماذج لمرة واحدة. وقد يرسل الوكيل الذي تربطه السياق الذي يتلقاه إلى مزوّده.',
  q3: 'هل يغيّر الذاكرة دون أن يسألني؟',
@@ -182,7 +182,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
  root.dataset.theme = event.matches ? 'dark' : 'light'; paintTheme();
 });
 
-// Install command: one visible command per operating system, copied with a drawn tick.
+// Install command: pip, or a one-line installer per operating system. One is visible, copied with a drawn tick.
 const install = document.querySelector('.install');
 if (install) {
  const osButtons = [...install.querySelectorAll('[data-os]')];
@@ -195,8 +195,7 @@ if (install) {
   for (const c of commands) c.hidden = c.dataset.osCmd !== os;
   blocked.hidden = true;
  };
- const platform = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
- pick(/win/.test(platform) || !platform ? 'win' : 'nix');
+ pick('pip');
  for (const b of osButtons) b.addEventListener('click', () => pick(b.dataset.os));
  let timer;
  copy.addEventListener('click', async () => {

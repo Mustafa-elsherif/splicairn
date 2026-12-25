@@ -60,8 +60,9 @@
       <p class="lede" data-i="L.lede">Splicairn keeps a local memory of your project's decisions, rules and tasks, and hands every new agent session the part it needs, with sources.</p>
       <div class="install" role="group" aria-label="Install Splicairn" data-i-aria="L.install">
         <div class="bar">
-          <div class="os" role="group" aria-label="Operating system" data-i-aria="L.os">
-            <button type="button" data-os="win" aria-pressed="true" data-i="L.win">Windows</button>
+          <div class="os" role="group" aria-label="Ways to install" data-i-aria="L.os">
+            <button type="button" data-os="pip" aria-pressed="true">pip</button>
+            <button type="button" data-os="win" aria-pressed="false" data-i="L.win">Windows</button>
             <button type="button" data-os="nix" aria-pressed="false" data-i="L.nix">macOS and Linux</button>
           </div>
           <button type="button" class="copy" data-copy>
@@ -70,13 +71,14 @@
             <span data-i="L.copy">Copy</span>
           </button>
         </div>
+        <pre data-os-cmd="pip"><code>pip install splicairn</code></pre>
         <pre data-os-cmd="win"><code>powershell -ExecutionPolicy ByPass -c "irm <span class="url">https://github.com/Mustafa-elsherif/splicairn/releases/latest/download/install.ps1</span> | iex"</code></pre>
         <pre data-os-cmd="nix"><code>curl -LsSf <span class="url">https://github.com/Mustafa-elsherif/splicairn/releases/latest/download/install.sh</span> | sh</code></pre>
         <p class="blocked" data-blocked hidden data-i="L.copyBlocked">Copy is blocked here. The command is selected: press Ctrl+C.</p>
         <p class="sr" role="status" data-status></p>
       </div>
       <div class="side">
-      <p class="needs" data-i="L.needs">Needs uv, pipx or Python 3.11 or newer.</p>
+      <p class="needs" data-i="L.needs">On PyPI. Needs Python 3.11 or newer.</p>
       <div class="actions">
         <a class="button primary" href="demo/" data-i="L.try">Try the demo</a>
         <a class="button" href="https://github.com/Mustafa-elsherif/splicairn" data-i="L.gh">View on GitHub</a>
@@ -101,7 +103,7 @@
     <div class="wrap">
       <h2 id="how-h" data-i="L.howH">Set it up once, then keep working.</h2>
       <ol class="steps">
-        <li><span class="num" aria-hidden="true">1</span><h3 data-i="L.s1h">Install</h3><p data-i="L.s1p">Run the one-liner, then the guided first run. It picks the project folder, builds the index and asks a first question.</p><pre><code>splicairn setup</code></pre></li>
+        <li><span class="num" aria-hidden="true">1</span><h3 data-i="L.s1h">Install</h3><p data-i="L.s1p">Install it with pip, then start the guided first run. It picks the project folder, builds the index and asks a first question.</p><pre><code>splicairn setup</code></pre></li>
         <li><span class="num" aria-hidden="true">2</span><h3 data-i="L.s2h">Connect</h3><p data-i="L.s2p">Turn on autopilot for Claude Code. It shows the exact settings change before writing it. Other agents connect over MCP.</p><pre><code>splicairn autopilot claude-code
 splicairn connect codex</code></pre></li>
         <li><span class="num" aria-hidden="true">3</span><h3 data-i="L.s3h">Keep working</h3><p data-i="L.s3p">Each new session starts with a short memory packet with sources. When a session ends, the decisions, rules and tasks it heard wait in the review queue for you.</p><pre><code>splicairn ui --manage</code></pre></li>
@@ -260,7 +262,7 @@ splicairn ui --manage</code></pre>
     <div class="wrap">
       <h2 id="faq-h" data-i="L.faqH">Questions</h2>
       <div class="faq">
-        <details><summary><span data-i="L.q1">What do I need?</span><svg aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary><div class="a"><p data-i="L.ans1">Python 3.11 or newer, installed through uv, pipx or pip. The installer tries them in that order. No GPU is needed.</p></div></details>
+        <details><summary><span data-i="L.q1">What do I need?</span><svg aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary><div class="a"><p data-i="L.ans1">Python 3.11 or newer, and pip install splicairn. The one-line installers do the same through uv, pipx or pip, whichever they find first. No GPU is needed.</p></div></details>
         <details><summary><span data-i="L.q2">Does my code leave my machine?</span><svg aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary><div class="a"><p data-i="L.ans2">Splicairn itself sends nothing. Its only network use is the one-time model download. An agent you connect may send the context it receives to its provider.</p></div></details>
         <details><summary><span data-i="L.q3">Does it change memory without asking?</span><svg aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary><div class="a"><p data-i="L.ans3">No. What sessions, commits and files suggest waits in the review queue until you approve or dismiss it.</p></div></details>
         <details><summary><span data-i="L.q4">Which files does it write?</span><svg aria-hidden="true" focusable="false"><use href="#i-plus"/></svg></summary><div class="a"><p data-i="L.ans4">Only project files, and only when you ask: Claude Code hook settings, the brief block in agent instruction files, or MCP config when you ask connect to write it. Each change shows its diff first and can be removed again.</p></div></details>

@@ -6,12 +6,14 @@
 
 Splicairn keeps a local memory of your project's decisions, rules and tasks. Every new Claude Code, Codex or Cursor session starts with the part it needs, with sources. When a session ends, what it decided waits in a review queue for you. Nothing leaves your machine.
 
-[Website](https://mustafa-elsherif.github.io/splicairn/) · [Try the demo](https://mustafa-elsherif.github.io/splicairn/demo/) · [العربية](README.ar.md)
+[**Open the demo**](https://mustafa-elsherif.github.io/splicairn/demo/) · [PyPI](https://pypi.org/project/splicairn/) · [Guide](docs/guide.md) · [Website](https://mustafa-elsherif.github.io/splicairn/) · [العربية](README.ar.md)
 
+<a href="https://mustafa-elsherif.github.io/splicairn/demo/">
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/screens/home-light.png">
   <img src="docs/screens/home-dark.png" width="1440" alt="Splicairn Home for the fictional Dispatch project: the next action, recent agent sessions, the review queue and agent connections.">
 </picture>
+</a>
 
 ## How it works
 
@@ -20,6 +22,15 @@ Splicairn keeps a local memory of your project's decisions, rules and tasks. Eve
 ![Finds more, and says it in fewer tokens. Preregistered test on 42 questions over three held-out projects. Recall at 5 against words alone. The packet also uses 67.6% fewer tokens than the first five results.](docs/diagrams/results.webp)
 
 ## Install
+
+```sh
+pip install splicairn
+```
+
+You need Python 3.11 or newer. No GPU, account or API key. Then run `splicairn doctor` to check the installation.
+
+<details>
+<summary>One-line installers, which find uv, pipx or pip by themselves</summary>
 
 Windows (PowerShell):
 
@@ -33,13 +44,9 @@ macOS and Linux:
 curl -LsSf https://github.com/Mustafa-elsherif/splicairn/releases/latest/download/install.sh | sh
 ```
 
-The installer uses uv, then pipx, then `pip --user`, and finishes with `splicairn doctor`. You need Python 3.11 or newer. No GPU, account or API key.
+They finish with `splicairn doctor`.
 
-Or install from PyPI:
-
-```sh
-pip install splicairn
-```
+</details>
 
 ## Quick start
 
